@@ -8,6 +8,11 @@ An **agent skill** for Claude Code and other AI assistants. Tell it what you wan
 
 ![Dashboard example](examples/dashboard-16x9.png)
 
+**Two skills in one install:**
+
+- **data-report** turns data into charts, a dashboard, a report or slides.
+- **data-analysis** (new) walks through an analysis the way an analyst would: pin down the question, get and clean the data, pick the method (comparison, breakdown, segmentation, mix, trend, distribution, 80/20, cross-tab), then conclusions with the checks AI analyses most often skip. The AI does the legwork; you make the calls. It hands charts to data-report.
+
 ## Features
 
 - **Starts from your question, not the chart type**: common requests map to a report plan, for example "which store has a problem?" → KPI cards, who missed the target (bullet), who dropped vs. last year (dumbbell), when it dropped (calendar heatmap). Charts the data can't support are left out, with a reason.
@@ -48,14 +53,14 @@ An **agent skill** for Claude Code and other AI assistants. Tell it what you wan
 npx skills add NeoSunxz/ai-data-report-skill
 ```
 
-**By hand**: copy the `skills/data-report` folder into `~/.claude/skills/` (all projects) or `.claude/skills/` in your project.
+**By hand**: copy the `skills/data-report` and `skills/data-analysis` folders into `~/.claude/skills/` (all projects) or `.claude/skills/` in your project.
 
 ```bash
 git clone https://github.com/NeoSunxz/ai-data-report-skill.git
-cp -r ai-data-report-skill/skills/data-report ~/.claude/skills/
+cp -r ai-data-report-skill/skills/data-report ai-data-report-skill/skills/data-analysis ~/.claude/skills/
 ```
 
-**Other AI assistants**: attach `skills/data-report/SKILL.md` and `skills/data-report/template.html`, and say "follow these instructions".
+**Other AI assistants**: attach `skills/data-report/SKILL.md` and `skills/data-report/template.html`, and say "follow these instructions". For an analysis, attach `skills/data-analysis/SKILL.md` too.
 
 ## Use
 

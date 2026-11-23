@@ -8,6 +8,11 @@
 
 ![看板示例](examples/dashboard-16x9.png)
 
+**装一次，有两个 skill：**
+
+- **data-report**：把数据做成图表、看板、报告或幻灯片。
+- **data-analysis**（新）：照分析师的做法走一遍分析：先把问题问清楚，再取数、清洗，选方法（对比、拆解、细分、结构、趋势、分布、二八、交叉），最后写结论，并做 AI 分析最常漏掉的检查。跑腿的活交给 AI，判断留给你；出图交给 data-report。
+
 ## 能做什么
 
 - **从你的问题出发，不从图名出发**：常见需求对应一套报表方案。比如「哪家店有问题」→ 数字卡、谁没达标（子弹图）、谁比去年掉了（哑铃图）、哪几天掉的（日历热力图）。数据撑不起来的图会去掉，并说明原因。
@@ -48,14 +53,14 @@
 npx skills add NeoSunxz/ai-data-report-skill
 ```
 
-**手动安装**：把 `skills/data-report` 文件夹复制到 `~/.claude/skills/`（所有项目可用）或项目里的 `.claude/skills/`。
+**手动安装**：把 `skills/data-report` 和 `skills/data-analysis` 两个文件夹复制到 `~/.claude/skills/`（所有项目可用）或项目里的 `.claude/skills/`。
 
 ```bash
 git clone https://github.com/NeoSunxz/ai-data-report-skill.git
-cp -r ai-data-report-skill/skills/data-report ~/.claude/skills/
+cp -r ai-data-report-skill/skills/data-report ai-data-report-skill/skills/data-analysis ~/.claude/skills/
 ```
 
-**其他 AI 助手**：把 `skills/data-report/SKILL.md` 和 `skills/data-report/template.html` 一起当附件发给它，说「按这份说明做」。Skill 正文是英文，用中文跟 AI 说话就行，它会出中文图。
+**其他 AI 助手**：把 `skills/data-report/SKILL.md` 和 `skills/data-report/template.html` 一起当附件发给它，说「按这份说明做」。要做分析的话，把 `skills/data-analysis/SKILL.md` 也一起发给它。Skill 正文是英文，用中文跟 AI 说话就行，它会出中文图。
 
 ## 怎么用
 

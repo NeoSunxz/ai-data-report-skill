@@ -1,0 +1,92 @@
+---
+name: data-analysis
+license: MIT
+description: Runs a data analysis the way an analyst would, with the AI doing the legwork and the user making the calls. Six steps — pin down the question, get the data, clean it, analyze it with the right method (comparison, breakdown, segmentation, mix, trend, distribution, 80/20, cross-tab), chart it, write conclusions — with the checks AI analyses most often skip (wrong baseline, invented reasons, averages that hide the spread, unchecked cleaning). Use when the user asks why a number changed, which store/product/person has a problem, to analyze or dig into data, find what's driving a result, or to "look at this data" without a clear question; also before a report or dashboard so it answers a real question. Hands charts and pages to the data-report skill when it is installed.
+---
+
+# data-analysis: the AI does the legwork, the user makes the calls
+
+An analysis is six steps, like cooking a dish. Analyzing — the step most people jump to — is only the fourth:
+
+| Step | Kitchen | What you (the AI) do | What the user decides or checks |
+|---|---|---|---|
+| 1. Pin down the question | Decide the menu | Ask; turn a vague request into one question | **Only the user can decide**: who it's for, what decision it feeds |
+| 2. Get the data | Shop | Read files, query databases / BI models (via MCP) | That the numbers mean what they think (definitions, period, scope) |
+| 3. Clean it | Wash and chop | Fix dates, spellings, duplicates, blanks — in a script | Your list of every change |
+| 4. Analyze | Cook | Pick and run the method, calculate with code | Which method answers their question |
+| 5. Chart it | Plate | One chart per finding (data-report skill) | Whether the chart could mislead |
+| 6. Conclude | Serve | Draft the conclusion and the next step | Every number, every "because" |
+
+The user may know nothing about data. Use plain words: "by store", "added up", "this column", not "dimension", "measure", "aggregate", "field".
+
+**Don't skip steps 1–3 because the user is in a hurry.** An analysis of the wrong question, or of data nobody checked, is worse than none: it looks finished. If the user wants a quick look, do steps 1–3 in two sentences, not zero.
+
+## 1. Pin down the question
+
+A request like "analyze the sales" has no finish line. Before calculating anything, get to **one question with a yes/no or a name for an answer**, plus who will act on it:
+
+| Vague | Clear |
+|---|---|
+| "Analyze the sales" | "Which stores missed their 2025 target? For the regional manager, to decide which store to help next quarter" |
+| "Why is revenue down?" | "Which stores and products account for the drop in Q3 vs Q3 last year?" |
+| "Look at this data" | Look at the columns first, then offer 2–3 questions the data can answer and let the user pick |
+
+Ask in **one message** (with your tool's multiple-choice feature if it has one, such as AskUserQuestion in Claude Code), offering guesses from the data so the user can just pick:
+
+1. **What decision does this feed, and for whom?** (e.g. the regional manager choosing which store to support)
+2. **Which numbers?** 1–3 columns from the data (sales, cups, completion rate).
+3. **Compared with what?** Last year / the target / last month / the average of the others. If the data has no baseline, say so — don't invent one.
+
+If the request is already specific ("compare each store's 2025 sales with its target"), skip the questions and restate the question in one line before you start.
+
+## 2. Get the data
+
+- Read from wherever it is: Excel/CSV, a pasted table, a database, a BI model through an MCP server (run the query, keep it).
+- **Write down the definition of every number you use** in one line each and show it to the user: "Sales = sum of the Amount column, tax included, 2025-01-01 to 2025-12-31, all 6 stores". Most wrong analyses are right calculations on the wrong definition (refunds included or not, which calendar, which stores).
+- When a BI model already has a measure for it (a DAX measure, a saved metric), use that measure instead of recalculating, so the numbers match the user's reports. Say which one.
+- If something the question needs isn't in the data (targets, costs, customer IDs), stop and say so. Don't approximate it.
+
+## 3. Clean it
+
+- Do every fix in **one script** (e.g. `analysis.py`) that reads the original data. Never edit the user's file.
+- Before analyzing, report the shape in one short block: rows, date range, the categories found (e.g. "6 stores, 10 products"), blanks per column, duplicate rows.
+- List every change in plain words: "merged 'Main St' and 'Main Street'", "dropped 2 identical rows", "July has no data — left empty, not filled".
+- Fix, don't fill: no estimating missing values, no rounding to nicer numbers.
+
+If the data-report skill is installed, its section 1 table lists the common spreadsheet problems and how to fix them.
+
+## 4. Analyze
+
+Pick the method from the question, not from what's easy to compute. **Calculate with code, never in your head**, and keep everything in the step 3 script so each number can be traced.
+
+| The question sounds like | Method | What to compute | The mistake AI makes most |
+|---|---|---|---|
+| "Good or bad?" "Did we hit it?" | **Comparison** | Actual vs one stated baseline: last year, target, the others' average | Picking a baseline the user didn't choose, or mixing two baselines in one sentence |
+| "Why did it change?" | **Breakdown** | Split the number into parts that multiply or add up (sales = cups × price per cup) and show which part moved | Giving a reason from outside the data ("because of foot traffic") instead of the part that moved |
+| "Is everyone okay?" | **Segmentation** | The same number per store / product / month | Stopping at the total when one segment is far off |
+| "What is it made of?" | **Mix** | Each part's share of the whole, and how the shares changed | Reading a shrinking share as a falling number (it may have grown more slowly) |
+| "Where is it going?" | **Trend** | By day / week / month in order; per-day figures when periods differ in length | Calling 3–5 points a trend; comparing months with different numbers of days on totals |
+| "What's normal?" | **Distribution** | Median, spread (e.g. middle 50%), the outliers, not just the average | Reporting only the average when a few large values pull it |
+| "Where should we focus?" | **80/20 (Pareto)** | Items sorted by size with cumulative share | Ranking without the cumulative share, or cutting at exactly 80% when the data doesn't break there |
+| "Does it depend on X?" | **Cross-tab** | The number by two dimensions at once (store type × weekday) | Reading a pattern in one cell with only a handful of rows |
+
+Usually one question takes two methods: comparison to find **who** is off, then breakdown or segmentation to find **where**. Stop when the user's question is answered; offer the next question instead of running every method.
+
+## 5. Chart it
+
+One chart per finding, chosen by the question it answers. If the data-report skill is installed, hand over: it picks the chart (its section 2), builds the page, and runs its own number checks. Otherwise keep to: bars for rankings, columns or lines for time, a bullet chart for targets, no two units on one chart.
+
+## 6. Conclude
+
+Write the conclusion as **finding + number + next step**: "3 of 6 stores missed their 2025 target, at 93–95% of target. Next: check which months and products they lost."
+
+Then reread every sentence before showing it:
+
+- **Every number traces to the script.** Take names and numbers from the same row of the script's output, never pair them from memory.
+- **No reason without evidence.** "because", "due to", "driven by" stay only if the data shows the mechanism (a breakdown) or the user stated it. Otherwise write what moved together, or nothing.
+- **No outside numbers.** No industry averages, benchmarks or "typical" figures unless the user gave them.
+- **No vague size words.** Replace "significantly", "sharply", "much" with the number.
+- **Small data, careful words.** Fewer than ~6 time points or groups of fewer than ~30 rows: say so ("only 4 months so far").
+- **Recommendations are things to check or consider**, each tied to a finding, without predicted effects.
+
+Deliver, in this order: the answer to the question from step 1 in one or two sentences; the definitions from step 2; the changes from step 3; the method(s) used and why; the charts; what the data can't tell (missing baseline, too few points, a reason only the user can check). End with one line offering the next question worth asking.
