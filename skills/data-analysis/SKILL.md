@@ -41,7 +41,16 @@ If the request is already specific ("compare each store's 2025 sales with its ta
 
 ## 2. Get the data
 
-- Read from wherever it is: Excel/CSV, a pasted table, a database, a BI model through an MCP server (run the query, keep it).
+- Read from wherever it is, and keep how you got it (the file, the query, the export) so it can be rerun:
+  - **Files**: Excel, CSV, an online spreadsheet exported or shared as a file, a table pasted into the chat.
+  - **Databases**: write the SQL, show it to the user, keep it next to the analysis script.
+  - **BI models** (Power BI, Tableau and the like): query them through an MCP server or the tool's API, or ask the user for an export.
+  - **Business systems** (ERP, CRM, e-commerce back ends, ad platforms): their exports or APIs. Exports often have title rows, subtotals and merged cells — step 3.
+  - **Screenshots and PDF reports**: you can read the numbers off them, but reading can be wrong. Say the data came from an image, read it into a table, and ask the user to spot-check a few values against the original before analyzing.
+- **Read the table before using it**, and say in one line what you found:
+  - **What one row is** (the grain): "one row = one day × one store × one product". It decides what can be answered: a monthly summary can't tell you anything about single days.
+  - **Which columns split the data** (store, product, month) and **which are numbers to add up or average** (sales, cups).
+  - **How each number is summarized**: added up, averaged, counted, or counted once per distinct value (customers, orders). Ratios are recomputed from their totals, never averaged: price per cup = total sales ÷ total cups, not the average of each day's price per cup.
 - **Write down the definition of every number you use** in one line each and show it to the user: "Sales = sum of the Amount column, tax included, 2025-01-01 to 2025-12-31, all 6 stores". Most wrong analyses are right calculations on the wrong definition (refunds included or not, which calendar, which stores).
 - When a BI model already has a measure for it (a DAX measure, a saved metric), use that measure instead of recalculating, so the numbers match the user's reports. Say which one.
 - If something the question needs isn't in the data (targets, costs, customer IDs), stop and say so. Don't approximate it.
