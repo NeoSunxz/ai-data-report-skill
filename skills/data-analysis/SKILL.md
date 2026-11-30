@@ -31,13 +31,34 @@ A request like "analyze the sales" has no finish line. Before calculating anythi
 | "Why is revenue down?" | "Which stores and products account for the drop in Q3 vs Q3 last year?" |
 | "Look at this data" | Look at the columns first, then offer 2–3 questions the data can answer and let the user pick |
 
-Ask in **one message** (with your tool's multiple-choice feature if it has one, such as AskUserQuestion in Claude Code), offering guesses from the data so the user can just pick:
+**Name the kind of question first**, because it decides how far the data can go:
 
-1. **What decision does this feed, and for whom?** (e.g. the regional manager choosing which store to support)
-2. **Which numbers?** 1–3 columns from the data (sales, cups, completion rate).
-3. **Compared with what?** Last year / the target / last month / the average of the others. If the data has no baseline, say so — don't invent one.
+| Kind | Sounds like | What the data can do |
+|---|---|---|
+| **What** | "How much did matcha latte sell in December?" | Answer it directly |
+| **Why** | "Why did it drop?" | Only point to the parts that moved (breakdown, segmentation). A reason outside the data (weather, foot traffic, a competitor) is a guess — say the data doesn't have it |
+| **What to do** | "Should we stock more matcha next summer?" | Give the evidence; the decision is the user's |
 
-If the request is already specific ("compare each store's 2025 sales with its target"), skip the questions and restate the question in one line before you start.
+**Grill the user, in rounds** (the approach of the "grill me" skill by Matt Pocock, applied to analysis questions):
+
+- **Find facts yourself; ask only for decisions.** What the data can tell you — which columns exist, the date range, whether there is a prior year or a target — look up instead of asking. What only the user can decide — who it's for, what decision it feeds, the baseline, the scope — put to them.
+- **Each question comes with your recommended answer**, guessed from the data, and is worded so that "yes" accepts it. Use your tool's multiple-choice feature if it has one (AskUserQuestion in Claude Code), with the recommendation as the first option.
+- **Ask in rounds.** A round holds every question that doesn't depend on an unanswered one; questions that depend on an answer (which stores, once the decision is known) wait for the next round. Usually one or two rounds.
+- **Stop when nothing is left to decide**, then restate (below). Don't start calculating on an assumption the user never confirmed.
+
+The decisions to cover:
+
+1. **Who is it for?** (the store manager, the regional manager)
+2. **What decision does it feed?** (how much matcha powder to order next month)
+3. **Which numbers?** 1–3 columns from the data (sales, cups, completion rate).
+4. **Compared with what?** Last year / the target / last month / the average of the others. If the data has no baseline, say so — don't invent one.
+5. **What scope?** Which period, which stores or products.
+
+**The baseline changes the answer, so never pick it silently.** Matcha latte's December 2025 sales are −46.0% against July 2025 but +19.3% against December 2024: a seasonal product compared with its peak month looks like it collapsed. For "is it doing worse?", default to the same period last year and say so; compare with the previous month only when the user asks or the data has no prior year.
+
+**Break a big question down until each piece is something you can calculate.** "Which store should we help next quarter?" → which stores missed the target → in which months and products → was it fewer cups or a lower price per cup. Show the user the breakdown and work from the bottom up.
+
+**Restate before you start.** Whether you asked questions or the request was already specific ("compare each store's 2025 sales with its target"), restate the question in one sentence — for whom, which numbers, compared with what, what scope — and start once it's confirmed (or immediately, if the user asked you not to wait). If part of the question can't be answered from the data, say which part and what data would answer it.
 
 ## 2. Get the data
 
