@@ -362,3 +362,180 @@ if dh2 == dh:
 else:
     demo_p.write_text(dh2, encoding="utf-8")
     print("demo.html DOC updated (%d bytes)" % len(djs))
+
+# ================= 中文版：同一份数据，中文名称和单位 =================
+# 金额合计用「万元」，数字和英文版的 $k 相同；每杯均价、单价、每日销售额用「元」，是英文版的 10 倍；
+# 杯数用「千杯」（KPI 用「万杯」）。英文版以前就是从中文直接翻过去、没换单位，才出现 $34.8 客单价、$15–32 一杯。
+import copy
+
+STORE_ZH = {"Tech Park": "高新园店", "Riverside": "滨江店", "Main St": "人民路店", "Airport": "机场店", "Old Town": "老城店", "Campus": "大学城店"}
+MONTH_ZH = ["%d月" % (i + 1) for i in range(12)]
+CH_ZH = {"Dine-in": "堂食", "Delivery": "外卖", "Pickup": "自提"}
+CAT_ZH = {"Coffee": "咖啡", "Tea": "茶饮", "Bakery": "烘焙", "Desserts": "甜点"}
+ITEM_ZH = {"Latte": "拿铁", "Coconut latte": "生椰拿铁", "Oat latte": "燕麦拿铁", "Americano": "美式", "Pour-over": "手冲",
+           "Matcha latte": "抹茶拿铁", "Lemon tea": "柠檬茶", "Croissant": "可颂", "Bagel": "贝果", "Cheesecake": "芝士蛋糕"}
+WF_ZH = {"2024 profit": "2024 利润", "Sales up": "销售额增加", "Beans": "原料涨价", "Rent": "房租", "Staff": "人工",
+         "Delivery fees": "外卖抽成", "New menu": "新品"}
+QUARTER_ZH = ["一季度", "二季度", "三季度", "四季度"]
+PROV_W = [("广东", 8.2), ("浙江", 6.9), ("江苏", 6.5), ("上海", 5.8), ("北京", 5.1), ("山东", 4.0), ("四川", 3.6), ("福建", 3.2), ("湖北", 2.9), ("河南", 2.7),
+          ("湖南", 2.4), ("安徽", 2.1), ("河北", 1.9), ("陕西", 1.7), ("重庆", 1.6), ("天津", 1.3), ("辽宁", 1.2), ("江西", 1.1), ("云南", 0.9), ("广西", 0.9)]
+mz = lambda vals: [{"name": m, "a": v} for m, v in zip(MONTH_ZH, vals)]
+cats_zh = [{"name": CAT_ZH[k], "a": v} for k, v in sorted(cat_sales.items(), key=lambda x: -x[1])]
+line_zh = [{"name": m, "v": [a, b, c]} for m, a, b, c in zip(MONTH_ZH, dine, dlv, pick)]
+CHS_ZH = [CH_ZH[c] for c in CH]
+AVG_ZH_25, AVG_ZH_24 = round(AVG_2025 * 10, 1), round(AVG_2024 * 10, 1)
+kpi_zh = [{"name": "销售额", "a": SALES_2025, "b": SALES_2024, "unit": "万元"},
+          {"name": "杯数", "a": round(CUPS_2025 / 10000, 2), "b": round(CUPS_2024 / 10000, 2), "unit": "万杯"},
+          {"name": "每杯均价", "a": AVG_ZH_25, "b": AVG_ZH_24, "unit": "元"},
+          {"name": "复购率", "a": REPEAT_2025, "b": REPEAT_2024, "unit": "%"}]
+top2_st = sorted(STORES, key=lambda st: -store_sales[st])[:2]
+BEST_ZH, LOW_ZH = BEST_M + 1, LOW_M + 1
+
+DOC_ZH = {
+ "title": "2025 年咖啡店经营复盘",
+ "subtitle": "6 家门店的销售额、门店和渠道",
+ "author": "NeoSun",
+ "date": "2026-01-15",
+ "lang": "zh",
+ "summary": [
+   "销售额增长 %.1f%%，到 %.1f 万元，杯数多卖了 %.1f%%" % (pct(SALES_2025, SALES_2024), SALES_2025, pct(CUPS_2025, CUPS_2024)),
+   "外卖每月杯数从 %.1f 千涨到 %.1f 千" % (dlv[0], dlv[-1]),
+   "%d 月卖得最好，%s是第一名" % (BEST_ZH, STORE_ZH[TOP_STORE])
+ ],
+ "notes": [
+   "虚构的咖啡店数据，6 家门店，2025 年和 2024 年比",
+   "销售额按月、按门店、按品类分别加总，三种加法都是 %.1f 万元" % SALES_2025,
+   "每杯均价 = 销售额 ÷ 杯数，不是客单价（数据里没有订单数）",
+   "占比四舍五入后加起来是 100%%"
+ ],
+ "mode": "report",
+ "sections": [
+  {"kind": "kpi", "title": "销售额增长 %.1f%%，每杯均价却降了" % pct(SALES_2025, SALES_2024),
+   "subtitle": "2025 年和 2024 年比", "labelB": "较去年", "rows": kpi_zh,
+   "points": [
+     "杯数多卖了 %.1f%%，比销售额涨得多" % pct(CUPS_2025, CUPS_2024),
+     "每杯均价从 %.1f 元降到 %.1f 元" % (AVG_ZH_24, AVG_ZH_25),
+     "复购率提高 %.1f 个百分点" % (REPEAT_2025 - REPEAT_2024)
+   ]},
+  {"kind": "column", "title": "%d 月卖得最好" % BEST_ZH,
+   "subtitle": "每月销售额，万元", "highlight": MONTH_ZH[BEST_M], "rows": mz(SALES_M2025),
+   "points": [
+     "%d 月 %.1f 万元，全年最高" % (BEST_ZH, SALES_M2025[BEST_M]),
+     "%d 月最低，%.1f 万元" % (LOW_ZH, SALES_M2025[LOW_M]),
+     "12 个月加起来是 %.1f 万元" % SALES_2025
+   ]},
+  {"kind": "bar", "title": "%s和%s领先" % (STORE_ZH[top2_st[0]], STORE_ZH[top2_st[1]]),
+   "subtitle": "2025 年各门店销售额，万元",
+   "rows": [{"name": STORE_ZH[s], "a": v} for s, v in sorted(store_sales.items(), key=lambda x: -x[1])],
+   "points": [
+     "前两家店占了 %.0f%% 的销售额" % top2_share,
+     "6 家店加起来是 %.1f 万元" % SALES_2025
+   ]},
+  {"kind": "line", "title": "外卖正在追上堂食",
+   "subtitle": "每月杯数，千杯", "series": CHS_ZH, "rows": line_zh,
+   "points": [
+     "外卖每月杯数从 %.1f 千涨到 %.1f 千" % (dlv[0], dlv[-1]),
+     "堂食占杯数的比例从 %.0f%% 降到 %.0f%%" % (
+       dine[0] / (dine[0] + dlv[0] + pick[0]) * 100,
+       dine[-1] / (dine[-1] + dlv[-1] + pick[-1]) * 100)
+   ]},
+  {"kind": "donut", "title": "咖啡占了大约七成销售额",
+   "subtitle": "2025 年各品类销售额", "unit": "万", "rows": cats_zh},
+  {"kind": "waterfall", "title": "利润为什么涨了",
+   "subtitle": "万元", "endLabel": "2025 利润",
+   "rows": [{"name": WF_ZH[n], "a": v} for n, v in wf],
+   "points": [
+     "销售额增加带来 %.1f 万元" % sales_up,
+     "原料、房租、人工和外卖抽成一共花掉 %.1f 万元" % abs(neg_total),
+     "利润最后是 %.1f 万元，多了 %.1f 万元" % (PROFIT_2025, PROFIT_2025 - PROFIT_2024)
+   ]}
+ ]
+}
+assert 0.65 < cat_sales["Coffee"] / SALES_2025 < 0.75, "「大约七成」/ about seven tenths"
+SLIDES_ZH = dict(DOC_ZH, mode="slides", kicker="年度复盘")
+
+# 中文图表目录：在英文版 demo 上换名称、单位和标题
+dz = copy.deepcopy(demo)
+dz["title"] = "示例图表"
+dz["lang"] = "zh"
+Z = dz["charts"]
+def zc(i, kind, title, subtitle, **kw):
+    c = Z[i]; assert c["kind"] == kind, (i, c["kind"])
+    c["title"], c["subtitle"] = title, subtitle
+    c.update(kw)
+    return c
+by_sales_zh = [{"name": STORE_ZH[st], "a": store_sales[st]} for st in by_sales]
+c = zc(0, "dashboard", "2025 年咖啡店经营看板", "6 家门店 · 数据截至 2025-12-31", lang="zh")
+c["panels"] = [
+    {"kind": "kpi", "labelB": "较去年", "rows": kpi_zh},
+    {"kind": "column", "title": "%d 月卖得最多" % BEST_ZH, "subtitle": "每月销售额，万元", "highlight": MONTH_ZH[BEST_M], "rows": mz(SALES_M2025)},
+    {"kind": "bar", "title": "%s第一" % STORE_ZH[TOP_STORE], "subtitle": "各门店销售额，万元", "rows": by_sales_zh},
+    {"kind": "line", "title": "外卖快追上堂食了", "subtitle": "每月杯数，千杯", "series": CHS_ZH, "rows": line_zh},
+    {"kind": "donut", "title": "咖啡占 %d%%" % coffee_pct, "subtitle": "各品类销售额，万元", "unit": "万", "rows": cats_zh}]
+zc(1, "bar", "6 家店谁卖得最多", "2025 年销售额，万元", rows=[{"name": STORE_ZH[st], "a": store_sales[st]} for st in STORES])
+zc(2, "column", "2025 年每月销售额", "万元", rows=mz(SALES_M2025), highlight=MONTH_ZH[BEST_M])
+zc(3, "line", "外卖快追上堂食了", "2025 年每月杯数，千杯", series=CHS_ZH, rows=line_zh)
+zc(4, "donut", "2025 年销售额构成", "按品类，万元", unit="万", rows=cats_zh)
+zc(5, "stacked", "每季度销售额，按渠道", "万元", series=CHS_ZH, rows=[{"name": QUARTER_ZH[i], "v": q} for i, q in enumerate(quarters)])
+zc(6, "waterfall", "今年利润为什么多了", "万元", endLabel="2025 利润", rows=[{"name": WF_ZH[n], "a": v} for n, v in wf])
+zc(7, "kpi", "2025 年经营概况", "和 2024 年比", labelB="较去年",
+   rows=kpi_zh[:3] + [{"name": "会员数", "a": 1.86, "b": 1.42, "unit": "千人"}, kpi_zh[3], {"name": "门店数", "a": 6, "b": 6, "unit": "家"}])
+zc(8, "dumbbell", "各门店销售额：2024 vs 2025", "万元", labelA="2024", labelB="2025",
+   rows=[{"name": STORE_ZH[st], "a": store_24[st], "b": store_sales[st]} for st in STORES])
+zc(9, "waffle", "2025 年销售额构成", "按品类，1 格 = 1%", unit="万", rows=cats_zh)
+zc(10, "bullet", "2025 年各门店目标完成情况", "万元", rows=[{"name": STORE_ZH[st], "a": store_sales[st], "b": TARGET[st]} for st in STORES])
+zc(11, "calendar", "2025 年每天的销售额", "颜色越深，那天卖得越多", rows=[{"name": d, "a": v * 10} for d, v in daily])
+zc(12, "calendarMonths", "按月看每天的销售额", "黑框是全年卖得最多的一天", rows=[{"name": d, "a": v * 10} for d, v in daily])
+zc(13, "bar", "%s最靠外卖" % STORE_ZH[DLV_TOP], "2025 年各渠道销售额占比", series=["外卖", "堂食", "自提"],
+   rows=[{"name": STORE_ZH[st], "v": [store_ch[st][1], store_ch[st][0], store_ch[st][2]]} for st in STORES])
+c = zc(14, "imageCards", "2025 年哪款卖得最好", "销售额，万元", unit="万", labelB="较去年")
+c["rows"] = [dict(r, name=ITEM_ZH[r["name"]], sub=CAT_ZH[r["sub"]]) for r in c["rows"]]
+prov_v = split_n(round(sum(dlv), 1), [w for _, w in PROV_W])
+zc(15, "tileMap", "外卖主要送到东南沿海", "2025 年各省外卖杯数，千杯（虚构数据）", unit="千",
+   rows=[{"name": n, "a": v} for (n, _), v in zip(PROV_W, prov_v)])
+zc(16, "scatter", "%s卖得最多，%s最少" % (ITEM_ZH[TOP_ITEM], ITEM_ZH[LOW_ITEM]), "2025 年每款产品的单价和杯数",
+   labelA="单价（元）", labelB="杯数（千杯）", highlight=[ITEM_ZH[TOP_ITEM]],
+   rows=[{"name": ITEM_ZH[n], "a": round(pr * 10), "b": item_cups[n]} for n, _, _, pr in ITEMS])
+zc(17, "table", "6 家店 2025 年成绩单", "销售额和杯数按 2025 全年算", columns=["销售额", "同比", "杯数", "目标完成率"],
+   units=["万", "", "千杯", ""], rows=[dict(r, name=STORE_ZH[r["name"]]) for r in Z[17]["rows"]])
+zc(18, "radar", "高新园量大，大学城涨得快", "每项按 6 家店里最好的那家算 100 分", series=["高新园店", "大学城店"],
+   rows=[dict(r, name=n) for r, n in zip(Z[18]["rows"], ["销售额", "同比增长", "杯数", "目标完成率", "外卖占比"])])
+
+# 中文版里不该再有英文单词（图片、文件名、字段名除外）
+def leftover(doc):
+    out, SKIP = [], ("img", "file", "kind", "mode", "lang", "author", "stack", "formats")
+    def walk(o, key=""):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k not in SKIP: walk(v, k)
+        elif isinstance(o, list):
+            for v in o: walk(v, key)
+        elif isinstance(o, str) and re.search(r"[A-Za-z]{3,}", o):
+            out.append((key, o[:40]))
+    walk(doc)
+    return out
+for nm, doc in (("report/slides", DOC_ZH), ("demo", dz)):
+    lo = leftover(doc)
+    assert not lo, (nm, lo[:5])
+
+tpl = (root / "skills/data-report/template.html").read_text(encoding="utf-8")
+def put(name, title, doc):
+    """写一个示例：已有文件就只换 DOC；没有就从模板生成（只换 <title> 和 DOC 那一行）"""
+    p = root / "examples" / name
+    js = json.dumps(doc, ensure_ascii=False, indent=1)
+    if p.exists():
+        h = p.read_text(encoding="utf-8")
+        m = re.search(r"var DOC = (\{.*?\n\});", h, re.S)
+        h2 = h[:m.start(1)] + js + h[m.end(1):]
+    else:
+        h = ""
+        t = re.search(r"<title>(.*?)</title>", tpl, re.S).group(1)
+        h2 = tpl.replace("<title>" + t + "</title>", "<title>" + title + "</title>", 1).replace("var DOC = {};", "var DOC = " + js + ";", 1)
+    if h2 == h:
+        print(name, "DOC unchanged"); return
+    p.write_text(h2, encoding="utf-8")
+    print(name, "DOC updated (%d bytes)" % len(js))
+
+put("report.zh-CN.html", "AI Data Report Skill · 报告示例", DOC_ZH)
+put("slides.zh-CN.html", "AI Data Report Skill · 幻灯片示例", SLIDES_ZH)
+put("demo.zh-CN.html", "AI Data Report Skill · 图表和看板示例", dz)

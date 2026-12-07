@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """校验示例：图里的数据、正文里写的数字、KPI 三者是否自洽。
-   直接读 DOC，不硬编码任何期望值。"""
+   直接读 DOC，不硬编码任何期望值。英文示例和中文示例（*.zh-CN.html）都查，
+   中英两版的数据也必须一样（只允许约定好的单位换算）。"""
 import re, json, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent / "examples"
@@ -11,14 +12,43 @@ def fail(msg):
     ok = False
     print("   FAIL " + msg)
 
+def load(name):
+    h = (root / name).read_text(encoding="utf-8")
+    return json.loads(re.search(r"var DOC = (\{.*?\n\});", h, re.S).group(1))
+
+# 语言相关的说法。金额：英文 $k、中文万元，数字相同；每日销售额英文是美元、中文是元（×10）；
+# 杯数：KPI 英文 k、中文万杯，图里都是千杯
+WORDS = {
+    "en": dict(sales="sales", cups="cups", avg=("price", "avg"), ticket="ticket", money=1000, daily=1000,
+               cups_k=lambda r: r["a"], top2="top 2", share=("of cups", "share"),
+               end=r"ended at \$([\d.]+)k", up=r"up \$([\d.]+)k",
+               red=["driven by", "because", "due to", "caused", "significant", "sharply", "dramatically"]),
+    "zh": dict(sales="销售额", cups="杯数", avg=("均价",), ticket="客单价", money=10000, daily=10000,
+               cups_k=lambda r: r["a"] * 10 if r.get("unit") == "万杯" else r["a"], top2="前两家", share=("比例", "占比"),
+               end=r"利润最后是 ([\d.]+) 万元", up=r"多了 ([\d.]+) 万元",
+               red=["因为", "由于", "导致", "显著", "大幅", "急剧"]),
+}
+
+def kpi_rows(kpi, W):
+    sales = next(r for r in kpi["rows"] if W["sales"] in r["name"].lower())
+    cups = next(r for r in kpi["rows"] if W["cups"] in r["name"].lower())
+    avg = next((r for r in kpi["rows"] if any(w in r["name"].lower() for w in W["avg"])), None)
+    return sales, W["cups_k"](cups), avg
+
+def check_avg(label, avg, sales, cups_k, W):
+    derived = sales * W["money"] / (cups_k * 1000)
+    if abs(avg["a"] - derived) > derived * 0.006:
+        fail("%s 每杯均价 %.2f ≠ 销售额÷杯数 %.2f" % (label, avg["a"], derived))
+    else:
+        print("   OK %s 每杯均价 %.2f = 销售额÷杯数" % (label, avg["a"]))
+
 def check(name):
     print("\n" + "=" * 66)
     print(name)
     print("=" * 66)
-    h = (root / name).read_text(encoding="utf-8")
-    d = json.loads(re.search(r"var DOC = (\{.*?\n\});", h, re.S).group(1))
+    d = load(name)
+    W = WORDS[d.get("lang", "en")]
     secs = d["sections"]
-    num = lambda s: float(re.sub(r"[^\d.\-]", "", s)) if re.search(r"\d", s) else None
 
     kpi = next((s for s in secs if s["kind"] == "kpi"), None)
     col = next((s for s in secs if s["kind"] == "column"), None)
@@ -28,7 +58,8 @@ def check(name):
     wf = next((s for s in secs if s["kind"] == "waterfall"), None)
 
     # 1. 销售额：KPI / 月度 / 门店 / 品类 必须一致
-    sales_kpi = next(r["a"] for r in kpi["rows"] if "Sales" in r["name"])
+    sales, cups_kpi, avg = kpi_rows(kpi, W)
+    sales_kpi = sales["a"]
     groups = {
         "monthly": sum(r["a"] for r in col["rows"]) if col else None,
         "stores": sum(r["a"] for r in bar["rows"]) if bar else None,
@@ -44,7 +75,6 @@ def check(name):
             print("   OK %s 合计 %.1f" % (k, v))
 
     # 2. 杯数：各渠道逐月相加 = KPI
-    cups_kpi = next(r["a"] for r in kpi["rows"] if "Cups" in r["name"])
     if line:
         n_series = len(line["rows"][0]["v"])
         tot = sum(sum(r["v"]) for r in line["rows"])
@@ -54,17 +84,12 @@ def check(name):
         else:
             print("   OK 折线合计与 KPI 一致")
 
-    # 3. 平均单价 = 销售额 / 杯数
-    row = next((r for r in kpi["rows"] if "price" in r["name"].lower() or "Avg" in r["name"]), None)
-    if row:
-        derived = sales_kpi * 1000 / (cups_kpi * 1000)
-        print("平均每杯 KPI=%.2f，销售额÷杯数=%.2f" % (row["a"], derived))
-        if abs(row["a"] - derived) > 0.02:
-            fail("平均每杯 %.2f ≠ 算出来的 %.2f" % (row["a"], derived))
-        else:
-            print("   OK 平均每杯由销售额÷杯数得出")
-        if "ticket" in row["name"].lower():
-            fail("用了 average ticket，但数据里没有订单数")
+    # 3. 平均单价 = 销售额 / 杯数；没有订单数就不能写客单价
+    if avg:
+        check_avg("KPI", avg, sales_kpi, cups_kpi, W)
+    for r in kpi["rows"]:
+        if W["ticket"] in r["name"].lower():
+            fail("用了 %s，但数据里没有订单数" % r["name"])
 
     # 3b. 柱形图高亮的必须真是最大的那个月，"最好" 写在标题里就得对
     if col and col.get("highlight"):
@@ -84,14 +109,14 @@ def check(name):
             v = float(m.group(1))
             lo, hi = v - 0.6, v + 0.6
             cands = []
-            if bar and "top 2" in p:
+            if bar and W["top2"] in p:
                 top2 = sum(sorted((r["a"] for r in bar["rows"]), reverse=True)[:2])
                 cands.append(top2 / sales_kpi * 100)
             if kpi:
                 for r in kpi["rows"]:
                     if isinstance(r.get("b"), (int, float)) and r["b"]:
                         cands.append((r["a"] - r["b"]) / abs(r["b"]) * 100)
-            if line and ("of cups" in p or "share" in p.lower()):
+            if line and any(w in p.lower() for w in W["share"]):
                 # 首月和末月各渠道的占比都要算
                 for ri in (0, -1):
                     row_i = line["rows"][ri]
@@ -109,10 +134,10 @@ def check(name):
         cum = wf["rows"][0]["a"] + sum(r["a"] for r in wf["rows"][1:])
         print("利润桥 终点 = %.1f" % cum)
         for p in wf.get("points") or []:
-            m = re.search(r"ended at \$([\d.]+)k", p)
+            m = re.search(W["end"], p)
             if m and abs(float(m.group(1)) - cum) > 0.15:
                 fail("正文写 %.1f，利润桥算出来 %.1f" % (float(m.group(1)), cum))
-            m = re.search(r"up \$([\d.]+)k", p)
+            m = re.search(W["up"], p)
             if m:
                 delta = cum - wf["rows"][0]["a"]
                 if abs(float(m.group(1)) - delta) > 0.15:
@@ -121,20 +146,20 @@ def check(name):
 
     # 6. 红词
     blob = json.dumps({k: v for k, v in d.items() if k != "notes"}, ensure_ascii=False).lower()
-    for w in ["driven by", "because", "due to", "caused", "significant", "sharply", "dramatically"]:
+    for w in W["red"]:
         if w in blob:
             fail("出现因果/夸张词：%r" % w)
 
-def check_demo():
-    """demo.html 是图表目录：每张图单独画，但讲的是同一家咖啡店，合计必须对得上 KPI"""
-    print("\n" + "=" * 66 + "\ndemo.html\n" + "=" * 66)
-    h = (root / "demo.html").read_text(encoding="utf-8")
-    charts = json.loads(re.search(r"var DOC = (\{.*?\n\});", h, re.S).group(1))["charts"]
+def check_demo(name):
+    """demo 是图表目录：每张图单独画，但讲的是同一家咖啡店，合计必须对得上 KPI"""
+    print("\n" + "=" * 66 + "\n" + name + "\n" + "=" * 66)
+    d = load(name)
+    W = WORDS[d.get("lang", "en")]
+    charts = d["charts"]
     dash = next(c for c in charts if c["kind"] == "dashboard")
     every = dash["panels"] + [c for c in charts if c["kind"] != "dashboard"]
     kpi = next(c for c in every if c["kind"] == "kpi")
-    sales = next(r for r in kpi["rows"] if "Sales" in r["name"])
-    cups = next(r for r in kpi["rows"] if "Cups" in r["name"])["a"]
+    sales, cups, _ = kpi_rows(kpi, W)
     print("销售额 KPI = %.1f（去年 %.1f），杯数 KPI = %.1fk" % (sales["a"], sales["b"], cups))
 
     def same(label, v, want, tol=0.15):
@@ -148,12 +173,12 @@ def check_demo():
         sa = lambda key="a": sum(float(r[key]) for r in rows)
         if k == "kpi":
             for r in c["rows"]:
-                if "ticket" in r["name"].lower():
-                    fail("%s：用了 average ticket，但数据里没有订单数" % t)
-            avg = next((r for r in c["rows"] if "price" in r["name"].lower()), None)
-            if avg: same("%s 每杯均价" % t, avg["a"], sales["a"] / cups, 0.02)
+                if W["ticket"] in r["name"].lower():
+                    fail("%s：用了 %s，但数据里没有订单数" % (t, r["name"]))
+            _, cups_c, avg = kpi_rows(c, W)
+            if avg: check_avg(t, avg, sales["a"], cups_c, W)
         elif k in ("bar", "column", "donut", "waffle", "bullet") and rows and "a" in rows[0]:
-            if "sales" in ((c.get("subtitle") or "") + " " + t).lower() or k in ("donut", "waffle", "bullet"):
+            if W["sales"] in ((c.get("subtitle") or "") + " " + t).lower() or k in ("donut", "waffle", "bullet"):
                 same(t, sa(), sales["a"])
         elif k == "bar" and c.get("stack") == "percent":
             same(t, sum(sum(r["v"]) for r in rows), sales["a"], 0.3)
@@ -164,7 +189,7 @@ def check_demo():
         elif k == "dumbbell":
             same(t + "（2024）", sa("a"), sales["b"]); same(t + "（2025）", sa("b"), sales["a"])
         elif k in ("calendar", "calendarMonths"):
-            same(t + "（$k）", sa() / 1000, sales["a"], 0.01)
+            same(t + "（换算成 KPI 单位）", sa() / W["daily"], sales["a"], 0.01)
         elif k == "imageCards" and sa() > sales["a"]:
             fail("%s：上榜单品合计 %.1f 超过全年 %.1f" % (t, sa(), sales["a"]))
         elif k == "scatter" and sa("b") > cups:
@@ -177,9 +202,55 @@ def check_demo():
             if c["highlight"] != best:
                 fail("%s：高亮 %s，但最高的是 %s" % (t, c["highlight"], best))
 
-check_demo()
+def nums(rows, scale=1.0):
+    out = []
+    for r in rows:
+        for key in ("a", "b"):
+            if isinstance(r.get(key), (int, float, str)) and re.fullmatch(r"-?[\d.]+", str(r.get(key))):
+                out.append(round(float(r[key]) * scale, 3))
+        out += [round(float(v) * scale, 3) for v in r.get("v") or []]
+    return out
 
-for n in ["report.html", "slides.html"]:
+def check_pair(en_name, zh_name):
+    """中文版和英文版是同一份数据：除了约定的单位换算，每个数字都要一样"""
+    print("\n" + "=" * 66 + "\n%s ↔ %s\n" % (en_name, zh_name) + "=" * 66)
+    en, zh = load(en_name), load(zh_name)
+    a = en.get("sections") or en.get("charts")
+    b = zh.get("sections") or zh.get("charts")
+    if [c["kind"] for c in a] != [c["kind"] for c in b]:
+        fail("图的种类或顺序不一样"); return
+    bad = 0
+    for x, y in zip(a, b):
+        pairs = [(x, y)] if x["kind"] != "dashboard" else list(zip(x["panels"], y["panels"]))
+        for p, q in pairs:
+            k = p["kind"]
+            if k == "kpi":
+                # 单位不同（k / 万杯、$ / 元），比同比变化
+                ch = lambda r: round((r["a"] - r["b"]) / abs(r["b"]) * 100, 1) if r.get("b") else None
+                ea, za = [ch(r) for r in p["rows"]], [ch(r) for r in q["rows"]]
+                if any(e is not None and z is not None and abs(e - z) > 0.15 for e, z in zip(ea, za)):
+                    fail("%s：KPI 同比变化中英文不一样 %s vs %s" % (q.get("title"), ea, za)); bad += 1
+                continue
+            if k in ("calendar", "calendarMonths"):
+                e, z = nums(p["rows"], 10), nums(q["rows"])
+            elif k == "tileMap":
+                # 英文是美国各州、中文是各省，地区不同，只比合计
+                e, z = [round(sum(nums(p["rows"])), 1)], [round(sum(nums(q["rows"])), 1)]
+            elif k == "scatter":
+                e = [x2 for r in p["rows"] for x2 in (round(r["a"] * 10), r["b"])]
+                z = [x2 for r in q["rows"] for x2 in (r["a"], r["b"])]
+            else:
+                e, z = nums(p.get("rows") or []), nums(q.get("rows") or [])
+            if e != z:
+                fail("%s / %s：中英文数据不一样" % (p.get("title"), q.get("title"))); bad += 1
+    if not bad:
+        print("   OK 中英文每张图的数据一致")
+
+for n in ["demo.html", "demo.zh-CN.html"]:
+    check_demo(n)
+for n in ["report.html", "slides.html", "report.zh-CN.html", "slides.zh-CN.html"]:
     check(n)
+for base in ["demo", "report", "slides"]:
+    check_pair(base + ".html", base + ".zh-CN.html")
 
 print("\n" + ("全部通过 OK" if ok else "有问题 FAIL"))

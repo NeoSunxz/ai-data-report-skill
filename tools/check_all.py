@@ -6,7 +6,7 @@ examples = root / "examples"
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for name in ["demo.html", "report.html", "slides.html"]:
+    for name in sorted(f.name for f in examples.glob("*.html")):
         pg = b.new_page(viewport={"width": 1400, "height": 1000})
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:150]))

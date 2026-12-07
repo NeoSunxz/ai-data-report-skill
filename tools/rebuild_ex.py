@@ -3,8 +3,9 @@ import pathlib, re, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 tpl = (root / "skills/data-report/template.html").read_text(encoding="utf-8")
 
-for name in ["demo.html", "report.html", "slides.html"]:
-    p = root / "examples" / name
+# 所有示例（英文 + 中文 .zh-CN.html）
+for p in sorted((root / "examples").glob("*.html")):
+    name = p.name
     old = p.read_text(encoding="utf-8")
     m_old = re.search(r"<title>(.*?)</title>", old, re.S)
     m_new = re.search(r"<title>(.*?)</title>", tpl, re.S)

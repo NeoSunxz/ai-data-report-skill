@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Data Report Skill · 幻灯片示例</title>
+<style>
+  :root { --bg: #EFEBE5; --card: #FBF9F6; --ink: #2D2A26; --ink2: #8C857B; --rule: #E4DDD3; --acc: #2A669F;
+    --font: "PingFang SC", "Microsoft YaHei", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  button { font-family: inherit; }
+  .bar { margin: 0 0 20px; font-size: 14px; color: var(--ink2); }
+  .bar button { margin: 0 6px 6px 0; padding: 6px 12px; border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: var(--ink2); font-size: 14px; cursor: pointer; }
+  .bar button.on { background: var(--card); color: var(--ink); font-weight: 700; border-color: var(--acc); }
+  .bar .print { background: var(--acc); color: #fff; border-color: var(--acc); }
+
+  /* ---- charts mode ---- */
+  .gallery { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  .gallery h1 { font-size: 20px; margin: 0 0 4px; }
+  .lead { color: var(--ink2); font-size: 14px; margin: 0 0 14px; }
+  figure { margin: 0 0 28px; background: var(--card); border-radius: 14px; padding: 16px; }
+  figcaption { font-weight: 700; margin-bottom: 12px; }
+  .pair { display: flex; flex-wrap: wrap; align-items: flex-start; }
+  .pair > div { margin: 0 16px 12px 0; }
+  .pair canvas { display: block; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+  .c34 { width: 300px; } .c169 { width: 640px; max-width: 100%; }
+  .cbare { width: 480px; max-width: 100%; background: repeating-conic-gradient(var(--rule) 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
+  .dl { margin-top: 8px; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--acc); color: #fff; font-size: 14px; cursor: pointer; }
+  .gallery .dt { max-width: 900px; }
+
+  /* ---- report mode ---- */
+  .report { max-width: 1200px; margin: 0 auto; padding: 40px 32px 64px; }
+  .report header { border-bottom: 3px solid var(--acc); padding-bottom: 20px; margin-bottom: 28px; }
+  .report h1 { font-size: 34px; line-height: 1.25; margin: 0 0 8px; }
+  .report .sub { font-size: 17px; color: var(--ink2); margin: 0; }
+  .report .meta { font-size: 13px; color: var(--ink2); margin-top: 10px; }
+  .findings { background: var(--card); border-left: 4px solid var(--acc); border-radius: 10px; padding: 18px 22px; margin: 0 0 32px; }
+  .findings h2, .notes h2 { font-size: 15px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink2); margin: 0 0 10px; }
+  .findings ol { margin: 0; padding-left: 22px; font-size: 17px; line-height: 1.6; }
+  .sec { background: var(--card); border-radius: 14px; padding: 20px 22px 16px; margin: 0 0 18px; break-inside: avoid; page-break-inside: avoid; }
+  .sec h2 { font-size: 20px; line-height: 1.3; margin: 0 0 4px; }
+  /* wide screens: chart and points side by side (side), two small charts per row (half); wide charts (KPI cards, calendar, table) take the full row (full) */
+  .secs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin: 0 0 18px; }
+  .secs .sec { grid-column: 1 / -1; margin: 0; }
+  .secs .sec.half { grid-column: auto; }
+  @media (min-width: 1000px) {
+    /* 报告里文字和结论是主角，图是佐证：文字栏占一半，图不再吃掉三分之二宽度 */
+    .sec.side .sec-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    .sec.side .sec-text > :first-child { margin-top: 0; }
+  }
+  @media (max-width: 999px) { .secs .sec.half { grid-column: 1 / -1; } }
+  /* 手机：边距收窄，图多 50px 宽 */
+  @media (max-width: 600px) { .report { padding: 24px 16px 48px; } .sec { padding: 16px 14px 12px; } }
+  .sec .unit { font-size: 13px; color: var(--ink2); margin: 0 0 12px; }
+  .sec canvas { display: block; width: 100%; height: auto; }
+  .sec p, .sec ul { font-size: 15.5px; line-height: 1.65; margin: 12px 0 0; max-width: 860px; }
+  .sec ul { padding-left: 20px; }
+  .notes { font-size: 14px; color: var(--ink2); line-height: 1.6; margin-top: 32px; }
+  .notes ul { padding-left: 20px; margin: 0; }
+  .foot { font-size: 12px; color: var(--ink2); margin-top: 28px; }
+  /* 显示数据表：默认收起，展开后是图表背后的原始数字 */
+  .dt { margin-top: 12px; font-size: 13px; }
+  .dt summary { cursor: pointer; color: var(--acc); font-weight: 600; padding: 4px 0; }
+  .dt summary:hover { text-decoration: underline; }
+  .dtwrap { margin-top: 8px; max-height: 340px; overflow: auto; border: 1px solid var(--rule); border-radius: 8px; }
+  .dtab { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  .dtab th, .dtab td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  .dtab thead th { position: sticky; top: 0; background: var(--card); font-weight: 700; }
+  .dtab tbody th { font-weight: 500; }
+  .dtab td { text-align: right; font-variant-numeric: tabular-nums; }
+  .dtab tr:nth-child(even) td, .dtab tr:nth-child(even) th { background: rgba(0,0,0,.02); }
+  .dtmore { font-size: 12px; color: var(--ink2); margin: 6px 10px; }
+  /* 数据提醒：截断、读不懂的值 */
+  .warn { background: var(--card); border-left: 4px solid #b9553f; border-radius: 8px; padding: 12px 16px; margin: 20px 0; font-size: 13px; color: var(--ink); }
+  .warn b { display: block; margin-bottom: 6px; }
+  .warn ul { margin: 0; padding-left: 18px; line-height: 1.6; }
+  /* 打印：报告和图表页是 A4。@page 是整份文档共用的，不能用元素选择器限定，
+     所以这里用「命名页」：body 用 report，幻灯片用 deck（slides 那段），各自不会互相覆盖。 */
+  @page report { size: A4; margin: 14mm; }
+  @media print {
+    body { page: report; background: #fff; }
+    .no-print { display: none !important; }
+    .report { max-width: none; padding: 0; }
+    .secs { display: block; }
+    .secs .sec { margin: 0 0 14px; }
+    .sec.side .sec-body { display: block; }
+    .dt { display: none; }
+  }
+
+  /* ---- slides mode: fixed 1920x1080 stage, scaled to the window ---- */
+  body.deck { overflow: hidden; background: #000; }
+  .stage-wrap { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; }
+  .stage { position: relative; width: 1920px; height: 1080px; flex: none; transform-origin: center center; }
+  .slide { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; background: var(--bg); padding: 96px 120px; visibility: hidden; opacity: 0; transition: opacity .35s ease; overflow: hidden; }
+  .slide.active { visibility: visible; opacity: 1; }
+  .slide .kicker { font-size: 24px; font-weight: 700; color: var(--acc); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 18px; }
+  .slide h1 { font-size: 104px; line-height: 1.08; margin: 0; max-width: 1500px; }
+  .slide h2 { font-size: 60px; line-height: 1.15; margin: 0; max-width: 1680px; }
+  .slide .unit { font-size: 26px; color: var(--ink2); margin-top: 12px; }
+  .slide .cover-sub { font-size: 40px; color: var(--ink2); margin-top: 32px; max-width: 1400px; line-height: 1.35; }
+  .slide .cover-meta { position: absolute; left: 120px; bottom: 96px; font-size: 26px; color: var(--ink2); }
+  .slide .rulebar { width: 160px; height: 10px; background: var(--acc); border-radius: 5px; margin-bottom: 56px; }
+  .slide .body { position: absolute; left: 120px; right: 120px; top: 300px; bottom: 110px; display: flex; align-items: stretch; }
+  .slide .chartbox { flex: 1; min-width: 0; background: var(--card); border-radius: 28px; padding: 28px; display: flex; align-items: center; justify-content: center; }
+  .slide .chartbox canvas { display: block; max-width: 100%; max-height: 100%; }
+  .slide .side { width: 520px; flex: none; margin-left: 56px; display: flex; flex-direction: column; justify-content: center; }
+  .slide .side.wide { width: auto; flex: 1; margin-left: 0; }
+  .slide .side ul { margin: 0; padding: 0; list-style: none; }
+  .slide .side li { font-size: 32px; line-height: 1.4; padding: 0 0 28px 30px; position: relative; }
+  .slide .side li::before { content: ""; position: absolute; left: 0; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--acc); }
+  .slide .big { margin: 64px 0 0; padding: 0; list-style: none; counter-reset: k; }
+  .slide .big li { font-size: 44px; line-height: 1.35; margin-bottom: 40px; padding-left: 96px; position: relative; counter-increment: k; max-width: 1560px; }
+  .slide .big li::before { content: counter(k); position: absolute; left: 0; top: -2px; width: 64px; height: 64px; border-radius: 50%; background: var(--acc); color: #fff; font-size: 34px; font-weight: 700; text-align: center; line-height: 64px; }
+  .slide .notes-list { margin: 56px 0 0; padding-left: 36px; font-size: 30px; line-height: 1.55; color: var(--ink2); max-width: 1600px; }
+  .slide .pageno { position: absolute; right: 120px; bottom: 48px; font-size: 22px; color: var(--ink2); }
+  .slide .sign { position: absolute; left: 120px; bottom: 48px; font-size: 22px; color: var(--ink2); }
+  .progress { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--acc); transition: width .3s; z-index: 3; }
+  .hint { position: fixed; right: 16px; top: 12px; font-size: 13px; color: #999; z-index: 3; }
+  @media (prefers-reduced-motion: reduce) { .slide, .progress { transition: none; } }
+  @page deck { size: 1920px 1080px; margin: 0; }
+  @media print {
+    body.deck { page: deck; overflow: visible; background: var(--bg); }
+    .stage-wrap { position: static; display: block; }
+    .stage { transform: none !important; width: 1920px; height: auto; }
+    .slide { position: relative; visibility: visible; opacity: 1; page-break-after: always; break-after: page; }
+    .progress, .hint { display: none; }
+  }
+/* hover tooltip: on screen only, never in PNGs or print */
+.xc-tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--card);border-radius:8px;padding:8px 12px;
+  font:13px/1.55 var(--font);box-shadow:0 4px 16px rgba(0,0,0,.18);max-width:280px;display:none}
+.xc-tip b{display:block;font-size:14px;margin-bottom:2px}
+@media print{.xc-tip{display:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===== DATA: edit only this line ===== */
+var DOC = {
+ "title": "2025 年咖啡店经营复盘",
+ "subtitle": "6 家门店的销售额、门店和渠道",
+ "author": "NeoSun",
+ "date": "2026-01-15",
+ "lang": "zh",
+ "summary": [
+  "销售额增长 5.0%，到 225.3 万元，杯数多卖了 7.2%",
+  "外卖每月杯数从 0.9 千涨到 2.2 千",
+  "8 月卖得最好，高新园店是第一名"
+ ],
+ "notes": [
+  "虚构的咖啡店数据，6 家门店，2025 年和 2024 年比",
+  "销售额按月、按门店、按品类分别加总，三种加法都是 225.3 万元",
+  "每杯均价 = 销售额 ÷ 杯数，不是客单价（数据里没有订单数）",
+  "占比四舍五入后加起来是 100%%"
+ ],
+ "mode": "slides",
+ "sections": [
+  {
+   "kind": "kpi",
+   "title": "销售额增长 5.0%，每杯均价却降了",
+   "subtitle": "2025 年和 2024 年比",
+   "labelB": "较去年",
+   "rows": [
+    {
+     "name": "销售额",
+     "a": 225.3,
+     "b": 214.6,
+     "unit": "万元"
+    },
+    {
+     "name": "杯数",
+     "a": 6.52,
+     "b": 6.08,
+     "unit": "万杯"
+    },
+    {
+     "name": "每杯均价",
+     "a": 34.6,
+     "b": 35.3,
+     "unit": "元"
+    },
+    {
+     "name": "复购率",
+     "a": 38.5,
+     "b": 35.1,
+     "unit": "%"
+    }
+   ],
+   "points": [
+    "杯数多卖了 7.2%，比销售额涨得多",
+    "每杯均价从 35.3 元降到 34.6 元",
+    "复购率提高 3.4 个百分点"
+   ]
+  },
+  {
+   "kind": "column",
+   "title": "8 月卖得最好",
+   "subtitle": "每月销售额，万元",
+   "highlight": "8月",
+   "rows": [
+    {
+     "name": "1月",
+     "a": 15.2
+    },
+    {
+     "name": "2月",
+     "a": 12.1
+    },
+    {
+     "name": "3月",
+     "a": 16.8
+    },
+    {
+     "name": "4月",
+     "a": 17.5
+    },
+    {
+     "name": "5月",
+     "a": 18.9
+    },
+    {
+     "name": "6月",
+     "a": 20.4
+    },
+    {
+     "name": "7月",
+     "a": 22.6
+    },
+    {
+     "name": "8月",
+     "a": 23.1
+    },
+    {
+     "name": "9月",
+     "a": 19.7
+    },
+    {
+     "name": "10月",
+     "a": 18.2
+    },
+    {
+     "name": "11月",
+     "a": 19.4
+    },
+    {
+     "name": "12月",
+     "a": 21.4
+    }
+   ],
+   "points": [
+    "8 月 23.1 万元，全年最高",
+    "2 月最低，12.1 万元",
+    "12 个月加起来是 225.3 万元"
+   ]
+  },
+  {
+   "kind": "bar",
+   "title": "高新园店和滨江店领先",
+   "subtitle": "2025 年各门店销售额，万元",
+   "rows": [
+    {
+     "name": "高新园店",
+     "a": 48.4
+    },
+    {
+     "name": "滨江店",
+     "a": 47.1
+    },
+    {
+     "name": "机场店",
+     "a": 38.5
+    },
+    {
+     "name": "人民路店",
+     "a": 34.9
+    },
+    {
+     "name": "大学城店",
+     "a": 29.1
+    },
+    {
+     "name": "老城店",
+     "a": 27.3
+    }
+   ],
+   "points": [
+    "前两家店占了 42% 的销售额",
+    "6 家店加起来是 225.3 万元"
+   ]
+  },
+  {
+   "kind": "line",
+   "title": "外卖正在追上堂食",
+   "subtitle": "每月杯数，千杯",
+   "series": [
+    "堂食",
+    "外卖",
+    "自提"
+   ],
+   "rows": [
+    {
+     "name": "1月",
+     "v": [
+      2.1,
+      0.9,
+      1.4
+     ]
+    },
+    {
+     "name": "2月",
+     "v": [
+      1.3,
+      0.7,
+      1.5
+     ]
+    },
+    {
+     "name": "3月",
+     "v": [
+      2.1,
+      1.2,
+      1.6
+     ]
+    },
+    {
+     "name": "4月",
+     "v": [
+      2.2,
+      1.3,
+      1.6
+     ]
+    },
+    {
+     "name": "5月",
+     "v": [
+      2.5,
+      1.4,
+      1.6
+     ]
+    },
+    {
+     "name": "6月",
+     "v": [
+      2.6,
+      1.7,
+      1.6
+     ]
+    },
+    {
+     "name": "7月",
+     "v": [
+      2.8,
+      1.9,
+      1.8
+     ]
+    },
+    {
+     "name": "8月",
+     "v": [
+      2.8,
+      2.0,
+      1.9
+     ]
+    },
+    {
+     "name": "9月",
+     "v": [
+      2.3,
+      1.8,
+      1.6
+     ]
+    },
+    {
+     "name": "10月",
+     "v": [
+      2.1,
+      1.7,
+      1.5
+     ]
+    },
+    {
+     "name": "11月",
+     "v": [
+      2.2,
+      1.8,
+      1.6
+     ]
+    },
+    {
+     "name": "12月",
+     "v": [
+      2.3,
+      2.2,
+      1.6
+     ]
+    }
+   ],
+   "points": [
+    "外卖每月杯数从 0.9 千涨到 2.2 千",
+    "堂食占杯数的比例从 48% 降到 38%"
+   ]
+  },
+  {
+   "kind": "donut",
+   "title": "咖啡占了大约七成销售额",
+   "subtitle": "2025 年各品类销售额",
+   "unit": "万",
+   "rows": [
+    {
+     "name": "咖啡",
+     "a": 158.4
+    },
+    {
+     "name": "茶饮",
+     "a": 28.2
+    },
+    {
+     "name": "烘焙",
+     "a": 20.7
+    },
+    {
+     "name": "甜点",
+     "a": 18.0
+    }
+   ]
+  },
+  {
+   "kind": "waterfall",
+   "title": "利润为什么涨了",
+   "subtitle": "万元",
+   "endLabel": "2025 利润",
+   "rows": [
+    {
+     "name": "2024 利润",
+     "a": 28.5
+    },
+    {
+     "name": "销售额增加",
+     "a": 10.7
+    },
+    {
+     "name": "原料涨价",
+     "a": -4.8
+    },
+    {
+     "name": "房租",
+     "a": -2.1
+    },
+    {
+     "name": "人工",
+     "a": -3.4
+    },
+    {
+     "name": "外卖抽成",
+     "a": -1.9
+    },
+    {
+     "name": "新品",
+     "a": 3.2
+    }
+   ],
+   "points": [
+    "销售额增加带来 10.7 万元",
+    "原料、房租、人工和外卖抽成一共花掉 12.2 万元",
+    "利润最后是 30.2 万元，多了 1.7 万元"
+   ]
+  }
+ ],
+ "kicker": "年度复盘"
+};
+/* ===== Drawing code below: do not edit ===== */
+/* ===== CHARTS_JS START ===== */
+/* 画图：哑铃图、华夫饼图、子弹图、日历热力图，加上条形、柱形、折线、环形、堆积柱形、瀑布图和数字卡。画布尺寸取自 canvas 本身：1080×1440（小红书 3:4）为基准，
+   其他尺寸（如 1920×1080 的 PPT 16:9）按比例 s 缩放。只用 Canvas 2D，ES2017。
+   小工具和 data-report Skill（ai-data-report-skill）共用这一份代码，改这里两边一起变。 */
+(function () {
+  'use strict';
+
+  var W = 1080, H = 1440, s = 1;
+
+  // 画图时顺手记下的提醒：截掉了多少行、哪些值没认出来。
+  // 不画在图上（保证 PNG 干净），网页和调用方可以用 takeWarnings() 取走。
+  var WARN = [];
+  function warn(code, info) {
+    if (WARN.length >= 40) return;
+    var w = { code: code };
+    for (var k in info) w[k] = info[k];
+    WARN.push(w);
+  }
+  function takeWarnings() { var w = WARN; WARN = []; return w; }
+
+  // 画之前扫一遍数据：认不出的数、认不出的日期。同一类只报一条，附几个例子
+  function scanDoc(kind, d) {
+    if (!d || !d.rows) return;
+    var badN = [], badD = [], isDate = kind === 'calendar' || kind === 'calendarMonths';
+    d.rows.forEach(function (r, i) {
+      if (!r) return;
+      if (isDate && r.name != null && r.name !== '' && !parseDate(r.name)) badD.push({ row: i + 1, value: String(r.name).slice(0, 24) });
+      var fs = Array.isArray(r.v) ? r.v : [r.a, r.b, r.c, r.d];
+      fs.forEach(function (v) {
+        if (v === null || v === undefined || v === '') return;
+        if (typeof v === 'number') { if (!isFinite(v)) badN.push({ row: i + 1, name: String(r.name || ''), value: String(v) }); return; }
+        if (isNaN(num(v))) badN.push({ row: i + 1, name: String(r.name || ''), value: String(v).slice(0, 24) });
+      });
+    });
+    if (badN.length) warn('badNumber', { kind: kind, count: badN.length, examples: badN.slice(0, 3) });
+    if (badD.length) warn('badDate', { kind: kind, count: badD.length, examples: badD.slice(0, 3) });
+  }
+
+  // 每次画图前按 canvas 尺寸更新 W / H / s
+  function setup(ctx) {
+    W = ctx.canvas.width;
+    H = ctx.canvas.height;
+    s = Math.min(W / 1080, H / 1137);
+    if (W === 1080 && H === 1440) s = 1;
+  }
+  function u(n) { return n * s; }
+  // 三套配色：燕麦拿铁、雾霾蓝两套浅色，深夜蓝是深色
+  var THEMES = {
+    latte: {
+      name: '燕麦拿铁', bg: '#EFEBE5', card: '#FBF9F6', ink: '#2D2A26', ink2: '#8C857B', rule: '#E4DDD3',
+      acc: '#2A669F', start: '#B9B1A5', down: '#A95960', shadow: 'rgba(60,40,20,0.10)',
+      cats: ['#2A669F', '#CB9054', '#A95960', '#B9A452', '#6D5496', '#4AA076'],
+      bands: ['#E2DBD0', '#ECE6DD', '#F5F1EB']
+    },
+    mist: {
+      name: '雾霾蓝', bg: '#EAEEF3', card: '#FFFFFF', ink: '#1B2433', ink2: '#7A8699', rule: '#E3E8EF',
+      acc: '#3A5C9B', start: '#B4BDCA', down: '#965582', shadow: 'rgba(27,36,51,0.10)',
+      cats: ['#3A5C9B', '#06999A', '#C8AB5B', '#965582', '#DB8F6C', '#715293'],
+      bands: ['#DCE2EA', '#E8ECF1', '#F3F5F8']
+    }
+  };
+  THEMES.navy = {
+    // 深色：藏青底 + 蓝，和两套浅色同一个蓝色系；6 色过了深色模式的配色校验（相邻对）
+    name: '深夜蓝', bg: '#0E1626', card: '#162033', ink: '#E8EDF5', ink2: '#8C9AB0', rule: '#24314A',
+    acc: '#3A8CC4', start: '#5A6A84', down: '#CC6646', shadow: 'rgba(0,0,0,0.35)',
+    cats: ['#3A8CC4', '#B8892C', '#9080CC', '#CC6646', '#2A9E76', '#A86A3A'],
+    bands: ['#26344D', '#1F2B41', '#1A2537']
+  };
+  THEMES.forest = THEMES.navy; // 旧版存过「墨绿鎏金」的，打开后自动用深夜蓝
+  var C = THEMES.latte;
+
+  // 图里自带的文字：默认中文，opt.lang = 'en' 时用英文
+  var TEXT = {
+    zh: { start: '起点', end: '终点', other: '其他', hit: '达标', miss: '未达标', target: '目标', less: '少', more: '多',
+      low: '最低 ', high: '最高 ', wd: ['一', '二', '三', '四', '五', '六', '日'], month: function (m) { return m + '月'; },
+      value: '数值', total: '合计', up: '增加', down: '减少', startTotal: '起点 / 合计', flat: '— 持平', prev: '较上期',
+      empty: '填几行数据，图就出来了', noimg: '无图片', avg: '平均', noData: '灰色：没有数据', lowest: '最低 ', highest: '最高 ',
+      clip: function (how, shown, dropped) {
+        return how === 'recent' ? '只显示最近 ' + shown + ' 个，另有 ' + dropped + ' 行未显示'
+          : how === 'keepFirst' ? '只显示起点和最近 ' + (shown - 1) + ' 项，另有 ' + dropped + ' 行未显示'
+          : '另有 ' + dropped + ' 行未显示';
+      },
+      badDate: '日期格式没认出来，请转成 YYYY-MM-DD（例如 2025-03-05）' },
+    en: { start: 'Start', end: 'End', other: 'Other', hit: 'On target', miss: 'Below target', target: 'Target', less: 'Less', more: 'More',
+      low: 'Low ', high: 'High ', wd: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+      month: function (m) { return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]; },
+      value: 'Value', total: 'Total', up: 'Increase', down: 'Decrease', startTotal: 'Start / total', flat: '— Flat', prev: 'vs previous',
+      empty: 'Add a few rows to see the chart', noimg: 'No image', avg: 'Average', noData: 'Gray: no data', lowest: 'Lowest ', highest: 'Highest ',
+      clip: function (how, shown, dropped) {
+        return how === 'recent' ? 'Last ' + shown + ' shown, ' + dropped + ' more not shown'
+          : how === 'keepFirst' ? 'Start plus last ' + (shown - 1) + ' shown, ' + dropped + ' more not shown'
+          : dropped + ' more rows not shown';
+      },
+      badDate: 'Dates not recognised. Use YYYY-MM-DD, for example 2025-03-05' }
+  };
+  var T = TEXT.zh;
+
+  var FONT_ZH = '"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif';
+  var FONT_EN = '"Segoe UI","Helvetica Neue",Arial,' + FONT_ZH;
+  var FONT = FONT_ZH;
+
+  // 十六进制颜色：#RGB 补成 #RRGGBB，不是十六进制就返回空
+  function hex6(c) {
+    var m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(c || '').trim());
+    if (!m) return '';
+    var h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1];
+    return '#' + h.toUpperCase();
+  }
+  function mixHex(c1, c2, t) {
+    var a = parseInt(c1.slice(1), 16), b = parseInt(c2.slice(1), 16), out = '#';
+    [16, 8, 0].forEach(function (sh) {
+      var x = (a >> sh) & 255, y = (b >> sh) & 255, v = Math.round(x + (y - x) * t);
+      out += (v < 16 ? '0' : '') + v.toString(16);
+    });
+    return out.toUpperCase();
+  }
+  function luma(c) {
+    var n = parseInt(c.slice(1), 16);
+    return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  }
+
+  // 自定义配色：theme 传对象时用，比如从别人的幻灯片模板里读出来的颜色。
+  // 只给 card（底色）、ink（文字）、acc（强调色）也行，其余按深浅从这几个推出来
+  function customTheme(o) {
+    var card0 = hex6(o.card) || hex6(o.bg);
+    var base = card0 && luma(card0) < 0.45 ? THEMES.navy : THEMES.latte;
+    var card = card0 || base.card, ink = hex6(o.ink) || base.ink;
+    var cats = (o.cats || []).map(hex6).filter(Boolean);
+    var acc = hex6(o.acc) || cats[0] || base.acc;
+    if (!cats.length || cats[0] !== acc) cats = [acc].concat(cats);
+    // 不够 6 个就从预设里补，跳过和已有颜色太像的
+    var dist = function (x, y) {
+      var a = parseInt(x.slice(1), 16), b = parseInt(y.slice(1), 16), d = 0;
+      [16, 8, 0].forEach(function (sh) { var k = ((a >> sh) & 255) - ((b >> sh) & 255); d += k * k; });
+      return Math.sqrt(d);
+    };
+    var pool = base.cats.concat(base === THEMES.navy ? THEMES.latte.cats : THEMES.navy.cats, THEMES.mist.cats);
+    [90, 60, 30, -1].forEach(function (lim) {
+      pool.forEach(function (c) {
+        if (cats.length < 6 && cats.every(function (x) { return dist(x, c) > lim && x !== c; })) cats.push(c);
+      });
+    });
+    return {
+      name: o.name || 'custom', bg: hex6(o.bg) || card, card: card, ink: ink,
+      ink2: hex6(o.ink2) || mixHex(card, ink, 0.6), rule: hex6(o.rule) || mixHex(card, ink, 0.12),
+      acc: acc, start: hex6(o.start) || mixHex(card, ink, 0.32), down: hex6(o.down) || base.down,
+      shadow: base.shadow, cats: cats.slice(0, 6),
+      bands: [mixHex(card, ink, 0.16), mixHex(card, ink, 0.09), mixHex(card, ink, 0.04)],
+      font: o.font ? String(o.font) : ''
+    };
+  }
+
+  function useTheme(opt) {
+    var t = opt && opt.theme;
+    C = t && typeof t === 'object' ? customTheme(t) : THEMES[t] || THEMES.latte;
+    var en = !!(opt && opt.lang === 'en');
+    T = en ? TEXT.en : TEXT.zh;
+    FONT = en ? FONT_EN : FONT_ZH;
+    if (C.font) FONT = C.font + ',' + FONT;
+  }
+
+  function font(size, weight) { return (weight || 400) + ' ' + (size * s) + 'px ' + FONT; }
+
+  // 只认纯数字：可以有正负号、千分位、科学计数法。带单位或货币符号的（"12k"、"$3,200"、"15%"）一律不认，
+  // 由外层记一条提醒。宁可报「第 3 行的 12k 没认出来」，也不要画出一张差 1000 倍的图。
+  function num(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : NaN;
+    if (v === null || v === undefined || v === '') return NaN;
+    var t = String(v).trim().replace(/,/g, '');
+    if (!/^[-+]?(\d+(\.\d*)?|\.\d+)(e[-+]?\d+)?$/i.test(t)) return NaN;
+    var n = parseFloat(t);
+    return isFinite(n) ? n : NaN;
+  }
+
+  // 小数位：DEC 为 null 时自适应，为整数时整组统一
+  // 同一组数统一小数位：DEC 为 1 时小于 1000 的数都写一位小数（6 写成 6.0，和 6.5 对齐）；为 0 时都写整数（组里有上千的数）。
+  // 很小的数（转化率、误差率）按有效数字保留更多位，否则 0.0000123 会被写成 0。
+  // 每张图画数值标签前按那一组数设好；坐标轴刻度不受影响（yAxis 里会临时关掉）
+  var DEC = null;
+  function decOf(vs, div) {
+    div = div || 1;
+    var xs = vs.map(function (v) { return Math.abs(v / div); }).filter(isFinite).filter(function (x) { return x > 0; });
+    if (!xs.length) return null;
+    var mx = Math.max.apply(null, xs);
+    if (mx >= 1000) return 0;                                   // 有上千的数：整组都写整数（1,920 和 886，不写 885.5）
+    if (mx < 0.1) return Math.min(6, Math.ceil(-Math.log(mx) / Math.LN10) + 2);   // 0.0456 → 4 位，0.0000123 → 6 位
+    return xs.some(function (x) { return Math.round(x * 10) % 10 !== 0; }) ? 1 : null;
+  }
+  function shortDiv(big) {
+    if (T === TEXT.en) return big >= 1e9 ? 1e9 : big >= 1e6 ? 1e6 : big >= 1e4 ? 1e3 : 1;
+    return big >= 1e8 ? 1e8 : big >= 1e5 ? 1e4 : 1;
+  }
+  // 自适应时的写法：小于 0.1 的数按有效数字，其余最多一位小数、去掉多余的 0
+  function fmtAdapt(v) {
+    var a = Math.abs(v);
+    if (a > 0 && a < 0.1) return String(parseFloat(v.toPrecision(2)));
+    return String(Math.round(v * 10) / 10);
+  }
+  function fmt(v) {
+    var a = Math.abs(v), str;
+    var d = DEC === null || DEC === undefined ? null : DEC;
+    if (a >= 1000 || d === 0) str = String(Math.round(v));
+    else if (d === null) str = fmtAdapt(v);
+    else str = Number(v).toFixed(d);
+    var p = str.split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return p.join('.');
+  }
+
+  // 超出上限时保留哪些行，并记下截掉了多少
+  // how：'top' 取前面（调用方已排好序）、'recent' 保留最后几行（按时间排的数据）、'keepFirst' 保留第一行（瀑布图的起点）
+  function clipRows(rows, max, kind, how) {
+    var n = rows.length;
+    if (n <= max) return rows;
+    var out = how === 'recent' ? rows.slice(n - max)
+      : how === 'keepFirst' ? [rows[0]].concat(rows.slice(n - (max - 1)))
+      : rows.slice(0, max);
+    warn('truncated', { kind: kind, shown: out.length, dropped: n - out.length, how: how || 'top' });
+    return out;
+  }
+  // 图上注明截断了：画在图表区右下角
+  // 图上注明截断了：在图表区底下留一条窄带写说明，返回缩小后的绘图区（没有截断就原样返回）
+  function clipBand(ctx, a, shown, dropped, how) {
+    if (!dropped) return a;
+    var bandH = u(38);
+    ctx.save();
+    ctx.fillStyle = C.ink2;
+    ctx.font = font(24, 400);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(fit(ctx, T.clip(how, shown, dropped), a.w * 0.9), a.x + a.w, a.y + a.h - u(2));
+    ctx.restore();
+    return { x: a.x, y: a.y, w: a.w, h: a.h - bandH };
+  }
+  // 悬停提示：画图时顺手记下每个色块、点、行的位置和数，网页里鼠标移上去显示。只记不画，PNG 不受影响
+  // sh：矩形 {x, y, w, h}，圆 {cx, cy, r}，扇环 {cx, cy, r0, r1, a0, a1}
+  function addHit(ctx, sh, title, lines) {
+    var h = ctx.canvas && ctx.canvas.__hits;
+    if (h) h.push({ s: sh, t: String(title), l: lines || [] });
+  }
+  function tv(v, unit) { return isFinite(v) ? fmt(v) + (unit || '') : '—'; }
+  function pct(v, signed) {
+    var s = (Math.round(v * 1000) / 10).toFixed(1) + '%';
+    return signed && v > 0 ? '+' + s : s;
+  }
+
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // 超出宽度就截断加省略号
+  function fit(ctx, text, maxW) {
+    text = String(text);
+    if (ctx.measureText(text).width <= maxW) return text;
+    while (text.length > 1 && ctx.measureText(text + '…').width > maxW) text = text.slice(0, -1);
+    return text + '…';
+  }
+
+  // 标题、副标题、卡片、署名：三种图共用。返回卡片内可画图的区域。
+  function frame(ctx, opt) {
+    if (opt.panel) return panelFrame(ctx, opt);
+    if (opt.bare) return bareFrame(ctx, opt);
+    setup(ctx);
+    useTheme(opt);
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = C.ink;
+    var tfs = 68;
+    ctx.font = font(tfs, 700);
+    // 英文标题比中文长：放不下先缩字号，最小 48
+    while (T === TEXT.en && tfs > 48 && ctx.measureText(opt.title || '').width > W - u(144)) { tfs -= 2; ctx.font = font(tfs, 700); }
+    ctx.fillText(fit(ctx, opt.title || '', W - u(144)), u(72), u(168));
+    if (opt.subtitle) {
+      ctx.fillStyle = C.ink2;
+      ctx.font = font(34, 400);
+      ctx.fillText(fit(ctx, opt.subtitle, W - u(144)), u(72), u(opt.title ? 228 : 96));
+    }
+
+    var top = u(opt.title ? (opt.subtitle ? 290 : 240) : (opt.subtitle ? 140 : 72)), bottom = H - u(opt.sign ? 110 : 72);
+    ctx.save();
+    ctx.shadowColor = C.shadow;
+    ctx.shadowBlur = u(44);
+    ctx.shadowOffsetY = u(18);
+    ctx.fillStyle = C.card;
+    rr(ctx, u(60), top, W - u(120), bottom - top, u(36));
+    ctx.fill();
+    ctx.restore();
+
+    if (opt.sign) {
+      ctx.fillStyle = C.ink2;
+      ctx.font = font(26, 500);
+      ctx.textAlign = 'left';
+      ctx.fillText(typeof opt.sign === 'string' ? opt.sign : 'NeoSun · 汇报图表小工具', u(72), H - u(48));
+    }
+    return { x: u(116), y: top + u(56), w: W - u(232), h: bottom - top - u(112) };
+  }
+
+  function dot(ctx, x, y, r, color) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function legend(ctx, items, x, y) {
+    ctx.font = font(30, 400);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    items.forEach(function (it) {
+      dot(ctx, x + u(12), y, u(12), it.color);
+      ctx.fillStyle = C.ink2;
+      ctx.fillText(it.label, x + u(34), y);
+      x += u(34) + ctx.measureText(it.label).width + u(48);
+    });
+  }
+
+  // ① 哑铃图：每行一个类别，左点起点、右点终点，按终点从大到小排
+  function dumbbell(ctx, d, opt) {
+    var a = frame(ctx, opt);
+    var all = d.rows.map(function (r) { return { name: r.name, s: num(r.a), e: num(r.b) }; })
+      .filter(function (r) { return r.name && isFinite(r.s) && isFinite(r.e); })
+      .sort(function (p, q) { return q.e - p.e; });
+    var rows = clipRows(all, 12, 'dumbbell', 'top');
+    if (!rows.length) return empty(ctx, a, opt);
+    a = clipBand(ctx, a, rows.length, all.length - rows.length, 'top');
+
+    var lo = Infinity, hi = -Infinity;
+    rows.forEach(function (r) { lo = Math.min(lo, r.s, r.e); hi = Math.max(hi, r.s, r.e); });
+    var pad = (hi - lo) * 0.12 || Math.abs(hi) * 0.1 || 1;
+    lo -= pad; hi += pad;
+
+    var labelW = u(190), chgW = u(150);
+    var x0 = a.x + labelW, x1 = a.x + a.w - chgW, top = a.y + u(90);
+    var rowH = Math.min(u(150), (a.y + a.h - top) / rows.length);
+    top += (a.y + a.h - top - rowH * rows.length) / 2;
+    legend(ctx, [{ label: d.labelA || T.start, color: C.start }, { label: d.labelB || T.end, color: C.acc }], a.x, top - u(76));
+    var X = function (v) { return x0 + (v - lo) / (hi - lo) * (x1 - x0); };
+    var r = Math.max(u(8), Math.min(u(12), rowH * 0.1));
+    DEC = decOf(rows.map(function (q) { return q.e; }));
+
+    rows.forEach(function (row, i) {
+      var cy = top + rowH * (i + 0.5);
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = C.ink;
+      ctx.font = font(32, 500);
+      ctx.fillText(fit(ctx, row.name, labelW - u(20)), a.x, cy);
+
+      if (i > 0) {
+        ctx.strokeStyle = C.rule;
+        ctx.lineWidth = u(1.5);
+        ctx.beginPath(); ctx.moveTo(a.x, cy - rowH / 2); ctx.lineTo(a.x + a.w, cy - rowH / 2); ctx.stroke();
+      }
+
+      var up = row.e >= row.s, col = up ? C.acc : C.down;
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = Math.max(u(5), r * 0.55);
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(X(row.s), cy); ctx.lineTo(X(row.e), cy); ctx.stroke();
+      ctx.globalAlpha = 1;
+      dot(ctx, X(row.s), cy, r, C.start);
+      dot(ctx, X(row.e), cy, r, col);
+      addHit(ctx, { x: a.x, y: cy - rowH / 2, w: a.w, h: rowH }, row.name, [(d.labelA || T.start) + '  ' + tv(row.s, d.unit), (d.labelB || T.end) + '  ' + tv(row.e, d.unit)]);
+
+      // 终点数值放在终点上方
+      ctx.font = font(24, 400);
+      ctx.fillStyle = C.ink2;
+      ctx.textAlign = 'center';
+      ctx.fillText(fmt(row.e), X(row.e), cy - r - u(18));
+
+      // 右侧：变化率，带 ▲▼
+      var chg = row.s !== 0 ? (row.e - row.s) / Math.abs(row.s) : 0;
+      ctx.textAlign = 'right';
+      ctx.font = font(30, 700);
+      ctx.fillStyle = col;
+      ctx.fillText((up ? '▲ ' : '▼ ') + pct(Math.abs(chg)), a.x + a.w, cy);
+    });
+  }
+
+  // 占比类（华夫饼图、环形图）共用：按大小排，超过 6 类时第 6 类起合并成「其他」；
+  // 最大余数法把 100% 分成整数，加起来正好 100
+  function shares(d) {
+    var rows = d.rows.map(function (r) { return { name: r.name, v: num(r.a) }; })
+      .filter(function (r) { return r.name && isFinite(r.v) && r.v > 0; })
+      .sort(function (p, q) { return q.v - p.v; });
+    if (rows.length > 6) {
+      var rest = rows.slice(5).reduce(function (t, r) { return t + r.v; }, 0);
+      rows = rows.slice(0, 5).concat([{ name: T.other, v: rest }]);
+      warn('mergedIntoOther', { merged: d.rows.length - 5 });
+    }
+    var total = rows.reduce(function (t, r) { return t + r.v; }, 0);
+    rows.forEach(function (r) { r.raw = r.v / total * 100; r.n = Math.floor(r.raw); });
+    var left = 100 - rows.reduce(function (t, r) { return t + r.n; }, 0);
+    rows.slice().sort(function (p, q) { return (q.raw - q.n) - (p.raw - p.n); })
+      .slice(0, left).forEach(function (r) { r.n += 1; });
+    rows.total = total;
+    return rows;
+  }
+
+  // 占比图例：色块 + 名称 + 占比（大字）+ 数值。竖版在图下面（两列），横版在图右边（一列）。
+  // gx / gy / size 是左边（或上面）那块图形占的正方形
+  function shareLegend(ctx, rows, d, a, wide, gx, gy, size) {
+    var cols = wide ? 1 : 2, colW, lx, ly, lh;
+    DEC = decOf(rows.map(function (r) { return r.v; }));
+    if (wide) {
+      lx = gx + size + u(90); colW = Math.min(a.x + a.w - lx + u(70), u(620));
+      lh = Math.min(u(120), size / rows.length);
+      ly = gy + (size - lh * (rows.length - 1)) / 2 - u(19);
+    } else {
+      lx = a.x; colW = a.w / 2; ly = gy + size + u(70);
+      lh = Math.min(u(110), (a.y + a.h - ly) / Math.ceil(rows.length / 2));
+    }
+    rows.forEach(function (r, i) {
+      var c = i % cols, x = lx + c * colW + (c ? u(30) : 0), y = ly + Math.floor(i / cols) * lh;
+      ctx.fillStyle = C.cats[i % C.cats.length];
+      rr(ctx, x, y - u(16), u(32), u(32), u(7)); ctx.fill();
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = C.ink;
+      ctx.font = font(32, 500);
+      ctx.fillText(fit(ctx, r.name, colW - u(250)), x + u(48), y);
+      ctx.font = font(36, 700);
+      ctx.textAlign = 'right';
+      ctx.fillText(r.n + '%', x + colW - u(70), y);
+      ctx.font = font(24, 400);
+      ctx.fillStyle = C.ink2;
+      ctx.textAlign = 'left';
+      ctx.fillText(fmt(r.v) + (d.unit || ''), x + u(48), y + u(38));
+    });
+  }
+
+  // ② 华夫饼图：10×10，1 格 = 1%，按大小排，从左上往右填
+  function waffle(ctx, d, opt) {
+    var a = frame(ctx, opt);
+    var rows = shares(d);
+    if (!rows.length) return empty(ctx, a, opt);
+
+    var wide = a.w > a.h * 1.2;
+    var size = wide ? Math.min(a.h - u(20), a.w * 0.5) : Math.min(a.w - u(40), u(640));
+    var gap = size * 0.018, cell = (size - gap * 9) / 10;
+    var gx = wide ? a.x + u(10) : a.x + (a.w - size) / 2, gy = wide ? a.y + (a.h - size) / 2 : a.y + u(10);
+    var k = 0;
+    rows.forEach(function (r, ci) {
+      for (var j = 0; j < r.n; j++, k++) {
+        var row = Math.floor(k / 10), col = k % 10;
+        ctx.fillStyle = C.cats[ci % C.cats.length];
+        rr(ctx, gx + col * (cell + gap), gy + row * (cell + gap), cell, cell, cell * 0.18);
+        ctx.fill();
+        addHit(ctx, { x: gx + col * (cell + gap), y: gy + row * (cell + gap), w: cell + gap, h: cell + gap }, r.name, [tv(r.v, d.unit), r.n + '%']);
+      }
+    });
+    shareLegend(ctx, rows, d, a, wide, gx, gy, size);
+  }
+
+  // ③ 子弹图：横轴是完成率，底下三段色带（<80%、80–100%、>100%），竖线是目标，没达标的条用红色
+  function bullet(ctx, d, opt) {
+    var a = frame(ctx, opt);
+    var all = d.rows.map(function (r) { return { name: r.name, v: num(r.a), t: num(r.b) }; })
+      .filter(function (r) { return r.name && isFinite(r.v) && isFinite(r.t) && r.t > 0; });
+    all.forEach(function (r) { r.rate = r.v / r.t; });
+    all.sort(function (p, q) { return q.rate - p.rate; });
+    var rows = clipRows(all, 12, 'bullet', 'top');
+    if (!rows.length) return empty(ctx, a, opt);
+    a = clipBand(ctx, a, rows.length, all.length - rows.length, 'top');
+
+    var maxRate = Math.max(1.2, Math.ceil(Math.max.apply(null, rows.map(function (r) { return r.rate; })) * 10) / 10);
+
+    var labelW = u(170), rateW = u(150);
+    var x0 = a.x + labelW, x1 = a.x + a.w - rateW, top = a.y + u(90), bottomAxis = u(56);
+    var rowH = Math.min(u(150), (a.y + a.h - top - bottomAxis) / rows.length);
+    top += (a.y + a.h - top - bottomAxis - rowH * rows.length) / 2;
+    var ly = top - u(76);
+    legend(ctx, [{ label: T.hit, color: C.acc }, { label: T.miss, color: C.down }], a.x, ly);
+    ctx.fillStyle = C.ink;
+    ctx.fillRect(a.x + a.w - u(250), ly - u(18), u(6), u(36));
+    ctx.fillStyle = C.ink2;
+    ctx.font = font(30, 400);
+    ctx.textAlign = 'left';
+    ctx.fillText(T.target, a.x + a.w - u(232), ly);
+    var X = function (v) { return x0 + Math.min(v, maxRate) / maxRate * (x1 - x0); };
+    var bandH = Math.min(u(64), rowH * 0.58), barH = bandH * 0.38;
+    var decA = decOf(rows.map(function (q) { return q.v; })), decT = decOf(rows.map(function (q) { return q.t; }));
+
+    rows.forEach(function (row, i) {
+      var cy = top + rowH * (i + 0.5);
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = C.ink;
+      ctx.font = font(32, 500);
+      ctx.fillText(fit(ctx, row.name, labelW - u(20)), a.x, cy);
+
+      ctx.fillStyle = C.bands[0]; ctx.fillRect(x0, cy - bandH / 2, X(0.8) - x0, bandH);
+      ctx.fillStyle = C.bands[1]; ctx.fillRect(X(0.8), cy - bandH / 2, X(1) - X(0.8), bandH);
+      ctx.fillStyle = C.bands[2]; ctx.fillRect(X(1), cy - bandH / 2, x1 - X(1), bandH);
+
+      var hit = row.rate >= 1;
+      ctx.fillStyle = hit ? C.acc : C.down;
+      ctx.fillRect(x0, cy - barH / 2, Math.max(u(2), X(row.rate) - x0), barH);
+      addHit(ctx, { x: a.x, y: cy - rowH / 2, w: a.w, h: rowH }, row.name, [tv(row.v, d.unit) + ' / ' + tv(row.t, d.unit) + ' (' + T.target + ')', pct(row.rate)]);
+      ctx.fillStyle = C.ink;
+      ctx.fillRect(X(1) - u(3), cy - bandH / 2 - u(6), u(6), bandH + u(12));
+
+      ctx.textAlign = 'right';
+      ctx.font = font(32, 700);
+      ctx.fillStyle = hit ? C.acc : C.down;
+      ctx.fillText(pct(row.rate), a.x + a.w, cy - u(14));
+      ctx.font = font(22, 400);
+      ctx.fillStyle = C.ink2;
+      DEC = decA; var sv = fmt(row.v); DEC = decT;
+      ctx.fillText(sv + ' / ' + fmt(row.t), a.x + a.w, cy + u(22));
+    });
+
+    var ay = top + rowH * rows.length + u(34);
+    ctx.font = font(24, 400);
+    ctx.fillStyle = C.ink2;
+    ctx.textAlign = 'center';
+    [0, 0.8, 1].concat(maxRate > 1.25 ? [maxRate] : [1.2]).forEach(function (t) {
+      ctx.fillText(Math.round(t * 100) + '%', X(t), ay);
+    });
+  }
+
+  // 日期：认 2025-01-03、2025/1/3、2025.1.3、2025年1月3日，也认 Excel 的日期序号（如 45658）
+  function parseDate(v) {
+    var t = String(v).trim(), m = t.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    if (m) {
+      var y = +m[1], mo = +m[2], d = +m[3];
+      var dt = new Date(Date.UTC(y, mo - 1, d));
+      if (dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d) return { y: y, m: mo, d: d };
+      return null;
+    }
+    // 8 位纯数字：20250103。年份固定在前面，没有歧义
+    if (/^\d{8}$/.test(t)) return parseDate(t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8));
+    // 日/月/年 还是 月/日/年 分不清，不猜：3/5/2025 可能是 3 月 5 日，也可能是 5 月 3 日。
+    // 交给调用方提示用户转成 YYYY-MM-DD
+    if (/^\d{5}(\.\d+)?$/.test(t) && +t > 20000 && +t < 80000) {
+      var e = new Date(Date.UTC(1899, 11, 30) + Math.floor(+t) * 86400000);
+      return { y: e.getUTCFullYear(), m: e.getUTCMonth() + 1, d: e.getUTCDate() };
+    }
+    return null;
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function dateKey(p) { return p.y + '-' + pad2(p.m) + '-' + pad2(p.d); }
+
+  function mix(c1, c2, t) {
+    var a = parseInt(c1.slice(1), 16), b = parseInt(c2.slice(1), 16);
+    var ch = function (sh) { var x = (a >> sh) & 255, y = (b >> sh) & 255; return Math.round(x + (y - x) * t); };
+    return 'rgb(' + ch(16) + ',' + ch(8) + ',' + ch(0) + ')';
+  }
+
+  // ④ 日历热力图：一周一列、周一在上，左边写一三五，上面写月份，
+  // 图例在右下角。横版一年排一条；竖版拆成上下半年两条，格子才不会太小。颜色越深数越大，没数据的日子是浅灰
+  function calendar(ctx, d, opt) {
+    var a = frame(ctx, opt);
+    var byYear = {}, vals = {};
+    d.rows.forEach(function (r) {
+      var p = parseDate(r.name), v = num(r.a);
+      if (!p || !isFinite(v)) return;
+      byYear[p.y] = (byYear[p.y] || 0) + 1;
+      var k = dateKey(p);
+      vals[k] = (vals[k] || 0) + v;
+    });
+    var year = 0, most = 0;
+    Object.keys(byYear).forEach(function (y) { if (byYear[y] > most) { most = byYear[y]; year = +y; } });
+    // 有数据但一个日期都没认出来：说明是日期格式的问题，直接告诉用户改什么，别只写「没有可画的数据」
+    if (!year) return empty(ctx, a, opt, (d.rows || []).length ? T.badDate : '');
+    if (most < (d.rows || []).length) warn('partialDates', { kind: 'calendar', total: d.rows.length, kept: most });
+
+    var lo = Infinity, hi = -Infinity;
+    Object.keys(vals).forEach(function (k) {
+      if (+k.slice(0, 4) !== year) return;
+      if (vals[k] < lo) lo = vals[k];
+      if (vals[k] > hi) hi = vals[k];
+    });
+    // 和组件一样：最浅 = 卡片底色往最深色走 35%；深色底上最深色提亮，越多越亮
+    var dark = luma(hex6(C.card) || '#FFFFFF') < 0.35, top = hex6(C.acc) || '#2A669F';
+    if (dark) top = mixHex(top, '#FFFFFF', 0.18);
+    var low = mixHex(hex6(C.card) || '#FFFFFF', top, 0.35);
+    var color = function (v) { return mix(low, top, hi > lo ? (v - lo) / (hi - lo) : 1); };
+    var none = mix(hex6(C.card) || '#FFFFFF', hex6(C.ink) || '#2D2A26', 0.1);
+
+    // 一年拆成几条：每条从该段第一天所在的周开始，周一在上
+    var DAY = 86400000, t0 = Date.UTC(year, 0, 1);
+    var wday = function (t) { return (new Date(t).getUTCDay() + 6) % 7; };
+    var strips = a.w > a.h * 1.6 ? [[1, 12]] : [[1, 6], [7, 12]];
+    var parts = strips.map(function (sp) {
+      var from = Date.UTC(year, sp[0] - 1, 1), to = Date.UTC(year, sp[1], 1);
+      return { from: from, to: to, off: wday(from), cols: Math.ceil((wday(from) + (to - from) / DAY) / 7) };
+    });
+    var cols = Math.max.apply(null, parts.map(function (p) { return p.cols; }));
+
+    // 版面：左边写星期，每条上面一行写月份（第一条左上角写年份），最下面一行是图例
+    // 字号跟着格子走：先按默认字号估一次格子，只画图（bare）时画布矮，字不至于太小
+    var est = (a.w - u(70)) / cols / s, fs = Math.max(20, Math.min(30, est * 0.62)), k = fs / 20;
+    ctx.font = font(fs * 1.1, 700);
+    var left = Math.max(ctx.measureText(String(year)).width, u(30 * k)) + u(14 * k);
+    var head = u(40 * k), stripGap = u(36 * k), legendH = u(56 * k);
+    var cell = Math.min((a.w - left) / cols,
+      (a.h - legendH - parts.length * head - (parts.length - 1) * stripGap) / (parts.length * 7));
+    var gridW = left + cell * cols, gridH = parts.length * (head + cell * 7) + (parts.length - 1) * stripGap;
+    var gx = a.x + (a.w - gridW) / 2 + left, gy = a.y + (a.h - gridH - legendH) / 2;
+    var gap = Math.max(1, cell * 0.12), rad = Math.min(cell * 0.18, u(4));
+
+    parts.forEach(function (p, pi) {
+      var y0 = gy + pi * (head + cell * 7 + stripGap), cy = y0 + head;
+      ctx.textBaseline = 'alphabetic';
+      if (pi === 0) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = C.ink2;
+        ctx.font = font(fs * 1.1, 700);
+        ctx.fillText(String(year), gx - left, cy - u(12 * k));
+      }
+      ctx.font = font(fs, 400);
+      ctx.fillStyle = C.ink2;
+      ctx.textAlign = 'left';
+      for (var mo = strips[pi][0]; mo <= strips[pi][1]; mo++) {
+        var c = Math.floor((p.off + (Date.UTC(year, mo - 1, 1) - p.from) / DAY) / 7);
+        ctx.fillText(T.month(mo), gx + c * cell, cy - u(12 * k));
+      }
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      [0, 2, 4].forEach(function (r) { ctx.fillText(T.wd[r], gx - u(10 * k), cy + r * cell + cell / 2); });
+      for (var t = p.from; t < p.to; t += DAY) {
+        var i = p.off + (t - p.from) / DAY, dt = new Date(t);
+        var key = year + '-' + pad2(dt.getUTCMonth() + 1) + '-' + pad2(dt.getUTCDate()), v = vals[key];
+        ctx.fillStyle = v === undefined ? none : color(v);
+        rr(ctx, gx + Math.floor(i / 7) * cell + gap / 2, cy + (i % 7) * cell + gap / 2, cell - gap, cell - gap, rad);
+        ctx.fill();
+        if (v !== undefined) addHit(ctx, { x: gx + Math.floor(i / 7) * cell, y: cy + (i % 7) * cell, w: cell, h: cell }, key + ' ' + T.wd[i % 7], [tv(v, d.unit)]);
+      }
+    });
+
+    // 图例：少 □□□□□ 多，靠右下
+    var sw = u(26 * k), sp = u(4 * k), ly = gy + gridH + legendH - sw / 2 - u(4 * k), right = gx + cell * cols;
+    ctx.font = font(fs * 1.1, 400);
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    var moreW = ctx.measureText(T.more).width, lessW = ctx.measureText(T.less).width;
+    var bx = right - moreW - u(10 * k) - 5 * (sw + sp) + sp;
+    ctx.fillStyle = C.ink2;
+    ctx.fillText(T.less, bx - u(10 * k) - lessW, ly);
+    for (var k = 0; k < 5; k++) {
+      ctx.fillStyle = mix(low, top, k / 4);
+      rr(ctx, bx + k * (sw + sp), ly - sw / 2, sw, sw, u(4)); ctx.fill();
+    }
+    ctx.fillStyle = C.ink2;
+    ctx.fillText(T.more, right - moreW, ly);
+  }
+  // ④-2 月历热力图：12 个小月历拼成一年，竖版 3×4、横版 6×2，最高那天加黑框。
+  // 和上面一年一条的日历热力图分工：那个看全年走势和星期规律，这个像翻日历，按月找具体哪一天
+  function calendarMonths(ctx, d, opt) {
+    var a = frame(ctx, opt);
+    var byYear = {}, vals = {};
+    d.rows.forEach(function (r) {
+      var p = parseDate(r.name), v = num(r.a);
+      if (!p || !isFinite(v)) return;
+      byYear[p.y] = (byYear[p.y] || 0) + 1;
+      var k = dateKey(p);
+      vals[k] = (vals[k] || 0) + v;
+    });
+    var year = 0, most = 0;
+    Object.keys(byYear).forEach(function (y) { if (byYear[y] > most) { most = byYear[y]; year = +y; } });
+    // 有数据但一个日期都没认出来：说明是日期格式的问题，直接告诉用户改什么，别只写「没有可画的数据」
+    if (!year) return empty(ctx, a, opt, (d.rows || []).length ? T.badDate : '');
+    if (most < (d.rows || []).length) warn('partialDates', { kind: 'calendar', total: d.rows.length, kept: most });
+
+    var lo = Infinity, hi = -Infinity, hiKey = '';
+    Object.keys(vals).forEach(function (k) {
+      if (+k.slice(0, 4) !== year) return;
+      if (vals[k] < lo) lo = vals[k];
+      if (vals[k] > hi) { hi = vals[k]; hiKey = k; }
+    });
+    // 单色由浅到深：卡片底色混 12% 强调色 → 纯强调色
+    var color = function (v) { return mix(C.card, C.acc, hi > lo ? 0.12 + 0.88 * (v - lo) / (hi - lo) : 1); };
+
+    // 图例：少 □□□□□ 多，右边写最低 / 最高
+    var ly = a.y + u(14), sw = u(26);
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.font = font(26, 400);
+    ctx.fillStyle = C.ink2;
+    ctx.fillText(T.less, a.x, ly);
+    var lx = a.x + Math.max(u(40), ctx.measureText(T.less).width + u(12));
+    for (var i = 0; i < 5; i++) {
+      ctx.fillStyle = mix(C.card, C.acc, 0.12 + 0.88 * i / 4);
+      rr(ctx, lx + i * (sw + u(6)), ly - sw / 2, sw, sw, u(5)); ctx.fill();
+    }
+    ctx.fillStyle = C.ink2;
+    ctx.fillText(T.more, lx + 5 * (sw + u(6)) + u(8), ly);
+    ctx.textAlign = 'right';
+    ctx.fillText(T.low + fmt(lo) + (d.unit || '') + '  ·  ' + T.high + fmt(hi) + (d.unit || ''), a.x + a.w, ly);
+
+    var wide = a.w > a.h * 1.2, cols = wide ? 6 : 3, rowsN = 12 / cols;
+    var top = ly + u(60), gapX = u(34), gapY = u(26), head = u(40);
+    var cell = Math.min((a.w - gapX * (cols - 1)) / cols / 7,
+      ((a.y + a.h - top - gapY * (rowsN - 1)) / rowsN - head) / 6.7);
+    var mw = cell * 7, mh = head + cell * 6.7;
+    var gx = a.x + (a.w - (mw * cols + gapX * (cols - 1))) / 2;
+    var gy = top + ((a.y + a.h - top) - (mh * rowsN + gapY * (rowsN - 1))) / 2;
+    var WD = T.wd, inset = Math.max(1, cell * 0.08);
+
+    for (var mo = 1; mo <= 12; mo++) {
+      var bx = gx + ((mo - 1) % cols) * (mw + gapX), by = gy + Math.floor((mo - 1) / cols) * (mh + gapY);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = C.ink;
+      ctx.font = font(26, 700);
+      ctx.fillText(T.month(mo), bx + inset, by + u(24));
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = font(Math.min(18, cell / s * 0.42), 400);
+      ctx.fillStyle = C.ink2;
+      WD.forEach(function (w, j) { ctx.fillText(w, bx + cell * (j + 0.5), by + head - cell * 0.05); });
+
+      var first = (new Date(Date.UTC(year, mo - 1, 1)).getUTCDay() + 6) % 7;
+      var days = new Date(Date.UTC(year, mo, 0)).getUTCDate();
+      for (var dd = 1; dd <= days; dd++) {
+        var idx = first + dd - 1, cx = bx + (idx % 7) * cell, cy = by + head + cell * 0.45 + Math.floor(idx / 7) * cell;
+        var key = year + '-' + pad2(mo) + '-' + pad2(dd), v = vals[key];
+        ctx.fillStyle = v === undefined ? C.rule : color(v);
+        rr(ctx, cx + inset, cy + inset, cell - inset * 2, cell - inset * 2, cell * 0.18);
+        ctx.fill();
+        if (v !== undefined) addHit(ctx, { x: cx, y: cy, w: cell, h: cell }, key + ' ' + WD[idx % 7], [tv(v, d.unit)]);
+        if (key === hiKey) {
+          ctx.strokeStyle = C.ink;
+          ctx.lineWidth = Math.max(1.5, cell * 0.08);
+          rr(ctx, cx + inset, cy + inset, cell - inset * 2, cell - inset * 2, cell * 0.18);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+
+
+  /* ===== 常用图：条形图、柱形图、折线图、环形图、堆积柱形图、瀑布图、数字卡 ===== */
+
+  // 一行里的多个数：rows[i].v 是数组；没有 v 时依次取 a、b、c、d
+  function vals(r) { return Array.isArray(r.v) ? r.v : [r.a, r.b, r.c, r.d]; }
+
+  // 坐标轴刻度：步长取 1 / 2 / 2.5 / 5 × 10^n，首尾刻度包住数据
+  function ticks(lo, hi, n) {
+    if (hi === lo) { hi = lo + (Math.abs(lo) || 1); }
+    var raw = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), r = raw / mag;
+    var step = (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * mag;
+    var out = [], t0 = Math.floor(lo / step + 1e-9), t1 = Math.ceil(hi / step - 1e-9);
+    for (var i = t0; i <= t1; i++) out.push(Math.round(i * step * 1e6) / 1e6);
+    return out;
+  }
+
+  // 轴上的数：大数换成「万」「亿」，省地方
+  function short(v, big) {
+    if (T === TEXT.en) {
+      if (big >= 1e9) return fmt(v / 1e9) + 'B';
+      if (big >= 1e6) return fmt(v / 1e6) + 'M';
+      if (big >= 1e4) return fmt(v / 1e3) + 'k';
+      return fmt(v);
+    }
+    if (big >= 1e8) return fmt(v / 1e8) + '亿';
+    if (big >= 1e5) return fmt(v / 1e4) + '万';
+    return fmt(v);
+  }
+
+  // 条形：只把离基线远的那一头做成圆角（side：r 右、l 左、t 上、b 下）
+  function dataBar(ctx, x, y, w, h, r, side) {
+    if (w < 0) { x += w; w = -w; }
+    if (h < 0) { y += h; h = -h; }
+    r = Math.min(r, w / 2, h / 2);
+    var tl = 0, tr = 0, br = 0, bl = 0;
+    if (side === 'r') { tr = br = r; } else if (side === 'l') { tl = bl = r; }
+    else if (side === 't') { tl = tr = r; } else { bl = br = r; }
+    ctx.beginPath();
+    ctx.moveTo(x + tl, y);
+    ctx.arcTo(x + w, y, x + w, y + h, tr);
+    ctx.arcTo(x + w, y + h, x, y + h, br);
+    ctx.arcTo(x, y + h, x, y, bl);
+    ctx.arcTo(x, y, x + w, y, tl);
+    ctx.closePath();
+  }
+
+  // 纵轴：浅色网格线 + 左边刻度，0 那条线深一点。返回把数值换成 y 坐标的函数
+  function yAxis(ctx, x0, x1, top, bottom, tk) {
+    var keep = DEC; DEC = null;
+    var lo = tk[0], hi = tk[tk.length - 1], big = Math.max(Math.abs(lo), Math.abs(hi));
+    var Y = function (v) { return bottom - (v - lo) / (hi - lo) * (bottom - top); };
+    ctx.font = font(24, 400);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    tk.forEach(function (t) {
+      ctx.strokeStyle = t === 0 ? C.ink2 : C.rule;
+      ctx.lineWidth = u(t === 0 ? 2 : 1.5);
+      ctx.beginPath(); ctx.moveTo(x0, Y(t)); ctx.lineTo(x1, Y(t)); ctx.stroke();
+      ctx.fillStyle = C.ink2;
+      ctx.fillText(short(t, big), x0 - u(14), Y(t));
+    });
+    DEC = keep;
+    return Y;
+  }
+  function yAxisWidth(ctx, tk) {
+    var big = Math.max(Math.abs(tk[0]), Math.abs(tk[tk.length - 1])), keep = DEC;
+    ctx.font = font(24, 400);
+    DEC = null;
+    var w = Math.max.apply(null, tk.map(function (t) { return ctx.measureText(short(t, big)).width; })) + u(14);
+    DEC = keep;
+    return w;
+  }
+
+  // 横轴类别名：放不下先折成两行，再缩字号，还放不下就隔几个写一个
+  function xLabels(ctx, names, X, y, slot) {
+    var fs = 26, lines = names.map(function (n) { return [String(n)]; });
+    var widest = function () {
+      ctx.font = font(fs, 400);
+      return Math.max.apply(null, lines.map(function (l) {
+        return Math.max.apply(null, l.map(function (t) { return ctx.measureText(t).width; }));
+      }));
+    };
+    var w = widest();
+    if (w > slot * 0.92) {
+      lines = names.map(function (n) {
+        n = String(n);
+        if (!/[\u4e00-\u9fff]/.test(n)) {
+          var best = -1;
+          for (var j = 0; j < n.length; j++) if (n[j] === ' ' && (best < 0 || Math.abs(j - n.length / 2) < Math.abs(best - n.length / 2))) best = j;
+          return best > 0 ? [n.slice(0, best), n.slice(best + 1)] : [n];
+        }
+        var sp = n.indexOf(' '), cut = sp > 0 ? sp : Math.ceil(n.length / 2);
+        return n.length > 3 ? [n.slice(0, cut).trim(), n.slice(cut).trim()] : [n];
+      });
+      w = widest();
+    }
+    while (w > slot * 0.92 && fs > 18) { fs -= 2; w = widest(); }
+    var step = Math.max(1, Math.ceil(w / (slot * 0.92)));
+    ctx.fillStyle = C.ink2;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    lines.forEach(function (l, i) {
+      if (i % step) return;
+      l.forEach(function (t, j) { ctx.fillText(t, X(i), y + j * u(fs * 1.25)); });
+    });
+  }
+
+  // 有多个系列时用：系列名 + 每个类别一组数
+  // how = 'recent'：行数超了保留最后几行（按时间排的数据），否则保留前面
+  function seriesRows(d, maxS, maxRows, how) {
+    var allNames = d.series && d.series.length ? d.series : [d.labelA || T.value];
+    var names = allNames.slice(0, maxS);
+    var ok = d.rows.filter(function (r) { return r.name !== undefined && r.name !== ''; });
+    var picked = how === 'recent' ? ok.slice(Math.max(0, ok.length - maxRows)) : ok.slice(0, maxRows);
+    var rows = picked
+      .map(function (r) { var v = vals(r); return { name: String(r.name), v: names.map(function (_, k) { return num(v[k]); }) }; });
+    return { names: names, rows: rows, namesDropped: allNames.length - names.length };
+  }
+
+  /* ===== 多组数的条形 / 柱形：分组、堆积、100% 堆积 ===== */
+
+  // 几个数按比例分成整数百分比，加起来正好 100（最大余数法）
+  function pctInts(vs) {
+    var t = vs.reduce(function (s, v) { return s + v; }, 0);
+    if (!(t > 0)) return vs.map(function () { return 0; });
+    var raw = vs.map(function (v) { return v / t * 100; }), out = raw.map(Math.floor);
+    var left = 100 - out.reduce(function (s, v) { return s + v; }, 0);
+    raw.map(function (r, i) { return { i: i, f: r - out[i] }; }).sort(function (p, q) { return q.f - p.f; })
+      .slice(0, left).forEach(function (o) { out[o.i] += 1; });
+    return out;
+  }
+  // 色块上写字：浅色块用深字，深色块用白字
+  function onColor(c) { return hex6(c) && luma(hex6(c)) > 0.62 ? C.ink : '#FFFFFF'; }
+
+  function multiRows(d, how) {
+    var mode = d.stack === 'percent' ? 'pct' : d.stack ? 'stack' : 'group';
+    var maxS = mode === 'group' ? 4 : 5, maxR = mode === 'group' ? 12 : 16;
+    var sr = seriesRows(d, maxS, maxR, how);
+    var total = d.rows.filter(function (r) { return r.name !== undefined && r.name !== ''; }).length;
+    if (total > sr.rows.length) warn('truncated', { kind: d.kind || 'bar', shown: sr.rows.length, dropped: total - sr.rows.length, how: how || 'top' });
+    if (sr.namesDropped) warn('seriesDropped', { kind: d.kind || 'bar', dropped: sr.namesDropped, shown: sr.names.length });
+    sr.rows.forEach(function (r) {
+      r.v = r.v.map(function (v) { return isFinite(v) && v > 0 ? v : 0; });
+      r.t = r.v.reduce(function (s, v) { return s + v; }, 0);
+      r.p = pctInts(r.v);
+    });
+    sr.rows = sr.rows.filter(function (r) { return r.t > 0; });
+    sr.mode = mode;
+    sr.dropped = Math.max(0, total - sr.rows.length);
+    return sr;
+  }
+
+  // 条形图（横向）多组数。默认按合计从大到小排；分组按最后一组（通常是最新的）排；100% 堆积按第一组的占比排。d.sort = false 保持原顺序
+  function barMulti(ctx, d, opt) {
+    var a = frame(ctx, opt), sr = multiRows(d), names = sr.names, rows = sr.rows, mode = sr.mode, unit = d.unit || '';
+    if (!rows.length) return empty(ctx, a, opt);
+    a = clipBand(ctx, a, rows.length, sr.dropped, 'top');
+    if (d.sort !== false) rows.sort(mode === 'pct' ? function (p, q) { return q.v[0] / q.t - p.v[0] / p.t; }
+      : mode === 'group' ? function (p, q) { return q.v[q.v.length - 1] - p.v[p.v.length - 1]; } : function (p, q) { return q.t - p.t; });
+    legend(ctx, names.map(function (n, k) { return { label: n, color: C.cats[k] }; }), a.x, a.y + u(14));
+
+    var top = a.y + u(80), labelW = u(190);
+    var decs = names.map(function (_, k) { return decOf(rows.map(function (r) { return r.v[k]; })); });
+    var decTot = decOf(rows.map(function (r) { return r.t; }));
+    var fk = function (v, k) { DEC = decs[k]; return fmt(v); }, ftot = function (v) { DEC = decTot; return fmt(v); };
+    ctx.font = font(mode === 'group' ? 24 : 28, 700);
+    var valW = mode === 'pct' ? u(8) : Math.max.apply(null, rows.map(function (r) {
+      return mode === 'group' ? Math.max.apply(null, r.v.map(function (v, k) { return ctx.measureText(fk(v, k) + unit).width; }))
+        : ctx.measureText(ftot(r.t) + unit).width;
+    })) + u(20);
+    var x0 = a.x + labelW, x1 = a.x + a.w - valW;
+    var max = mode === 'pct' ? 1 : Math.max.apply(null, rows.map(function (r) { return mode === 'group' ? Math.max.apply(null, r.v) : r.t; }));
+    var X = function (v) { return x0 + v / max * (x1 - x0); };
+    var n = names.length, rowH = Math.min(mode === 'group' ? u(44) * n + u(44) : u(100), (a.y + a.h - top) / rows.length);
+    top += (a.y + a.h - top - rowH * rows.length) / 2;
+
+    rows.forEach(function (r, i) {
+      var cy = top + rowH * (i + 0.5);
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = C.ink;
+      ctx.font = font(30, 500);
+      ctx.fillText(fit(ctx, r.name, labelW - u(20)), a.x, cy);
+      addHit(ctx, { x: a.x, y: cy - rowH / 2, w: a.w, h: rowH }, r.name, names.map(function (nm, k) {
+        return nm + '  ' + tv(r.v[k], unit) + (mode === 'pct' ? ' (' + r.p[k] + '%)' : '');
+      }).concat(mode === 'stack' ? [T.total + '  ' + tv(r.t, unit)] : []));
+      if (mode === 'group') {
+        var bh = Math.min(u(40), rowH * 0.78 / n);
+        r.v.forEach(function (v, k) {
+          var y = cy - bh * n / 2 + bh * k;
+          ctx.fillStyle = C.cats[k];
+          dataBar(ctx, x0, y + u(1.5), Math.max(u(2), X(v) - x0), bh - u(3), u(6), 'r');
+          ctx.fill();
+          ctx.fillStyle = C.ink;
+          ctx.font = font(Math.min(24, bh / s * 0.8), 700);
+          ctx.fillText(fk(v, k) + unit, X(v) + u(10), y + bh / 2);
+        });
+        return;
+      }
+      var barH = Math.min(u(52), rowH * 0.6), cum = 0, lastK = -1;
+      r.v.forEach(function (v, k) { if (v > 0) lastK = k; });
+      r.v.forEach(function (v, k) {
+        if (!(v > 0)) return;
+        var val = mode === 'pct' ? v / r.t : v, xs = X(cum) + (cum > 0 ? u(3) : 0), xe = X(cum + val);
+        ctx.fillStyle = C.cats[k];
+        if (k === lastK && mode === 'stack') dataBar(ctx, xs, cy - barH / 2, xe - xs, barH, u(8), 'r');
+        else { ctx.beginPath(); ctx.rect(xs, cy - barH / 2, Math.max(0, xe - xs), barH); }
+        ctx.fill();
+        // 段里写数：100% 堆积写百分比，堆积写数值；放不下就不写
+        var txt = mode === 'pct' ? r.p[k] + '%' : fk(v, k);
+        ctx.font = font(24, 700);
+        if (ctx.measureText(txt).width + u(14) < xe - xs) {
+          ctx.fillStyle = onColor(C.cats[k]);
+          ctx.textAlign = 'center';
+          ctx.fillText(txt, (xs + xe) / 2, cy);
+        }
+        cum += val;
+      });
+      if (mode === 'stack') {
+        ctx.fillStyle = C.ink;
+        ctx.font = font(28, 700);
+        ctx.textAlign = 'left';
+        ctx.fillText(ftot(r.t) + unit, X(r.t) + u(12), cy);
+      }
+    });
+  }
+
+  // 柱形图（竖向）多组数：按填的顺序画（适合时间）
+  function columnMulti(ctx, d, opt) {
+    var a = frame(ctx, opt), sr = multiRows(d, 'recent'), names = sr.names, rows = sr.rows, mode = sr.mode, unit = d.unit || '';
+    if (!rows.length) return empty(ctx, a, opt);
+    a = clipBand(ctx, a, rows.length, sr.dropped, 'recent');
+    legend(ctx, names.map(function (n, k) { return { label: n, color: C.cats[k] }; }), a.x, a.y + u(14));
+    var max = mode === 'pct' ? 1 : Math.max.apply(null, rows.map(function (r) { return mode === 'group' ? Math.max.apply(null, r.v) : r.t; }));
+    var tk = mode === 'pct' ? [0, 0.25, 0.5, 0.75, 1] : ticks(0, max, 5);
+    var x0 = a.x + (mode === 'pct' ? (function () { ctx.font = font(24, 400); return ctx.measureText('100%').width + u(14); })() : yAxisWidth(ctx, tk));
+    var x1 = a.x + a.w, top = a.y + u(110), bottom = a.y + a.h - u(80);
+    var Y;
+    if (mode === 'pct') {
+      Y = function (v) { return bottom - v * (bottom - top); };
+      ctx.font = font(24, 400);
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      tk.forEach(function (t) {
+        ctx.strokeStyle = t === 0 ? C.ink2 : C.rule;
+        ctx.lineWidth = u(t === 0 ? 2 : 1.5);
+        ctx.beginPath(); ctx.moveTo(x0, Y(t)); ctx.lineTo(x1, Y(t)); ctx.stroke();
+        ctx.fillStyle = C.ink2;
+        ctx.fillText(Math.round(t * 100) + '%', x0 - u(14), Y(t));
+      });
+    } else Y = yAxis(ctx, x0, x1, top, bottom, tk);
+    var slot = (x1 - x0) / rows.length, X = function (i) { return x0 + slot * (i + 0.5); };
+    var fs = Math.max(18, Math.min(26, slot / s * 0.3)), n = names.length;
+    var cdecs = names.map(function (_, k) { return decOf(rows.map(function (r) { return r.v[k]; })); });
+    var cdecTot = decOf(rows.map(function (r) { return r.t; }));
+
+    rows.forEach(function (r, i) {
+      addHit(ctx, { x: X(i) - slot / 2, y: top, w: slot, h: bottom - top }, r.name, names.map(function (nm, k) {
+        return nm + '  ' + tv(r.v[k], unit) + (mode === 'pct' ? ' (' + r.p[k] + '%)' : '');
+      }).concat(mode === 'stack' ? [T.total + '  ' + tv(r.t, unit)] : []));
+      if (mode === 'group') {
+        var gw = Math.min(u(44) * n, slot * 0.8), bw = gw / n;
+        r.v.forEach(function (v, k) {
+          var x = X(i) - gw / 2 + bw * k;
+          ctx.fillStyle = C.cats[k];
+          dataBar(ctx, x + u(1.5), Y(0), bw - u(3), Y(v) - Y(0) || -u(2), u(6), 't');
+          ctx.fill();
+        });
+        // 每组只在最高那根上写数，避免挤
+        ctx.font = font(fs, 700);
+        var hi = Math.max.apply(null, r.v), kh = r.v.indexOf(hi);
+        DEC = cdecs[kh];
+        if (ctx.measureText(fmt(hi) + unit).width < slot * 0.96) {
+          ctx.fillStyle = C.ink;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(fmt(hi) + unit, X(i) - gw / 2 + bw * (kh + 0.5), Y(hi) - u(8));
+        }
+        return;
+      }
+      var bw2 = Math.min(u(110), slot * 0.62), cum = 0, lastK = -1;
+      r.v.forEach(function (v, k) { if (v > 0) lastK = k; });
+      r.v.forEach(function (v, k) {
+        if (!(v > 0)) return;
+        var val = mode === 'pct' ? v / r.t : v, yb = Y(cum) - (cum > 0 ? u(3) : 0), yt = Y(cum + val);
+        ctx.fillStyle = C.cats[k];
+        if (k === lastK && mode === 'stack') dataBar(ctx, X(i) - bw2 / 2, yb, bw2, yt - yb, u(8), 't');
+        else { ctx.beginPath(); ctx.rect(X(i) - bw2 / 2, yt, bw2, Math.max(0, yb - yt)); }
+        ctx.fill();
+        if (mode === 'pct') {
+          var txt = r.p[k] + '%';
+          ctx.font = font(Math.min(24, fs), 700);
+          if (yb - yt > u(30) && ctx.measureText(txt).width + u(10) < bw2) {
+            ctx.fillStyle = onColor(C.cats[k]);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(txt, X(i), (yt + yb) / 2);
+          }
+        }
+        cum += val;
+      });
+      if (mode === 'stack') {
+        DEC = cdecTot;
+        ctx.font = font(fs, 700);
+        ctx.fillStyle = C.ink;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        if (ctx.measureText(fmt(r.t) + unit).width < slot * 0.96 || i === rows.length - 1)
+          ctx.fillText(fmt(r.t) + unit, X(i), Y(r.t) - u(10));
+      }
+    });
+    xLabels(ctx, rows.map(function (r) { return r.name; }), X, bottom + u(16), slot);
+  }
+
+  // ⑤ 条形图：横向，从大到小排，数值写在条的末端。d.highlight 写了某一行的名字，就只突出那一行。
+  //    有两组以上的数（d.series）或写了 d.stack，改画分组 / 堆积 / 100% 堆积
+  function bar(ctx, d, opt) {
+    if ((d.series && d.series.length > 1) || d.stack) return barMulti(ctx, d, opt);
+    var a = frame(ctx, opt);
+    var all = d.rows.map(function (r) { return { name: r.name, v: num(r.a) }; })
+      .filter(function (r) { return r.name && isFinite(r.v); })
+      .sort(function (p, q) { return q.v - p.v; });
+    var rows = clipRows(all, 15, 'bar', 'top');
+    if (!rows.length) return empty(ctx, a, opt);
+    a = clipBand(ctx, a, rows.length, all.length - rows.length, 'top');
+
+    var lo = Math.min(0, rows[rows.length - 1].v), hi = Math.max(0, rows[0].v);
+    var unit = d.unit || '';
+    DEC = decOf(rows.map(function (r) { return r.v; }));
+    ctx.font = font(30, 700);
+    var valW = Math.max.apply(null, rows.map(function (r) { return ctx.measureText(fmt(r.v) + unit).width; })) + u(24);
+    var labelW = u(190), x0 = a.x + labelW + (lo < 0 ? valW : 0), x1 = a.x + a.w - (hi > 0 ? valW : 0);
+    var X = function (v) { return x0 + (v - lo) / (hi - lo || 1) * (x1 - x0); };
+    var rowH = Math.min(u(110), a.h / rows.length), top = a.y + (a.h - rowH * rows.length) / 2;
+    var barH = Math.min(u(52), rowH * 0.56);
+
+    rows.forEach(function (row, i) {
+      var cy = top + rowH * (i + 0.5);
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = C.ink;
+      ctx.font = font(32, 500);
+      ctx.fillText(fit(ctx, row.name, labelW - u(20)), a.x, cy);
+
+      addHit(ctx, { x: a.x, y: cy - rowH / 2, w: a.w, h: rowH }, row.name, [tv(row.v, unit)]);
+      ctx.fillStyle = !d.highlight || row.name === d.highlight ? C.acc : C.start;
+      dataBar(ctx, X(0), cy - barH / 2, Math.max(u(2), Math.abs(X(row.v) - X(0))) * (row.v < 0 ? -1 : 1), barH, u(8), row.v < 0 ? 'l' : 'r');
+      ctx.fill();
+
+      ctx.fillStyle = C.ink;
+      ctx.font = font(30, 700);
+      ctx.textAlign = row.v < 0 ? 'right' : 'left';
+      ctx.fillText(fmt(row.v) + unit, X(row.v) + (row.v < 0 ? -u(14) : u(14)), cy);
+    });
+    if (lo < 0) {
+      ctx.strokeStyle = C.ink2;
+      ctx.lineWidth = u(2);
+      ctx.beginPath(); ctx.moveTo(X(0), top); ctx.lineTo(X(0), top + rowH * rows.length); ctx.stroke();
+    }
+  }
+
+  // ⑥ 柱形图：按填的顺序排（适合月份、年份），柱顶写数值；柱子太密时只写最高、最低和最后一根
+  function column(ctx, d, opt) {
+    if ((d.series && d.series.length > 1) || d.stack) return columnMulti(ctx, d, opt);
+    var a = frame(ctx, opt);
+    var all = d.rows.map(function (r) { return { name: r.name, v: num(r.a) }; })
+      .filter(function (r) { return r.name !== undefined && r.name !== '' && isFinite(r.v); });
+    var rows = clipRows(all, 24, 'column', 'recent');
+    if (!rows.length) return empty(ctx, a, opt);
+    a = clipBand(ctx, a, rows.length, all.length - rows.length, 'recent');
+
+    var vs = rows.map(function (r) { return r.v; });
+    var tk = ticks(Math.min(0, Math.min.apply(null, vs)), Math.max(0, Math.max.apply(null, vs)), 5);
+    var x0 = a.x + yAxisWidth(ctx, tk), x1 = a.x + a.w, top = a.y + u(50), bottom = a.y + a.h - u(80);
+    var Y = yAxis(ctx, x0, x1, top, bottom, tk);
+    var slot = (x1 - x0) / rows.length, bw = Math.min(u(96), slot * 0.62);
+    var X = function (i) { return x0 + slot * (i + 0.5); };
+
+    var unit = d.unit || '', fs = Math.max(18, Math.min(26, slot / s * 0.34));
+    DEC = decOf(vs);
+    ctx.font = font(fs, 700);
+    var crowded = rows.some(function (r) { return ctx.measureText(fmt(r.v) + unit).width > slot * 0.96; });
+    var iMax = vs.indexOf(Math.max.apply(null, vs)), iMin = vs.indexOf(Math.min.apply(null, vs));
+
+    rows.forEach(function (r, i) {
+      addHit(ctx, { x: X(i) - slot / 2, y: top, w: slot, h: bottom - top }, r.name, [tv(r.v, unit)]);
+      ctx.fillStyle = !d.highlight || r.name === d.highlight ? C.acc : C.start;
+      dataBar(ctx, X(i) - bw / 2, Y(0), bw, Y(r.v) - Y(0) || -u(2), u(8), r.v < 0 ? 'b' : 't');
+      ctx.fill();
+      if (crowded && i !== iMax && i !== iMin && i !== rows.length - 1 && r.name !== d.highlight) return;
+      ctx.font = font(fs, 700);
+      ctx.fillStyle = C.ink;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = r.v < 0 ? 'top' : 'bottom';
+      ctx.fillText(fmt(r.v) + unit, X(i), Y(r.v) + (r.v < 0 ? u(10) : -u(10)));
+    });
+    xLabels(ctx, rows.map(function (r) { return r.name; }), X, bottom + u(16), slot);
+  }
+
+  // ⑦ 折线图：最多 4 条线，按填的顺序排；线的末端直接写系列名和最后一个数。只有一条线时下面铺一层浅色
+  function line(ctx, d, opt) {
+    var a = frame(ctx, opt);
+    var total = (d.rows || []).filter(function (r) { return r.name !== undefined && r.name !== ''; }).length;
+    var sr = seriesRows(d, 4, 60, 'recent'), names = sr.names, rows = sr.rows;
+    if (total > rows.length) {
+      warn('truncated', { kind: 'line', shown: rows.length, dropped: total - rows.length, how: 'recent' });
+    }
+    if (sr.namesDropped) warn('seriesDropped', { kind: 'line', dropped: sr.namesDropped, shown: names.length });
+    var all = [];
+    rows.forEach(function (r) { r.v.forEach(function (v) { if (isFinite(v)) all.push(v); }); });
+    if (!all.length) return empty(ctx, a, opt);
+    a = clipBand(ctx, a, rows.length, total - rows.length, 'recent');
+
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+    if (lo >= 0 && lo <= hi * 0.4) lo = 0;
+    var tk = ticks(lo, hi, 5), unit = d.unit || '', multi = names.length > 1;
+    var top = a.y + (multi ? u(110) : u(50)), bottom = a.y + a.h - u(80);
+    if (multi) legend(ctx, names.map(function (n, k) { return { label: n, color: C.cats[k] }; }), a.x, a.y + u(14));
+
+    // 右边留出末端标签的位置
+    var ends = names.map(function (n, k) {
+      for (var i = rows.length - 1; i >= 0; i--) if (isFinite(rows[i].v[k])) return { k: k, i: i, v: rows[i].v[k] };
+      return null;
+    }).filter(Boolean);
+    ctx.font = font(28, 700);
+    var ldecs = names.map(function (_, k) { return decOf(rows.map(function (r) { return r.v[k]; })); });
+    var fe = function (e) { DEC = ldecs[e.k]; return fmt(e.v); };
+    var endW = Math.max.apply(null, ends.map(function (e) { return ctx.measureText(fe(e) + unit).width; }));
+    if (multi) {
+      ctx.font = font(24, 400);
+      endW = Math.max(endW, Math.max.apply(null, ends.map(function (e) { return ctx.measureText(names[e.k]).width; })));
+    }
+    var x0 = a.x + yAxisWidth(ctx, tk), x1 = a.x + a.w - endW - u(30);
+    var Y = yAxis(ctx, x0, x1, top, bottom, tk);
+    var n = rows.length, pad = u(24);
+    var X = function (i) { return n === 1 ? (x0 + x1) / 2 : x0 + pad + i / (n - 1) * (x1 - x0 - pad * 2); };
+
+    names.forEach(function (_, k) {
+      var col = C.cats[k];
+      // 连续有数的点分成一段一段；缺数的地方断开
+      var segs = [], cur = [];
+      rows.forEach(function (r, i) {
+        if (isFinite(r.v[k])) cur.push(i); else if (cur.length) { segs.push(cur); cur = []; }
+      });
+      if (cur.length) segs.push(cur);
+      if (!multi) {
+        var base = Y(tk[0] > 0 ? tk[0] : 0);
+        ctx.globalAlpha = 0.12;
+        ctx.fillStyle = col;
+        segs.forEach(function (sg) {
+          if (sg.length < 2) return;
+          ctx.beginPath();
+          ctx.moveTo(X(sg[0]), base);
+          sg.forEach(function (i) { ctx.lineTo(X(i), Y(rows[i].v[k])); });
+          ctx.lineTo(X(sg[sg.length - 1]), base);
+          ctx.closePath();
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      }
+      // 孤零零的一个点画成小圆点，不然看不见
+      segs.forEach(function (sg) { if (sg.length === 1) dot(ctx, X(sg[0]), Y(rows[sg[0]].v[k]), u(6), col); });
+      ctx.strokeStyle = col;
+      ctx.lineWidth = u(5);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      var pen = false;
+      rows.forEach(function (r, i) {
+        if (!isFinite(r.v[k])) { pen = false; return; }
+        if (pen) ctx.lineTo(X(i), Y(r.v[k])); else ctx.moveTo(X(i), Y(r.v[k]));
+        pen = true;
+      });
+      ctx.stroke();
+    });
+
+    // 末端：圆点 + 标签，标签上下挤开，不重叠
+    var labs = ends.map(function (e) { return { e: e, y: Y(e.v) }; }).sort(function (p, q) { return p.y - q.y; });
+    var gap = multi ? u(62) : u(36);
+    for (var j = 1; j < labs.length; j++) labs[j].y = Math.max(labs[j].y, labs[j - 1].y + gap);
+    var over = labs.length ? labs[labs.length - 1].y - bottom : 0;
+    if (over > 0) labs.forEach(function (l) { l.y -= over; });
+    labs.forEach(function (l) {
+      var e = l.e, col = C.cats[e.k];
+      dot(ctx, X(e.i), Y(e.v), u(11), C.card);
+      dot(ctx, X(e.i), Y(e.v), u(8), col);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = C.ink;
+      ctx.font = font(28, 700);
+      ctx.fillText(fe(e) + unit, X(e.i) + u(22), multi ? l.y - u(14) : l.y);
+      if (multi) {
+        ctx.font = font(24, 400);
+        ctx.fillStyle = C.ink2;
+        ctx.fillText(names[e.k], X(e.i) + u(22), l.y + u(16));
+      }
+    });
+    var hw = (x1 - x0) / Math.max(1, n);
+    rows.forEach(function (r, i) {
+      addHit(ctx, { x: X(i) - hw / 2, y: top, w: hw, h: bottom - top }, r.name, names.map(function (nm, k) { return (multi ? nm + '  ' : '') + tv(r.v[k], unit); }));
+    });
+    xLabels(ctx, rows.map(function (r) { return r.name; }), X, bottom + u(16), (x1 - x0) / Math.max(1, n));
+  }
+
+  // ⑧ 环形图：和华夫饼图同一套占比算法和图例，中间写合计
+  function donut(ctx, d, opt) {
+    var a = frame(ctx, opt);
+    var rows = shares(d);
+    if (!rows.length) return empty(ctx, a, opt);
+
+    var wide = a.w > a.h * 1.2;
+    var size = wide ? Math.min(a.h - u(20), a.w * 0.5) : Math.min(a.w - u(40), u(600));
+    var gx = wide ? a.x + u(10) : a.x + (a.w - size) / 2, gy = wide ? a.y + (a.h - size) / 2 : a.y + u(10);
+    var cx = gx + size / 2, cy = gy + size / 2, R = size / 2, th = R * 0.32, mid = R - th / 2;
+    var ang = -Math.PI / 2, cuts = [];
+    rows.forEach(function (r, i) {
+      var sweep = r.v / rows.total * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, mid, ang, ang + sweep);
+      ctx.strokeStyle = C.cats[i % C.cats.length];
+      ctx.lineWidth = th;
+      ctx.lineCap = 'butt';
+      ctx.stroke();
+      addHit(ctx, { cx: cx, cy: cy, r0: R - th, r1: R, a0: ang, a1: ang + sweep }, r.name, [tv(r.v, d.unit), r.n + '%']);
+      cuts.push(ang);
+      ang += sweep;
+    });
+    // 扇区之间留一道底色缝
+    if (rows.length > 1) cuts.forEach(function (t) {
+      ctx.strokeStyle = C.card;
+      ctx.lineWidth = u(6);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(t) * (R - th - u(2)), cy + Math.sin(t) * (R - th - u(2)));
+      ctx.lineTo(cx + Math.cos(t) * (R + u(2)), cy + Math.sin(t) * (R + u(2)));
+      ctx.stroke();
+    });
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.ink2;
+    ctx.font = font(28, 400);
+    ctx.fillText(d.totalLabel || T.total, cx, cy - u(40));
+    ctx.fillStyle = C.ink;
+    ctx.font = font(Math.min(64, (R - th) / s * 0.42), 700);
+    ctx.fillText(fit(ctx, fmt(rows.total) + (d.unit || ''), (R - th) * 1.7), cx, cy + u(18));
+    shareLegend(ctx, rows, d, a, wide, gx, gy, size);
+  }
+
+  // ⑨ 堆积柱形图：就是柱形图加 stack: true（没写 stack 时按堆积画），保留这个名字，旧写法照样能用
+  function stacked(ctx, d, opt) {
+    var dd = {};
+    for (var k in d) dd[k] = d[k];
+    if (!dd.stack) dd.stack = true;
+    return columnMulti(ctx, dd, opt);
+  }
+
+  // ⑩ 瀑布图：第一行是起点（比如去年利润），中间每行是增减，最后一根柱子自动算出终点
+  function waterfall(ctx, d, opt) {
+    var a = frame(ctx, opt);
+    var all = d.rows.map(function (r) { return { name: r.name, v: num(r.a) }; })
+      .filter(function (r) { return r.name && isFinite(r.v); });
+    // 第一行是起点，必须留着；超了就砍掉中间的变化项
+    var rows = clipRows(all, 14, 'waterfall', 'keepFirst');
+    if (!rows.length) return empty(ctx, a, opt);
+    a = clipBand(ctx, a, rows.length, all.length - rows.length, 'keepFirst');
+
+    var cum = 0, bars = rows.map(function (r, i) {
+      if (i === 0) { cum = r.v; return { name: r.name, y0: 0, y1: r.v, v: r.v, total: true }; }
+      var b = { name: r.name, y0: cum, y1: cum + r.v, v: r.v };
+      cum += r.v;
+      return b;
+    });
+    bars.push({ name: d.endLabel || T.total, y0: 0, y1: cum, v: cum, total: true });
+    var ys = [];
+    bars.forEach(function (b) { ys.push(b.y0, b.y1); });
+    var tk = ticks(Math.min(0, Math.min.apply(null, ys)), Math.max(0, Math.max.apply(null, ys)), 5);
+    var TOT = mix(C.card, C.ink, 0.55);
+    legend(ctx, [{ label: T.up, color: C.acc }, { label: T.down, color: C.down }, { label: d.totalLegend || T.startTotal, color: TOT }],
+      a.x, a.y + u(14));
+    var x0 = a.x + yAxisWidth(ctx, tk), x1 = a.x + a.w, top = a.y + u(110), bottom = a.y + a.h - u(80);
+    var Y = yAxis(ctx, x0, x1, top, bottom, tk);
+    var slot = (x1 - x0) / bars.length, bw = Math.min(u(96), slot * 0.64), unit = d.unit || '';
+    var X = function (i) { return x0 + slot * (i + 0.5); };
+    var fs = Math.max(18, Math.min(26, slot / s * 0.3));
+    DEC = decOf(bars.map(function (b) { return b.v; }).concat(bars.map(function (b) { return b.y1; })));
+
+    bars.forEach(function (b, i) {
+      if (i > 0) {
+        ctx.strokeStyle = C.ink2;
+        ctx.lineWidth = u(2);
+        ctx.setLineDash([u(6), u(6)]);
+        ctx.beginPath(); ctx.moveTo(X(i - 1) + bw / 2, Y(bars[i - 1].y1)); ctx.lineTo(X(i) - bw / 2, Y(bars[i - 1].y1)); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.fillStyle = b.total ? TOT : b.v >= 0 ? C.acc : C.down;
+      var yt = Y(Math.max(b.y0, b.y1)), yb = Y(Math.min(b.y0, b.y1));
+      ctx.beginPath(); ctx.rect(X(i) - bw / 2, yt, bw, Math.max(u(2), yb - yt)); ctx.fill();
+      addHit(ctx, { x: X(i) - slot / 2, y: top, w: slot, h: bottom - top }, b.name, [b.total ? tv(b.v, unit) : (b.v >= 0 ? '+' : '−') + tv(Math.abs(b.v), unit), T.total + '  ' + tv(b.y1, unit)]);
+      ctx.font = font(fs, 700);
+      ctx.fillStyle = C.ink;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      var txt = b.total ? fmt(b.v) : (b.v >= 0 ? '+' : '−') + fmt(Math.abs(b.v));
+      ctx.fillText(txt + unit, X(i), yt - u(10));
+    });
+    xLabels(ctx, bars.map(function (b) { return b.name; }), X, bottom + u(16), slot);
+  }
+
+  // ⑪ 数字卡：每行一个指标（名称、本期、对比期），最多 6 个；有对比期就写涨跌
+  function kpi(ctx, d, opt) {
+    var a = frame(ctx, opt);
+    // 只画图时画布往往很扁：字号按宽度定，别被高度压得太小
+    if (opt.bare) s = Math.max(s, Math.min(W / 1400 * (opt.fontScale || 1), a.h / 380));
+    var rows = d.rows.map(function (r) { return { name: r.name, v: num(r.a), b: num(r.b), unit: r.unit || d.unit || '' }; })
+      .filter(function (r) { return r.name && isFinite(r.v); }).slice(0, 6);
+    if (!rows.length) return empty(ctx, a, opt);
+
+    var wide = a.w > a.h * 1.2, n = rows.length;
+    var cols = d.cols ? Math.min(d.cols, n) : n === 1 ? 1 : opt.bare && wide ? (n <= 3 ? n : a.w > a.h * 2.4 ? Math.min(n, 4) : Math.ceil(n / 2)) : wide ? Math.min(3, n) : 2, rowsN = Math.ceil(n / cols);
+    var cw = a.w / cols, ch = Math.min(a.h / rowsN, u(wide ? 420 : 360));
+    var gy = a.y + (a.h - ch * rowsN) / 2;
+    ctx.strokeStyle = C.rule;
+    ctx.lineWidth = u(1.5);
+    for (var c = 1; c < cols; c++) {
+      ctx.beginPath(); ctx.moveTo(a.x + cw * c, gy + u(20)); ctx.lineTo(a.x + cw * c, gy + ch * rowsN - u(20)); ctx.stroke();
+    }
+    for (var k = 1; k < rowsN; k++) {
+      ctx.beginPath(); ctx.moveTo(a.x, gy + ch * k); ctx.lineTo(a.x + a.w, gy + ch * k); ctx.stroke();
+    }
+    rows.forEach(function (r, i) {
+      var x = a.x + (i % cols) * cw + (i % cols ? u(36) : 0), y = gy + Math.floor(i / cols) * ch, maxW = cw - u(56);
+      var cy = y + ch / 2;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = C.ink2;
+      ctx.font = font(30, 500);
+      ctx.fillText(fit(ctx, r.name, maxW), x, cy - u(62));
+      // 大数字：放不下就缩
+      // 小于 10 的数保留两位小数（1.86 万人不能写成 1.9）
+      var fs = Math.min(n === 1 ? 160 : 96, ch / s * 0.32), num0 = Math.abs(r.v) < 10 ? String(Math.round(r.v * 100) / 100) : fmt(r.v);
+      ctx.font = font(fs, 700);
+      var uw = function () { ctx.font = font(fs * 0.4, 500); var w = ctx.measureText(r.unit).width; ctx.font = font(fs, 700); return w; };
+      while (fs > 36 && ctx.measureText(num0).width + uw() + u(8) > maxW) { fs -= 4; ctx.font = font(fs, 700); }
+      ctx.fillStyle = C.ink;
+      ctx.fillText(num0, x, cy + u(fs * 0.38));
+      var nw = ctx.measureText(num0).width;
+      if (r.unit) {
+        ctx.font = font(fs * 0.4, 500);
+        ctx.fillStyle = C.ink2;
+        ctx.fillText(r.unit, x + nw + u(8), cy + u(fs * 0.38));
+      }
+      if (isFinite(r.b) && r.b !== 0) {
+        var chg = (r.v - r.b) / Math.abs(r.b), up = chg >= 0, flat = Math.abs(chg) < 0.0005;
+        ctx.font = font(28, 700);
+        ctx.fillStyle = flat ? C.ink2 : up ? C.acc : C.down;
+        var t1 = (flat ? T.flat : (up ? '▲ ' : '▼ ') + pct(Math.abs(chg))), w1 = ctx.measureText(t1).width, by = cy + u(fs * 0.38) + u(58);
+        ctx.fillText(t1, x, by);
+        ctx.font = font(26, 400);
+        ctx.fillStyle = C.ink2;
+        ctx.fillText(fit(ctx, d.labelB || T.prev, maxW - w1 - u(14)), x + w1 + u(14), by);
+      }
+    });
+  }
+
+
+  /* ===== 看板：几张图拼成一页 ===== */
+
+  // 只画图：没有标题、卡片和背景（透明），用来放进报告、幻灯片或别人的模板里。
+  // 字号比例按 1200×750 算：1600×900 的图缩到幻灯片或报告的宽度时，字正好能看清
+  function bareFrame(ctx, opt) {
+    setup(ctx);
+    useTheme(opt);
+    s = Math.min(W / 1200, H / 750) * (opt.fontScale || 1);   // 幻灯片上离得远，可以把字放大
+    ctx.clearRect(0, 0, W, H);
+    var p = u(16);
+    return { x: p, y: p, w: W - p * 2, h: H - p * 2 };
+  }
+
+  // 看板里的一个格子：卡片 + 左上角小标题，返回格子里能画图的区域。字号比例 s 由整页统一定，不随格子大小变
+  function panelFrame(ctx, opt) {
+    var p = opt.panel;
+    s = p.s;
+    useTheme(opt);
+    ctx.save();
+    ctx.shadowColor = C.shadow;
+    ctx.shadowBlur = u(30);
+    ctx.shadowOffsetY = u(10);
+    ctx.fillStyle = C.card;
+    rr(ctx, p.x, p.y, p.w, p.h, u(28));
+    ctx.fill();
+    ctx.restore();
+    var pad = u(36), top = u(28);
+    if (opt.title) {
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = C.ink;
+      ctx.font = font(34, 700);
+      var t = fit(ctx, opt.title, p.w - pad * 2);
+      ctx.fillText(t, p.x + pad, p.y + u(62));
+      if (opt.subtitle) {
+        var tw = ctx.measureText(t).width + u(16);
+        ctx.font = font(24, 400);
+        ctx.fillStyle = C.ink2;
+        if (tw < p.w - pad * 2 - u(80)) ctx.fillText(fit(ctx, opt.subtitle, p.w - pad * 2 - tw), p.x + pad + tw, p.y + u(62));
+      }
+      top = u(96);
+    }
+    return { x: p.x + pad, y: p.y + top, w: p.w - pad * 2, h: p.h - top - u(30) };
+  }
+
+  // 排版：第一个格子是数字卡时单独占一整行；其余的图横版每行 2–3 个，长图每行 1 个。
+  // 横版 1920×1080（PPT、投屏），长图宽 1080、高度按格子数算（手机）
+  function dashLayout(d, W, H, sign) {
+    var hasSign = sign !== undefined ? !!sign : !!d.sign;   // 署名可能写在看板上，也可能写在整份 DOC 上
+    var panels = (d.panels || []).filter(function (p) { return p && API[p.kind] && p.kind !== 'dashboard' && p.kind !== 'palette'; }).slice(0, 7);
+    var wideMode = W > H, out = [];
+    var kp = panels.length && panels[0].kind === 'kpi' ? panels[0] : null, rest = kp ? panels.slice(1) : panels;
+    var nk = kp ? Math.min(6, (kp.rows || []).length) : 0;
+    if (wideMode) {
+      var k = W / 1920, ps = 0.55 * k, mx = 48 * k, gap = 24 * k;
+      var y = 156 * k, bottom = H - (hasSign ? 64 : 40) * k;
+      if (kp) {
+        var kh = (kp.title ? 250 : 200) * k;
+        out.push({ p: kp, cols: nk, r: { x: mx, y: y, w: W - mx * 2, h: kh, s: ps } });
+        y += kh + gap;
+      }
+      var n = rest.length, rowsN = n <= 3 ? 1 : 2, first = Math.ceil(n / rowsN);
+      var rh = (bottom - y - gap * (rowsN - 1)) / rowsN, i = 0;
+      for (var r = 0; r < rowsN; r++) {
+        var m = r === 0 ? first : n - first, cw = (W - mx * 2 - gap * (m - 1)) / m;
+        for (var c = 0; c < m; c++, i++) out.push({ p: rest[i], r: { x: mx + c * (cw + gap), y: y + r * (rh + gap), w: cw, h: rh, s: ps } });
+      }
+      return { panels: out, h: H, page: k, wide: true };
+    }
+    var k2 = W / 1080, ps2 = 0.9 * k2, mx2 = 48 * k2, gap2 = 32 * k2, y2 = 236 * k2;
+    if (kp) {
+      var kc = nk <= 3 ? nk : nk === 4 ? 2 : 3, kh2 = ((kp.title ? 130 : 70) + Math.ceil(nk / kc) * 230) * k2;
+      out.push({ p: kp, cols: kc, r: { x: mx2, y: y2, w: W - mx2 * 2, h: kh2, s: ps2 } });
+      y2 += kh2 + gap2;
+    }
+    rest.forEach(function (p) {
+      var h = ({ calendar: 560, calendarMonths: 820, imageCards: 760 }[p.kind] || 640) * k2;
+      out.push({ p: p, r: { x: mx2, y: y2, w: W - mx2 * 2, h: h, s: ps2 } });
+      y2 += h + gap2;
+    });
+    return { panels: out, h: y2 - gap2 + (hasSign ? 100 : 56) * k2, page: k2, wide: false };
+  }
+
+  // 长图要多高：先算好再建 canvas
+  function dashboardHeight(d, W, sign) { return Math.round(dashLayout(d, W || 1080, Infinity, sign).h); }
+
+  // ⑫ 看板：d.panels 是几张图（写法和单张图一样），横版还是长图看 canvas 的宽高
+  function dashboard(ctx, d, opt) {
+    setup(ctx);
+    useTheme(opt);
+    var L = dashLayout(d, W, H, opt.sign || d.sign), k = L.page;
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = C.ink;
+    var mx = 48 * k;
+    ctx.font = (L.wide ? 700 : 700) + ' ' + (L.wide ? 48 : 64) * k + 'px ' + FONT;
+    ctx.fillText(fit(ctx, opt.title || '', W - mx * 2), mx, (L.wide ? 82 : 128) * k);
+    if (opt.subtitle) {
+      ctx.fillStyle = C.ink2;
+      ctx.font = '400 ' + (L.wide ? 24 : 32) * k + 'px ' + FONT;
+      ctx.fillText(fit(ctx, opt.subtitle, W - mx * 2), mx, (L.wide ? 124 : 186) * k);
+    }
+    if (!L.panels.length) {
+      s = L.wide ? 0.55 * k : 0.9 * k;
+      return empty(ctx, { x: 0, y: 0, w: W, h: H }, opt);
+    }
+    L.panels.forEach(function (it) {
+      var p = it.p, dd = p;
+      if (it.cols) { dd = {}; for (var key in p) dd[key] = p[key]; dd.cols = it.cols; }
+      API[p.kind](ctx, dd, { title: p.title, subtitle: p.subtitle, theme: opt.theme, lang: opt.lang, panel: it.r,
+        emptyText: opt.emptyText });
+    });
+    if (opt.sign) {
+      ctx.fillStyle = C.ink2;
+      ctx.font = '500 ' + (L.wide ? 20 : 26) * k + 'px ' + FONT;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(typeof opt.sign === 'string' ? opt.sign : 'NeoSun', mx, H - (L.wide ? 22 : 44) * k);
+    }
+  }
+
+  /* ===== ⑬ 方块地图：每个省（或美国每个州）一个方块，按大致方位排，不画边界、不联网 ===== */
+  // 中国 34 个省级行政区（含台湾、香港、澳门），7 列 × 8 行；[中文名, 英文名, 代码, 列, 行]
+  var CN_TILES = [
+    ['黑龙江', 'Heilongjiang', 'HL', 6, 0], ['内蒙古', 'Inner Mongolia', 'NM', 5, 1], ['吉林', 'Jilin', 'JL', 6, 1],
+    ['新疆', 'Xinjiang', 'XJ', 0, 2], ['甘肃', 'Gansu', 'GS', 1, 2], ['宁夏', 'Ningxia', 'NX', 2, 2], ['山西', 'Shanxi', 'SX', 3, 2],
+    ['河北', 'Hebei', 'HE', 4, 2], ['北京', 'Beijing', 'BJ', 5, 2], ['辽宁', 'Liaoning', 'LN', 6, 2],
+    ['西藏', 'Xizang', 'XZ', 0, 3], ['青海', 'Qinghai', 'QH', 1, 3], ['陕西', 'Shaanxi', 'SN', 2, 3], ['河南', 'Henan', 'HA', 3, 3],
+    ['山东', 'Shandong', 'SD', 4, 3], ['天津', 'Tianjin', 'TJ', 5, 3],
+    ['四川', 'Sichuan', 'SC', 1, 4], ['重庆', 'Chongqing', 'CQ', 2, 4], ['湖北', 'Hubei', 'HB', 3, 4], ['安徽', 'Anhui', 'AH', 4, 4],
+    ['江苏', 'Jiangsu', 'JS', 5, 4], ['上海', 'Shanghai', 'SH', 6, 4],
+    ['云南', 'Yunnan', 'YN', 1, 5], ['贵州', 'Guizhou', 'GZ', 2, 5], ['湖南', 'Hunan', 'HN', 3, 5], ['江西', 'Jiangxi', 'JX', 4, 5],
+    ['浙江', 'Zhejiang', 'ZJ', 5, 5],
+    ['广西', 'Guangxi', 'GX', 2, 6], ['广东', 'Guangdong', 'GD', 3, 6], ['福建', 'Fujian', 'FJ', 4, 6], ['台湾', 'Taiwan', 'TW', 5, 6],
+    ['海南', 'Hainan', 'HI', 2, 7], ['澳门', 'Macao', 'MO', 3, 7], ['香港', 'Hong Kong', 'HK', 4, 7]
+  ];
+  // 美国 50 个州 + 华盛顿特区，11 列 × 8 行
+  var US_TILES = [
+    ['阿拉斯加', 'Alaska', 'AK', 0, 0], ['缅因', 'Maine', 'ME', 10, 0],
+    ['威斯康星', 'Wisconsin', 'WI', 5, 1], ['佛蒙特', 'Vermont', 'VT', 9, 1], ['新罕布什尔', 'New Hampshire', 'NH', 10, 1],
+    ['华盛顿州', 'Washington', 'WA', 0, 2], ['爱达荷', 'Idaho', 'ID', 1, 2], ['蒙大拿', 'Montana', 'MT', 2, 2], ['北达科他', 'North Dakota', 'ND', 3, 2],
+    ['明尼苏达', 'Minnesota', 'MN', 4, 2], ['伊利诺伊', 'Illinois', 'IL', 5, 2], ['密歇根', 'Michigan', 'MI', 6, 2], ['纽约州', 'New York', 'NY', 8, 2],
+    ['马萨诸塞', 'Massachusetts', 'MA', 9, 2],
+    ['俄勒冈', 'Oregon', 'OR', 0, 3], ['内华达', 'Nevada', 'NV', 1, 3], ['怀俄明', 'Wyoming', 'WY', 2, 3], ['南达科他', 'South Dakota', 'SD', 3, 3],
+    ['艾奥瓦', 'Iowa', 'IA', 4, 3], ['印第安纳', 'Indiana', 'IN', 5, 3], ['俄亥俄', 'Ohio', 'OH', 6, 3], ['宾夕法尼亚', 'Pennsylvania', 'PA', 7, 3],
+    ['新泽西', 'New Jersey', 'NJ', 8, 3], ['康涅狄格', 'Connecticut', 'CT', 9, 3], ['罗得岛', 'Rhode Island', 'RI', 10, 3],
+    ['加利福尼亚', 'California', 'CA', 0, 4], ['犹他', 'Utah', 'UT', 1, 4], ['科罗拉多', 'Colorado', 'CO', 2, 4], ['内布拉斯加', 'Nebraska', 'NE', 3, 4],
+    ['密苏里', 'Missouri', 'MO', 4, 4], ['肯塔基', 'Kentucky', 'KY', 5, 4], ['西弗吉尼亚', 'West Virginia', 'WV', 6, 4], ['弗吉尼亚', 'Virginia', 'VA', 7, 4],
+    ['马里兰', 'Maryland', 'MD', 8, 4], ['特拉华', 'Delaware', 'DE', 9, 4],
+    ['亚利桑那', 'Arizona', 'AZ', 1, 5], ['新墨西哥', 'New Mexico', 'NM', 2, 5], ['堪萨斯', 'Kansas', 'KS', 3, 5], ['阿肯色', 'Arkansas', 'AR', 4, 5],
+    ['田纳西', 'Tennessee', 'TN', 5, 5], ['北卡罗来纳', 'North Carolina', 'NC', 6, 5], ['南卡罗来纳', 'South Carolina', 'SC', 7, 5],
+    ['华盛顿特区', 'District of Columbia', 'DC', 8, 5],
+    ['俄克拉何马', 'Oklahoma', 'OK', 3, 6], ['路易斯安那', 'Louisiana', 'LA', 4, 6], ['密西西比', 'Mississippi', 'MS', 5, 6], ['亚拉巴马', 'Alabama', 'AL', 6, 6],
+    ['佐治亚', 'Georgia', 'GA', 7, 6],
+    ['夏威夷', 'Hawaii', 'HI', 0, 7], ['得克萨斯', 'Texas', 'TX', 3, 7], ['佛罗里达', 'Florida', 'FL', 8, 7]
+  ];
+  // 名字对上方块：去掉「省」「市」「自治区」这类后缀，英文不分大小写、忽略空格，也认代码（GD、CA）
+  function tileKey(s) { return String(s).toLowerCase().replace(/[\s.\-_']/g, ''); }
+  function matchTile(tiles, name, region) {
+    var n = String(name).trim(), k = tileKey(n);
+    var zh = n.replace(/(特别行政区|维吾尔自治区|壮族自治区|回族自治区|自治区|省|市)$/, '');
+    var alias = { tibet: 'xizang', macau: 'macao', washingtondc: 'districtofcolumbia', dc: 'districtofcolumbia' };
+    if (alias[k]) k = alias[k];
+    for (var i = 0; i < tiles.length; i++) {
+      var t = tiles[i];
+      if (zh === t[0] || (zh.length >= 2 && t[0].indexOf(zh) === 0) || k === tileKey(t[1]) || k === t[2].toLowerCase()) return t;
+      if (region === 'us' && zh + '州' === t[0]) return t;
+    }
+    return null;
+  }
+  function tileMap(ctx, d, opt) {
+    var a = frame(ctx, opt);
+    var rows = (d.rows || []).map(function (r) { return { name: r.name, v: num(r.a) }; }).filter(function (r) { return r.name != null && isFinite(r.v); });
+    var region = d.region === 'us' || d.region === 'cn' ? d.region : null;
+    if (!region) {
+      var hit = function (tiles, rg) { return rows.filter(function (r) { return matchTile(tiles, r.name, rg); }).length; };
+      region = hit(US_TILES, 'us') > hit(CN_TILES, 'cn') ? 'us' : 'cn';
+    }
+    var tiles = region === 'us' ? US_TILES : CN_TILES, val = {};
+    rows.forEach(function (r) { var t = matchTile(tiles, r.name, region); if (t) val[t[2]] = (val[t[2]] || 0) + r.v; });
+    var keys = Object.keys(val);
+    if (!keys.length) return empty(ctx, a, opt);
+    var lo = Math.min.apply(null, keys.map(function (k) { return val[k]; })), hi = Math.max.apply(null, keys.map(function (k) { return val[k]; }));
+    var big = Math.max(Math.abs(lo), Math.abs(hi));
+    DEC = decOf(keys.map(function (k) { return val[k]; }), shortDiv(big));
+    var low = mixHex(hex6(C.card) || '#FFFFFF', hex6(C.acc) || '#2A669F', 0.15), top = hex6(C.acc) || '#2A669F';
+    var color = function (v) { return mix(low, top, hi > lo ? (v - lo) / (hi - lo) : 1); };
+    var none = mix(hex6(C.card) || '#FFFFFF', hex6(C.ink) || '#2D2A26', 0.07);
+    var cols = 0, rowsN = 0;
+    tiles.forEach(function (t) { cols = Math.max(cols, t[3] + 1); rowsN = Math.max(rowsN, t[4] + 1); });
+
+    // 横版：地图在左，右边是前几名；竖版：地图在上，图例在下
+    var wide = a.w > a.h * 1.25, legendH = u(64);
+    var listW = wide ? Math.min(a.w * 0.36, u(560)) : 0;
+    var mapW = a.w - listW - (wide ? u(40) : 0), mapH = a.h - legendH;
+    var cell = Math.min(mapW / cols, mapH / rowsN), gap = Math.max(2, cell * 0.08);
+    var mx = a.x + (mapW - cell * cols) / 2, my = a.y + (mapH - cell * rowsN) / 2;
+    // 一张图只用一种写法：全名都放得下就写全名，有一个放不下就全写代码（英文常见）
+    var fs0 = Math.min(26, cell / s * 0.24), inner0 = cell - Math.max(2, cell * 0.08) * 2, useCode = false;
+    ctx.font = font(fs0, 700);
+    tiles.forEach(function (t) { if (ctx.measureText(T === TEXT.en ? t[1] : t[0]).width * 0.72 > inner0) useCode = true; });
+    tiles.forEach(function (t) {
+      var x = mx + t[3] * cell, y = my + t[4] * cell, v = val[t[2]], has = v !== undefined;
+      var fill = has ? color(v) : none;
+      ctx.fillStyle = fill;
+      rr(ctx, x + gap / 2, y + gap / 2, cell - gap, cell - gap, Math.min(u(10), cell * 0.12)); ctx.fill();
+      addHit(ctx, { x: x, y: y, w: cell, h: cell }, T === TEXT.en ? t[1] : t[0], [has ? tv(v, d.unit) : T.noData.replace(/^.*[:：]\s*/, '')]);
+      var ink = has ? onColor(hex6(fill) || rgbHex(fill)) : C.ink2, inner = cell - gap * 2;
+      var label = useCode ? t[2] : T === TEXT.en ? t[1] : t[0];
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = ink;
+      var fs = fs0;
+      ctx.font = font(fs, 700);
+      if (ctx.measureText(label).width > inner) { fs = fs * inner / ctx.measureText(label).width; ctx.font = font(fs, 700); }
+      var showV = has && cell / s > 70;
+      ctx.fillText(label, x + cell / 2, y + cell / 2 - (showV ? cell * 0.13 : 0));
+      if (showV) {
+        ctx.font = font(Math.min(24, cell / s * 0.2), 400);
+        ctx.fillText(fitText(ctx, short(v, big) + (d.unit || ''), inner), x + cell / 2, y + cell / 2 + cell * 0.17);
+      }
+    });
+
+    // 图例：少 □□□□□ 多 · 最低 · 最高 · 灰色没有数据
+    var ly = a.y + a.h - legendH / 2, sw = u(24), lx = wide ? a.x : mx;
+    ctx.font = font(22, 400);
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = C.ink2;
+    ctx.fillText(T.less, lx, ly);
+    lx += ctx.measureText(T.less).width + u(10);
+    for (var k = 0; k < 5; k++) { ctx.fillStyle = mix(low, top, k / 4); rr(ctx, lx + k * (sw + u(4)), ly - sw / 2, sw, sw, u(4)); ctx.fill(); }
+    lx += 5 * (sw + u(4)) + u(6);
+    ctx.fillStyle = C.ink2;
+    var tail = T.more + '   ' + T.noData;
+    ctx.fillText(fitText(ctx, tail, a.x + a.w - lx), lx, ly);
+
+    if (wide) {
+      var ranked = keys.map(function (k) { var t = tiles.filter(function (x) { return x[2] === k; })[0]; return { name: T === TEXT.en ? t[1] : t[0], v: val[k] }; })
+        .sort(function (p, q) { return q.v - p.v; });
+      var showN = Math.min(ranked.length, 10), lx0 = a.x + a.w - listW, rh = Math.min(u(56), (a.h - legendH) / Math.max(showN, 6));
+      var ly0 = a.y + (a.h - legendH - rh * showN) / 2;
+      ranked.slice(0, showN).forEach(function (r, i) {
+        var y = ly0 + i * rh + rh / 2;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = C.ink2;
+        ctx.font = font(22, 700);
+        ctx.fillText(String(i + 1), lx0, y);
+        ctx.fillStyle = C.ink;
+        ctx.font = font(24, 400);
+        ctx.fillText(fitText(ctx, r.name, listW * 0.42), lx0 + u(40), y);
+        var bx = lx0 + listW * 0.5, bw = listW * 0.32;
+        ctx.fillStyle = color(r.v);
+        dataBar(ctx, bx, y - u(9), Math.max(u(4), bw * (hi > 0 ? r.v / hi : 0)), u(18), u(5), 'r'); ctx.fill();
+        ctx.fillStyle = C.ink;
+        ctx.textAlign = 'right';
+        ctx.font = font(22, 700);
+        ctx.fillText(short(r.v, big) + (d.unit || ''), lx0 + listW, y);
+      });
+    }
+  }
+  function rgbHex(c) {
+    var m = /rgb\((\d+),(\d+),(\d+)\)/.exec(String(c).replace(/\s/g, ''));
+    if (!m) return '#888888';
+    return '#' + [m[1], m[2], m[3]].map(function (x) { var h = (+x).toString(16); return h.length < 2 ? '0' + h : h; }).join('');
+  }
+
+  /* ===== ⑭ 散点图：两个数有没有关系。虚线是两个数各自的平均，分出四块 ===== */
+  function scatter(ctx, d, opt) {
+    var a = frame(ctx, opt);
+    var pts = (d.rows || []).map(function (r) { return { name: r.name == null ? '' : String(r.name), x: num(r.a), y: num(r.b) }; })
+      .filter(function (p) { return isFinite(p.x) && isFinite(p.y); }).slice(0, 300);
+    if (pts.length < 2) return empty(ctx, a, opt);
+    var hl = (d.highlight || []).map(String);
+    var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
+    var tx = ticks(Math.min.apply(null, xs), Math.max.apply(null, xs), 5), ty = ticks(Math.min.apply(null, ys), Math.max.apply(null, ys), 5);
+    if (tx[0] > 0 && tx[0] <= (tx[tx.length - 1] - tx[0]) * 0.4) tx = ticks(0, tx[tx.length - 1], 5);
+    if (ty[0] > 0 && ty[0] <= (ty[ty.length - 1] - ty[0]) * 0.4) ty = ticks(0, ty[ty.length - 1], 5);
+    var bigX = Math.max(Math.abs(tx[0]), Math.abs(tx[tx.length - 1]));
+    var left = a.x + yAxisWidth(ctx, ty) + u(8), right = a.x + a.w - u(20), top = a.y + u(56), bottom = a.y + a.h - u(84);
+    var Y = yAxis(ctx, left, right, top, bottom, ty);
+    var X = function (v) { return left + (v - tx[0]) / (tx[tx.length - 1] - tx[0]) * (right - left); };
+    ctx.font = font(24, 400);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    DEC = null;
+    tx.forEach(function (t) {
+      ctx.strokeStyle = C.rule; ctx.lineWidth = u(1.5);
+      ctx.beginPath(); ctx.moveTo(X(t), top); ctx.lineTo(X(t), bottom); ctx.stroke();
+      ctx.fillStyle = C.ink2;
+      ctx.fillText(short(t, bigX), X(t), bottom + u(12));
+    });
+    // 轴标题：横轴写在右下，纵轴写在左上
+    ctx.font = font(24, 700);
+    ctx.fillStyle = C.ink2;
+    ctx.textAlign = 'right';
+    ctx.fillText((d.labelA || '') + ' →', right, bottom + u(48));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('↑ ' + (d.labelB || ''), a.x, top - u(18));
+
+    // 平均线
+    var mxv = xs.reduce(function (p, v) { return p + v; }, 0) / xs.length, myv = ys.reduce(function (p, v) { return p + v; }, 0) / ys.length;
+    if (d.average !== false) {
+      ctx.save();
+      ctx.setLineDash([u(8), u(8)]);
+      ctx.strokeStyle = C.ink2; ctx.lineWidth = u(2);
+      ctx.beginPath(); ctx.moveTo(X(mxv), top); ctx.lineTo(X(mxv), bottom); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(left, Y(myv)); ctx.lineTo(right, Y(myv)); ctx.stroke();
+      ctx.restore();
+      ctx.font = font(20, 400);
+      ctx.fillStyle = C.ink2;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(T.avg, X(mxv) + u(8), bottom - u(6));
+      ctx.textAlign = 'right';
+      ctx.fillText(T.avg, right, Y(myv) - u(6));
+    }
+
+    // 点：有重点时，重点用强调色，其他变灰
+    var r0 = pts.length > 60 ? u(8) : u(12);
+    var isHl = function (p) { return hl.indexOf(p.name) >= 0; };
+    pts.slice().sort(function (p, q) { return (isHl(p) ? 1 : 0) - (isHl(q) ? 1 : 0); }).forEach(function (p) {
+      ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), isHl(p) ? r0 * 1.25 : r0, 0, Math.PI * 2);
+      ctx.fillStyle = hl.length && !isHl(p) ? C.start : C.acc;
+      ctx.globalAlpha = hl.length && !isHl(p) ? 0.7 : 0.85;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = u(2); ctx.strokeStyle = C.card; ctx.stroke();
+      addHit(ctx, { cx: X(p.x), cy: Y(p.y), r: Math.max(r0 * 1.6, u(14)) }, p.name, [(d.labelA || 'x') + '  ' + tv(p.x), (d.labelB || 'y') + '  ' + tv(p.y)]);
+    });
+
+    // 名字：点少全写；点多只写重点和最高、最低、最右、最左的几个；挡住别人的不写
+    var pick = pts;
+    if (pts.length > 12) {
+      var set = {};
+      pts.filter(isHl).forEach(function (p) { set[pts.indexOf(p)] = 1; });
+      [function (p, q) { return q.y - p.y; }, function (p, q) { return p.y - q.y; }, function (p, q) { return q.x - p.x; }, function (p, q) { return p.x - q.x; }]
+        .forEach(function (f) { pts.slice().sort(f).slice(0, 2).forEach(function (p) { set[pts.indexOf(p)] = 1; }); });
+      pick = pts.filter(function (p, i) { return set[i]; });
+    }
+    var boxes = [];
+    ctx.font = font(22, 400);
+    ctx.textBaseline = 'middle';
+    pick.forEach(function (p) {
+      if (!p.name) return;
+      var w = ctx.measureText(p.name).width, px = X(p.x), py = Y(p.y), h = u(26);
+      var tries = [[px + r0 + u(6), py - h / 2, 'left'], [px - r0 - u(6) - w, py - h / 2, 'left'], [px - w / 2, py - r0 - u(4) - h, 'left'], [px - w / 2, py + r0 + u(4), 'left']];
+      for (var i = 0; i < tries.length; i++) {
+        var b = { x: tries[i][0], y: tries[i][1], w: w, h: h };
+        if (b.x < left || b.x + w > right + u(10) || b.y < top - u(10) || b.y + h > bottom) continue;
+        if (boxes.some(function (o) { return b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h; })) continue;
+        boxes.push(b);
+        ctx.fillStyle = hl.length && !isHl(p) ? C.ink2 : C.ink;
+        ctx.textAlign = 'left';
+        ctx.fillText(p.name, b.x, b.y + h / 2);
+        break;
+      }
+    });
+  }
+
+  /* ===== ⑮ 表格：几列数一起看。第一列数字带条，涨跌带颜色和箭头 ===== */
+  function table(ctx, d, opt) {
+    var a = frame(ctx, opt);
+    var cols = (d.columns || [d.labelA || T.value]).slice(0, 5), fmts = d.formats || [], units = d.units || [];
+    var rows = (d.rows || []).map(function (r) { var v = vals(r); return { name: r.name == null ? '' : String(r.name), v: cols.map(function (_, k) { return num(v[k]); }) }; })
+      .filter(function (r) { return r.name; });
+    if (!rows.length) return empty(ctx, a, opt);
+    var sc = d.sort === false ? -1 : (typeof d.sort === 'number' ? d.sort : 0);
+    if (sc >= 0 && sc < cols.length) rows.sort(function (p, q) { return (isFinite(q.v[sc]) ? q.v[sc] : -1e300) - (isFinite(p.v[sc]) ? p.v[sc] : -1e300); });
+    var maxRows = Math.max(3, Math.floor((a.h - u(70)) / u(46)));
+    var before = rows.length;
+    rows = rows.slice(0, Math.min(20, maxRows));
+    if (rows.length < before) warn('truncated', { kind: 'table', shown: rows.length, dropped: before - rows.length, how: 'top' });
+    var barCol = d.bar === false ? -1 : (typeof d.bar === 'number' ? d.bar : 0);
+    if (barCol >= 0 && (fmts[barCol] === 'delta' || fmts[barCol] === 'pct')) barCol = -1;
+    var colMax = cols.map(function (_, k) { return Math.max.apply(null, rows.map(function (r) { return isFinite(r.v[k]) ? Math.abs(r.v[k]) : 0; })); });
+    var colDec = cols.map(function (_, k) { return decOf(rows.map(function (r) { return r.v[k]; }), shortDiv(colMax[k])); });
+    var cell = function (v, k) {
+      if (!isFinite(v)) return '—';
+      var f = fmts[k] || 'num';
+      if (f === 'pct') return (Math.round(v * 1000) / 10).toFixed(1) + '%';
+      if (f === 'delta') return (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + (Math.round(Math.abs(v) * 1000) / 10).toFixed(1) + '%';
+      DEC = colDec[k];
+      return short(v, colMax[k]) + (units[k] || '');
+    };
+
+    var headH = u(60), rh = Math.min(u(96), (a.h - headH) / rows.length), fsz = Math.min(30, rh / s * 0.42);
+    ctx.font = font(fsz, 700);
+    var nameW = Math.min(a.w * 0.34, Math.max.apply(null, rows.map(function (r) { return ctx.measureText(r.name).width; })) + u(30));
+    var restW = a.w - nameW, colW = cols.map(function (_, k) { return k === barCol ? 1.8 : 1; });
+    var tot = colW.reduce(function (p, v) { return p + v; }, 0);
+    colW = colW.map(function (w) { return restW * w / tot; });
+    var tableH = headH + rh * rows.length, y0 = a.y + Math.max(0, (a.h - tableH) / 2 * 0.7);
+
+    // 表头
+    ctx.font = font(Math.min(24, fsz * 0.85), 400);
+    ctx.fillStyle = C.ink2;
+    ctx.textBaseline = 'middle';
+    var x = a.x + nameW;
+    cols.forEach(function (c, k) {
+      ctx.textAlign = 'right';
+      ctx.fillText(fitText(ctx, c, colW[k] - u(16)), x + colW[k] - u(12), y0 + headH / 2);
+      x += colW[k];
+    });
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = u(2);
+    ctx.beginPath(); ctx.moveTo(a.x, y0 + headH); ctx.lineTo(a.x + a.w, y0 + headH); ctx.stroke();
+
+    rows.forEach(function (r, i) {
+      var y = y0 + headH + i * rh;
+      if (i % 2 === 1) { ctx.fillStyle = mix(hex6(C.card) || '#FFFFFF', hex6(C.ink) || '#2D2A26', 0.035); ctx.fillRect(a.x, y, a.w, rh); }
+      addHit(ctx, { x: a.x, y: y, w: a.w, h: rh }, r.name, cols.map(function (c, k) { return c + '  ' + cell(r.v[k], k); }));
+      ctx.textAlign = 'left';
+      ctx.fillStyle = C.ink;
+      ctx.font = font(fsz, 700);
+      ctx.fillText(fitText(ctx, r.name, nameW - u(24)), a.x + u(12), y + rh / 2);
+      var cx = a.x + nameW;
+      r.v.forEach(function (v, k) {
+        var txt = cell(v, k), f = fmts[k] || 'num';
+        ctx.font = font(fsz, k === 0 ? 700 : 400);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = f === 'delta' && isFinite(v) && v !== 0 ? (v > 0 ? C.acc : C.down) : C.ink;
+        if (k === barCol && isFinite(v) && colMax[k] > 0) {
+          var tw = ctx.measureText(txt).width, bw = colW[k] - tw - u(40);
+          if (bw > u(30)) {
+            ctx.fillStyle = mix(hex6(C.card) || '#FFFFFF', hex6(C.acc) || '#2A669F', 0.55);
+            dataBar(ctx, cx + u(12), y + rh / 2 - u(8), Math.max(u(3), bw * Math.abs(v) / colMax[k]), u(16), u(4), 'r'); ctx.fill();
+            ctx.fillStyle = C.ink;
+          }
+        }
+        ctx.fillText(txt, cx + colW[k] - u(12), y + rh / 2);
+        cx += colW[k];
+      });
+    });
+    ctx.strokeStyle = C.rule; ctx.lineWidth = u(1.5);
+    ctx.beginPath(); ctx.moveTo(a.x, y0 + tableH); ctx.lineTo(a.x + a.w, y0 + tableH); ctx.stroke();
+  }
+
+  /* ===== ⑯ 雷达图：几项指标一起给一两个对象打分。各项要在同一个尺度上（比如 0–100 分） ===== */
+  function radar(ctx, d, opt) {
+    var a = frame(ctx, opt);
+    var sr = seriesRows(d, 3, 8), axes = sr.rows.filter(function (r) { return r.v.some(isFinite); });
+    if (axes.length < 3) return empty(ctx, a, opt);
+    var n = axes.length, names = sr.names;
+    var allV = []; axes.forEach(function (r) { r.v.forEach(function (v) { if (isFinite(v)) allV.push(v); }); });
+    var mx = +d.max > 0 ? +d.max : ticks(0, Math.max.apply(null, allV), 4).pop();
+    var hasLegend = names.length > 1, legendH = hasLegend ? u(56) : 0;
+    ctx.font = font(26, 700);
+    var labW = Math.max.apply(null, axes.map(function (r) { return ctx.measureText(r.name).width; }));
+    var R = Math.max(u(60), Math.min((a.w - labW * 2 - u(60)) / 2, (a.h - legendH - u(110)) / 2));
+    var cx = a.x + a.w / 2, cy = a.y + legendH + (a.h - legendH) / 2;
+    var ang = function (i) { return -Math.PI / 2 + i * 2 * Math.PI / n; };
+    var P = function (i, v) { var k = Math.max(0, Math.min(1, v / mx)); return [cx + Math.cos(ang(i)) * R * k, cy + Math.sin(ang(i)) * R * k]; };
+
+    // 网格：4 圈，最外圈写满分
+    for (var g = 1; g <= 4; g++) {
+      ctx.beginPath();
+      for (var i = 0; i <= n; i++) { var p = P(i % n, mx * g / 4); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }
+      ctx.strokeStyle = g === 4 ? C.ink2 : C.rule; ctx.lineWidth = u(g === 4 ? 2 : 1.5); ctx.stroke();
+    }
+    ctx.font = font(20, 400);
+    ctx.fillStyle = C.ink2;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    DEC = null;
+    [2, 4].forEach(function (g) { var p = P(0, mx * g / 4); ctx.fillText(short(mx * g / 4, mx), p[0] - u(12), p[1] + u(4)); });
+    DEC = decOf(axes.map(function (r) { return r.v[0]; }));
+    axes.forEach(function (r, i) {
+      var p = P(i, mx);
+      ctx.strokeStyle = C.rule; ctx.lineWidth = u(1.5);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p[0], p[1]); ctx.stroke();
+      var c = Math.cos(ang(i)), sn = Math.sin(ang(i)), lx = cx + c * (R + u(22)), ly = cy + sn * (R + u(22));
+      ctx.font = font(26, 700);
+      ctx.fillStyle = C.ink;
+      ctx.textAlign = Math.abs(c) < 0.2 ? 'center' : c > 0 ? 'left' : 'right';
+      ctx.textBaseline = Math.abs(sn) < 0.2 ? 'middle' : sn > 0 ? 'top' : 'bottom';
+      ctx.fillText(r.name, lx, ly);
+      if (names.length === 1 && isFinite(r.v[0])) {
+        ctx.font = font(22, 400);
+        ctx.fillStyle = C.ink2;
+        ctx.fillText(fmt(r.v[0]) + (d.unit || ''), lx, ly + (ctx.textBaseline === 'bottom' ? -u(30) : u(30)));
+      }
+    });
+
+    // 每个对象一个多边形：浅填充 + 描边 + 点
+    names.forEach(function (_, k) {
+      var col = C.cats[k % C.cats.length];
+      ctx.beginPath();
+      axes.forEach(function (r, i) { var p = P(i, isFinite(r.v[k]) ? r.v[k] : 0); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
+      ctx.closePath();
+      ctx.globalAlpha = 0.16; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = col; ctx.lineWidth = u(4); ctx.lineJoin = 'round'; ctx.stroke();
+      axes.forEach(function (r, i) {
+        if (!isFinite(r.v[k])) return;
+        var p = P(i, r.v[k]);
+        ctx.beginPath(); ctx.arc(p[0], p[1], u(7), 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = u(2); ctx.strokeStyle = C.card; ctx.stroke();
+        addHit(ctx, { cx: p[0], cy: p[1], r: u(18) }, r.name, names.map(function (nm, j) { return nm + '  ' + tv(r.v[j], d.unit); }));
+      });
+    });
+    if (hasLegend) legend(ctx, names.map(function (nm, k) { return { label: nm, color: C.cats[k % C.cats.length] }; }), a.x, a.y + u(20));
+  }
+
+  // ⑫ 图片卡：每项一张卡片，上面是图片，下面是名称、主数值、副数值和占比条（和第 1 名比），按主数值排名，前 3 名用强调色。
+  // 图片卡片。图片只认 data:image/...;base64：不联网，下载 PNG 也不会因为跨域失败。
+  // 图片是异步加载的：先画占位，图到了再把这张图整个重画一遍
+  var IMGS = {};
+  function imageOf(src, done) {
+    var e = IMGS[src];
+    if (!e) {
+      e = IMGS[src] = { img: new Image(), ok: false, bad: false, waits: [] };
+      e.img.onload = function () { e.ok = true; e.waits.splice(0).forEach(function (f) { f(); }); };
+      e.img.onerror = function () { e.bad = true; e.waits.splice(0).forEach(function (f) { f(); }); };
+      e.img.src = src;
+    }
+    if (!e.ok && !e.bad) e.waits.push(done);
+    return e.ok ? e.img : null;
+  }
+  function fitText(ctx, str, w) {
+    str = String(str);
+    if (ctx.measureText(str).width <= w) return str;
+    while (str.length > 1 && ctx.measureText(str + '…').width > w) str = str.slice(0, -1);
+    return str + '…';
+  }
+  function imageCards(ctx, d, opt) {
+    var a = frame(ctx, opt);
+    var okItems = (d.rows || []).map(function (r) {
+      var src = typeof r.img === 'string' && /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/i.test(r.img.trim()) ? r.img.trim() : '';
+      return { name: r.name == null ? '' : String(r.name), sub: r.sub == null ? '' : String(r.sub), a: num(r.a), b: num(r.b), src: src };
+    }).filter(function (x) { return x.name || isFinite(x.a); });
+    var items = clipRows(okItems, 24, 'imageCards', 'top');
+    if (items.length < okItems.length) a = clipBand(ctx, a, items.length, okItems.length - items.length, 'top');
+    if (!items.length) return empty(ctx, a, opt);
+    var ranked = items.filter(function (x) { return isFinite(x.a); }).sort(function (x, y) { return y.a - x.a; });
+    ranked.forEach(function (x, k) { x.rank = k + 1; });
+    if (d.sort !== false) items.sort(function (x, y) { return (x.rank || 1e9) - (y.rank || 1e9); });
+    var top = ranked.length ? ranked[0].a : 0, big = ranked.length ? Math.max(Math.abs(ranked[0].a), Math.abs(ranked[ranked.length - 1].a)) : 0;
+    var hasSub = items.some(function (x) { return x.sub; }), hasB = items.some(function (x) { return isFinite(x.b); });
+    var decA = decOf(items.map(function (x) { return x.a; }), shortDiv(big)), decB = decOf(items.map(function (x) { return x.b; }));
+    var ratio = +d.imageRatio > 0 ? +d.imageRatio : 1, hot = d.topN == null ? 3 : +d.topN;
+
+    // 每行几张：挨个试，取卡片最大的那种；字号跟卡片宽度走
+    var n = items.length, gap = u(20);
+    var fsOf = function (cw) { return Math.max(u(15), Math.min(u(30), cw * 0.1)); };
+    var textH = function (fs) { return fs * (0.9 + 1.45 + (hasSub ? 1.25 : 0) + 1.9 + (hasB ? 1.3 : 0) + 1.1); };
+    var best = null;
+    for (var cols = 1; cols <= n; cols++) {
+      var rows = Math.ceil(n / cols), cw = (a.w - gap * (cols - 1)) / cols;
+      for (var it = 0; it < 6; it++) {
+        var need = rows * (cw * ratio + textH(fsOf(cw))) + gap * (rows - 1);
+        if (need <= a.h) break;
+        cw *= (a.h - gap * (rows - 1)) / (need - gap * (rows - 1)) * 0.995;
+      }
+      if (!best || cw > best.cw + 0.5) best = { cols: cols, rows: rows, cw: cw };
+    }
+    var cw = best.cw, fs = fsOf(cw), ih = cw * ratio, ch = ih + textH(fs);
+    var gw = best.cols * cw + (best.cols - 1) * gap, gh = best.rows * ch + (best.rows - 1) * gap;
+    var gx = a.x + (a.w - gw) / 2, gy = a.y + (a.h - gh) / 2, rad = Math.min(u(18), cw * 0.07);
+    var track = mix(hex6(C.card) || '#FFFFFF', hex6(C.ink) || '#2D2A26', 0.08);
+    var badge = mix(hex6(C.card) || '#FFFFFF', hex6(C.ink) || '#2D2A26', 0.7);
+
+    var key = opt.panel ? opt.panel.x + ',' + opt.panel.y : 'main', cv = ctx.canvas, waiting = false;
+    cv.__imageCards = cv.__imageCards || {};
+    var tok = cv.__imageCards[key] = (cv.__imageCards[key] || 0) + 1;
+    var redraw = function () {
+      if (cv.__imageCards[key] !== tok || waiting) return;
+      waiting = true;
+      setTimeout(function () {
+        if (cv.__imageCards[key] !== tok) return;
+        // 重画前去掉这张图上次记的悬停区域（看板里只去掉这一格的）
+        var pn = opt.panel;
+        cv.__hits = pn ? (cv.__hits || []).filter(function (h) { var q = h.s; return !(q.x >= pn.x && q.x <= pn.x + pn.w && q.y >= pn.y && q.y <= pn.y + pn.h); }) : [];
+        imageCards(ctx, d, opt);
+      }, 0);
+    };
+
+    items.forEach(function (x, i) {
+      var cx = gx + (i % best.cols) * (cw + gap), cy = gy + Math.floor(i / best.cols) * (ch + gap);
+      ctx.save();
+      ctx.shadowColor = C.shadow;
+      ctx.shadowBlur = u(16);
+      ctx.shadowOffsetY = u(4);
+      ctx.fillStyle = C.card;
+      rr(ctx, cx, cy, cw, ch, rad); ctx.fill();
+      ctx.restore();
+      addHit(ctx, { x: cx, y: cy, w: cw, h: ch }, x.name, [(x.rank ? '#' + x.rank + '  ' : '') + tv(x.a, d.unit)].concat(isFinite(x.b) ? [(d.labelB ? d.labelB + '  ' : '') + (d.bPercent ? pct(x.b, true) : fmt(x.b))] : []));
+
+      // 图片：铺满裁切，只露出卡片上半截
+      ctx.save();
+      rr(ctx, cx, cy, cw, ch, rad); ctx.clip();
+      ctx.fillStyle = track;
+      ctx.fillRect(cx, cy, cw, ih);
+      var img = x.src ? imageOf(x.src, redraw) : null;
+      if (img) {
+        var iw = img.naturalWidth || img.width, hh = img.naturalHeight || img.height;
+        var k = Math.max(cw / iw, ih / hh), sw = cw / k, sh = ih / k;
+        ctx.drawImage(img, (iw - sw) / 2, (hh - sh) / 2, sw, sh, cx, cy, cw, ih);
+      } else if (!x.src || (IMGS[x.src] && IMGS[x.src].bad)) {
+        ctx.fillStyle = C.ink2;
+        ctx.font = font(fs / s * 0.9, 400);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(T.noimg, cx + cw / 2, cy + ih / 2);
+      }
+      ctx.restore();
+
+      var pad = fs * 0.75;
+      if (x.rank) {
+        ctx.font = font(fs / s * 0.9, 700);
+        var label = String(x.rank), bw = Math.max(fs * 1.5, ctx.measureText(label).width + fs * 0.9), bh = fs * 1.4;
+        var isHot = x.rank <= hot;
+        ctx.fillStyle = isHot ? C.acc : badge;
+        rr(ctx, cx + pad, cy + pad, bw, bh, bh / 2); ctx.fill();
+        ctx.fillStyle = isHot ? onColor(C.acc) : C.card;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, cx + pad + bw / 2, cy + pad + bh / 2 + fs * 0.03);
+      }
+
+      var tx = cx + pad, tw = cw - pad * 2, ty = cy + ih + fs * 0.9;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = C.ink;
+      ctx.font = font(fs / s * 1.12, 700);
+      ctx.fillText(fitText(ctx, x.name, tw), tx, ty);
+      ty += fs * 1.45;
+      if (hasSub) {
+        ctx.fillStyle = C.ink2;
+        ctx.font = font(fs / s * 0.9, 400);
+        ctx.fillText(fitText(ctx, x.sub, tw), tx, ty);
+        ty += fs * 1.25;
+      }
+      if (isFinite(x.a)) {
+        ctx.fillStyle = C.acc;
+        ctx.font = font(fs / s * 1.45, 700);
+        DEC = decA;
+        ctx.fillText(fitText(ctx, short(x.a, big) + (d.unit || ''), tw), tx, ty);
+      }
+      ty += fs * 1.9;
+      if (hasB && isFinite(x.b)) {
+        ctx.fillStyle = C.ink2;
+        ctx.font = font(fs / s * 0.9, 400);
+        DEC = decB;
+        var bv = d.bPercent ? pct(x.b, true) : fmt(x.b);
+        ctx.fillText(fitText(ctx, (d.labelB ? d.labelB + ' ' : '') + bv, tw), tx, ty);
+      }
+      if (hasB) ty += fs * 1.3;
+      if (isFinite(x.a) && top > 0) {
+        var bh2 = Math.max(2, fs * 0.22);
+        ctx.fillStyle = track;
+        rr(ctx, tx, ty, tw, bh2, bh2 / 2); ctx.fill();
+        ctx.fillStyle = C.acc;
+        rr(ctx, tx, ty, Math.max(bh2, tw * Math.max(0, Math.min(1, x.a / top))), bh2, bh2 / 2); ctx.fill();
+      }
+    });
+  }
+
+  function empty(ctx, a, opt, msg) {
+    ctx.fillStyle = C.ink2;
+    if (msg) {
+      // 两行：上面说原因，下面说怎么办
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = font(a.w > a.h ? 30 : 34, 700);
+      ctx.fillStyle = C.ink;
+      ctx.fillText(fit(ctx, msg, a.w * 0.86), a.x + a.w / 2, a.y + a.h / 2 - u(26));
+      ctx.fillStyle = C.ink2;
+      ctx.font = font(a.w > a.h ? 26 : 30, 400);
+      ctx.fillText(fit(ctx, opt.emptyText || T.empty, a.w * 0.86), a.x + a.w / 2, a.y + a.h / 2 + u(34));
+      return;
+    }
+    ctx.font = font(34, 400);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(opt.emptyText || T.empty, a.x + a.w / 2, a.y + a.h / 2);
+  }
+
+  // 解析后的配色（预设名或自定义对象都行），给网页的 CSS 用
+  function palette(opt) { useTheme(opt || {}); return C; }
+
+  var API = { dumbbell: dumbbell, waffle: waffle, bullet: bullet, calendar: calendar, calendarMonths: calendarMonths, imageCards: imageCards, tileMap: tileMap, scatter: scatter, table: table, radar: radar,
+    bar: bar, column: column, line: line, donut: donut, stacked: stacked, waterfall: waterfall, kpi: kpi,
+    dashboard: dashboard, dashboardHeight: dashboardHeight, palette: palette,
+    num: num, THEMES: THEMES, parseDate: parseDate, dateKey: dateKey,
+    takeWarnings: takeWarnings, scanDoc: scanDoc };
+  // 每次画整张图前清空悬停记录（看板里的格子不清，整页一起记），并扫一遍数据里的坏值
+  Object.keys(API).forEach(function (k) {
+    var f = API[k];
+    if (typeof f !== 'function' || k === 'num' || k === 'parseDate' || k === 'dateKey' || k === 'dashboardHeight' || k === 'palette' || k === 'takeWarnings' || k === 'scanDoc') return;
+    API[k] = function (ctx, d, opt) {
+      DEC = null;
+      scanDoc(k, d);
+      if (ctx && ctx.canvas && !(opt && opt.panel)) ctx.canvas.__hits = [];
+      return f(ctx, d, opt);
+    };
+  });
+  window.Charts = API;
+})();
+/* ===== CHARTS_JS END ===== */
+(function () {
+  var LANG = DOC.lang || 'en';
+  var UI = {
+    zh: { lead: '每张图有三种下载：3:4 适合手机，16:9 适合放进 PPT，「只下载图」是透明背景，可以放进任何模板。', themes: '配色：', each: '按各图设置',
+      latte: '燕麦拿铁', mist: '雾霾蓝', navy: '深夜蓝', custom: '自定义', d34: '下载 3:4 PNG', d169: '下载 16:9 PNG', dlong: '下载手机长图 PNG',
+      dbare: '只下载图（透明背景 PNG）', empty: '没有可画的数据', findings: '主要发现', notes: '数据说明', print: '打印 / 存成 PDF',
+      hint: '← → 翻页 · F 全屏 · 打印可存成 PDF', summary: '主要发现', about: '数据说明',
+      data: '显示数据表', chart: '图表', series: '系列', value: '数值', more: '另有 {n} 行', nameCol: '名称', dateCol: '日期' },
+    en: { lead: 'Each chart downloads three ways: 3:4 for phones, 16:9 for slides, and "chart only" with a transparent background for any template.', themes: 'Theme: ',
+      each: 'As set per chart', latte: 'Oat Latte', mist: 'Mist Blue', navy: 'Midnight Navy', custom: 'Custom', d34: 'Download 3:4 PNG',
+      d169: 'Download 16:9 PNG', dlong: 'Download phone (long) PNG', dbare: 'Chart only (transparent PNG)', empty: 'No data to draw',
+      data: 'Show data table', chart: 'Chart', series: 'Series', value: 'Value', more: '{n} more rows', nameCol: 'Name', dateCol: 'Date',
+      findings: 'Key findings', notes: 'About the data', print: 'Print / save as PDF', hint: '← → to move · F full screen · print to save as PDF',
+      summary: 'Key findings', about: 'About the data' }
+  }[LANG === 'en' ? 'en' : 'zh'];
+  var FONTS = LANG === 'en' ? '"Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif'
+                            : '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+  var MODE = DOC.mode === 'report' || DOC.mode === 'slides' ? DOC.mode : 'charts';
+  var app = document.getElementById('app');
+  var theme = DOC.theme || '';     // a preset name, or an object with custom colors
+  var drawn = [];                  // canvases drawn so far, redrawn when the theme changes
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function setVars() {
+    var p = Charts.palette({ theme: theme || 'latte', lang: LANG }), r = document.documentElement.style;
+    r.setProperty('--bg', p.bg); r.setProperty('--card', p.card); r.setProperty('--ink', p.ink);
+    r.setProperty('--ink2', p.ink2); r.setProperty('--rule', p.rule); r.setProperty('--acc', p.acc);
+    r.setProperty('--font', (p.font ? p.font + ', ' : '') + FONTS);
+  }
+  function draw(item) {
+    var c = item.c, k = c.kind;
+    if (!Charts[k] || k === 'palette') return;
+    // 图在页面上占得越窄，字号要放得越大，缩到列宽后才看得清。幻灯片本来就放大了（1.3）。
+    var fs = MODE === 'slides' ? 1.3 : (item.fs || 1);
+    Charts[k](item.cv.getContext('2d'), c, { title: item.bare ? '' : c.title, subtitle: item.bare ? '' : c.subtitle,
+      sign: item.bare ? false : (c.sign || DOC.sign || false), bare: !!item.bare, fontScale: fs,
+      theme: (MODE === 'charts' ? theme || c.theme : theme) || 'latte', lang: c.lang || LANG, emptyText: UI.empty });
+  }
+  function canvas(c, w, h, bare, cls, fs) {
+    var cv = el('canvas', cls);
+    cv.width = w; cv.height = h;
+    var item = { c: c, cv: cv, bare: bare, fs: fs || 1 };
+    drawn.push(item);
+    draw(item);
+    hover(cv);
+    // 无障碍：屏幕阅读器读这一句，而不是一个空的 canvas
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', chartSummary(c));
+    return cv;
+  }
+  // 手机上报告的 KPI 卡片改两列，画布按窄屏比例画：2000px 宽的四列卡片缩到 300px 宽时，指标名和同比只剩 7px。
+  // 窗口跨过 600px（转屏、拖窗口）时重画回去。
+  var phone = window.matchMedia ? window.matchMedia('(max-width: 600px)') : null, phoneKpis = [];
+  function fitKpi(item) {
+    var on = !!(phone && phone.matches), n = Math.max(1, Math.min(6, (item.c0.rows || []).length)), cols = Math.min(2, item.c0.cols || 2, n);
+    item.c = on ? Object.assign({}, item.c0, { cols: cols }) : item.c0;
+    item.fs = on ? 1.7 : item.fs0;
+    item.cv.width = on ? 1000 : item.wh[0];
+    item.cv.height = on ? 80 + 480 * Math.ceil(n / cols) : item.wh[1];
+    draw(item);
+  }
+  function phoneKpi(item) {
+    item.c0 = item.c; item.fs0 = item.fs; item.wh = [item.cv.width, item.cv.height];
+    phoneKpis.push(item);
+    if (phone && phone.matches) fitKpi(item);
+  }
+  if (phone) {
+    var onPhone = function () { phoneKpis.forEach(fitKpi); };
+    if (phone.addEventListener) phone.addEventListener('change', onPhone); else if (phone.addListener) phone.addListener(onPhone);
+  }
+  // 一句话摘要：标题 + 前几行的数值。数字很多时不展开，避免读屏念五分钟
+  function chartSummary(c) {
+    var head = [c.title, c.subtitle].filter(Boolean).join('，') || (UI.chart || 'Chart');
+    var rows = c.rows || c.panels;
+    if (!rows || !rows.length || c.kind === 'dashboard') return head;
+    var parts = rows.slice(0, 5).map(function (r) {
+      if (r == null) return '';
+      var name = r.name != null ? String(r.name) : '';
+      if (Array.isArray(r.v)) return name + ' ' + r.v.filter(function (x) { return x !== null && x !== undefined; }).join('/');
+      if (r.a !== undefined) return name + ' ' + r.a + (r.b !== undefined ? ' → ' + r.b : '');
+      return name;
+    }).filter(Boolean);
+    var tail = rows.length > 5 ? '，' + (UI.more || '{n} more rows').replace('{n}', rows.length - 5) : '';
+    return head + '：' + parts.join('；') + tail;
+  }
+  // hover tooltip: shows the name and values of the mark under the mouse (from canvas.__hits)
+  var tip = null;
+  function hitAt(cv, ev) {
+    var r = cv.getBoundingClientRect();
+    var x = (ev.clientX - r.left) * cv.width / r.width, y = (ev.clientY - r.top) * cv.height / r.height, hs = cv.__hits || [];
+    for (var i = hs.length - 1; i >= 0; i--) {
+      var s = hs[i].s;
+      if (s.w !== undefined) { if (x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h) return hs[i]; }
+      else if (s.r0 !== undefined) {
+        var dx = x - s.cx, dy = y - s.cy, dd = Math.sqrt(dx * dx + dy * dy), an = Math.atan2(dy, dx);
+        while (an < s.a0) an += Math.PI * 2;
+        if (dd >= s.r0 && dd <= s.r1 && an <= s.a1) return hs[i];
+      } else if ((x - s.cx) * (x - s.cx) + (y - s.cy) * (y - s.cy) <= s.r * s.r) return hs[i];
+    }
+    return null;
+  }
+  function hover(cv) {
+    if (!tip) { tip = el('div', 'xc-tip'); document.body.appendChild(tip); }
+    var show = function (ev) {
+      var h = hitAt(cv, ev);
+      if (!h) { tip.style.display = 'none'; cv.style.cursor = ''; return; }
+      tip.textContent = '';
+      tip.appendChild(el('b', '', h.t));
+      h.l.forEach(function (line) { tip.appendChild(el('div', '', line)); });
+      tip.style.display = 'block';
+      cv.style.cursor = 'default';
+      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      tip.style.left = Math.min(ev.clientX + 14, window.innerWidth - tw - 8) + 'px';
+      tip.style.top = (ev.clientY + 16 + th > window.innerHeight ? ev.clientY - th - 12 : ev.clientY + 16) + 'px';
+    };
+    cv.addEventListener('mousemove', show);
+    cv.addEventListener('mouseleave', function () { tip.style.display = 'none'; });
+    // 触屏：点一下显示同样的提示，点别处收起。手机上 3:4 的图就靠这个看具体数
+    cv.addEventListener('pointerdown', function (ev) {
+      if (ev.pointerType === 'mouse') return;
+      show(ev);
+      ev.stopPropagation();      // 别让文档级的「点别处收起」把它立刻关掉
+    });
+    if (!hover.closeBound) {
+      hover.closeBound = true;
+      document.addEventListener('pointerdown', function (ev) {
+        if (ev.pointerType === 'mouse') return;
+        if (ev.target && ev.target.tagName === 'CANVAS') return;
+        if (tip) tip.style.display = 'none';
+      });
+    }
+  }
+  // canvas height for chart-only (bare) drawing: shorter for KPI cards, a one-row calendar shorter still
+  function bareSize(c, w) {
+    return [w, Math.round(w * (c.kind === 'kpi' ? 0.36 : c.kind === 'calendar' ? 0.26 : c.kind === 'calendarMonths' ? 0.62 : 0.5625))];
+  }
+  // 报告里的图：比 16:9 扁一点，一屏能多放几节；行数多的图（条形、哑铃、子弹、表格、图片卡）按行数变高。
+  // 侧栏的图更扁（0.52，约 2:1）：报告里图是佐证，不该占掉半屏。
+  function reportSize(c, w, layout) {
+    var n = (c.rows || []).length, k = c.kind, r = layout === 'full' || !layout ? 0.45 : 0.52;
+    var multi = (c.series || []).length > 1 && !c.stack;
+    if (k === 'kpi') r = n > 4 ? 0.36 : 0.22;
+    else if (k === 'calendar') r = 0.26;
+    else if (k === 'calendarMonths') r = 0.62;
+    else if (k === 'tileMap') r = 0.6;
+    else if (k === 'imageCards') r = 0.32 * Math.ceil(n / 5);
+    else if (k === 'table') r = 0.1 + (layout === 'full' || !layout ? 0.034 : 0.05) * n;
+    else if (k === 'dumbbell' || k === 'bullet' || (k === 'bar' && !c.stack)) r = 0.12 + 0.048 * n * (k === 'bar' && multi ? 1.6 : 1);
+    // 侧栏的图更窄，字号要补回来，不然缩到列宽后字太小（原来图占 1.7fr，现在 1.15fr）
+    if (layout === 'side' || layout === 'half') r = r * (r === 0.62 ? 1 : 1.3);
+    var hi = layout === 'side' || layout === 'half' ? 1.05 : 0.9;
+    return [w, Math.round(w * Math.max(k === 'kpi' ? 0.2 : 0.26, Math.min(hi, Math.max(k === 'kpi' || k === 'calendar' ? 0 : 0.4, r))))];
+  }
+  function download(cv, name) {
+    var a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = name + '.png';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function themeBar(withEach, extra) {
+    var bar = el('div', 'bar no-print', UI.themes);
+    var custom = theme && typeof theme === 'object' ? theme : null;
+    var keys = (custom ? ['custom'] : []).concat(withEach ? [''] : [], ['latte', 'mist', 'navy']);
+    var cur = custom ? 'custom' : theme || (withEach ? '' : 'latte');
+    keys.forEach(function (k) {
+      var b = el('button', k === cur ? 'on' : '', k ? UI[k] : UI.each);
+      b.addEventListener('click', function () {
+        theme = k === 'custom' ? custom : k;
+        Array.prototype.forEach.call(bar.querySelectorAll('button:not(.print)'), function (x) { x.className = x === b ? 'on' : ''; });
+        setVars();
+        drawn.forEach(draw);
+      });
+      bar.appendChild(b);
+    });
+    if (extra) bar.appendChild(extra);
+    return bar;
+  }
+  function list(tag, cls, items) {
+    var l = el(tag, cls);
+    items.forEach(function (t) { l.appendChild(el('li', '', t)); });
+    return l;
+  }
+
+  // 「显示数据表」：原生 <details>，默认收起，展开后是图表背后的原始数字。
+  // 报告发出去以后，读者能自己查数；屏幕阅读器也有内容可读。
+  var DATA_MAX = 200;
+  function dataTable(c) {
+    var d = el('details', 'dt');
+    d.appendChild(el('summary', '', UI.data));
+    var wrapD = el('div', 'dtwrap');
+    var rows = c.rows || [];
+    if (c.kind === 'dashboard' && c.panels) {
+      c.panels.forEach(function (p, i) {
+        var h = el('h4', '', (i + 1) + '. ' + (p.title || p.kind));
+        wrapD.appendChild(h);
+        wrapD.appendChild(tableOf(p));
+      });
+    } else {
+      wrapD.appendChild(tableOf(c));
+    }
+    d.appendChild(wrapD);
+    return d;
+  }
+  function tableOf(c) {
+    var t = el('table', 'dtab');
+    var rows = (c.rows || []).slice(0, DATA_MAX);
+    var series = c.series || [];
+    var head = el('tr');
+    head.appendChild(el('th', '', c.kind === 'calendar' || c.kind === 'calendarMonths' ? (UI.dateCol || 'Date') : (UI.nameCol || 'Name')));
+    if (c.kind === 'table') (c.columns || []).forEach(function (col) { head.appendChild(el('th', '', col)); });
+    else if (series.length) series.forEach(function (s) { head.appendChild(el('th', '', s)); });
+    else if (c.kind === 'kpi' || c.kind === 'dumbbell' || c.kind === 'bullet') {
+      head.appendChild(el('th', '', c.labelA || 'A'));
+      head.appendChild(el('th', '', c.labelB || 'B'));
+    } else head.appendChild(el('th', '', c.unit ? (UI.value || 'Value') + ' (' + c.unit + ')' : (UI.value || 'Value')));
+    var thead = el('thead'); thead.appendChild(head); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) {
+      var tr = el('tr');
+      tr.appendChild(el('th', '', r.name == null ? '' : String(r.name)));
+      var vals;
+      if (c.kind === 'table') vals = Array.isArray(r.v) ? r.v : [r.a, r.b, r.c, r.d, r.e];
+      else if (series.length) vals = Array.isArray(r.v) ? r.v : [r.a];
+      else if (c.kind === 'kpi' || c.kind === 'dumbbell' || c.kind === 'bullet') vals = [r.a, r.b];
+      else vals = [r.a];
+      vals.forEach(function (v) { tr.appendChild(el('td', '', v === null || v === undefined ? '' : String(v))); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    var box = el('div');
+    box.appendChild(t);
+    if ((c.rows || []).length > DATA_MAX) box.appendChild(el('p', 'dtmore', (UI.more || '{n} more rows').replace('{n}', c.rows.length - DATA_MAX)));
+    return box;
+  }
+
+  // 页面里出现过的提醒（截断、读不懂的值），去重后显示成一条
+  function warningBar() {
+    var ws = Charts.takeWarnings();
+    if (!ws.length) return null;
+    // 同一张图、同一种问题只留一条，但截断的行数要加起来
+    var map = {}, order = [];
+    ws.forEach(function (w) {
+      var key = w.code + '|' + (w.kind || '');
+      if (!map[key]) { map[key] = {}; for (var k in w) map[key][k] = w[k]; order.push(key); }
+      else if (w.code === 'truncated') map[key].dropped += w.dropped;
+      else if (w.code === 'badNumber' || w.code === 'badDate') map[key].count = Math.max(map[key].count, w.count);
+    });
+    var box = el('aside', 'warn no-print');
+    box.appendChild(el('b', '', LANG === 'en' ? 'Data notes' : '数据提醒'));
+    var ul = el('ul');
+    order.forEach(function (key) { ul.appendChild(el('li', '', warnText(map[key]))); });
+    box.appendChild(ul);
+    return box;
+  }
+  function warnText(w) {
+    var zh = LANG !== 'en';
+    if (w.code === 'badNumber') {
+      var ex = (w.examples || []).map(function (e) { return (w.kind === 'table' ? '' : '#' + e.row + ' ') + '“' + e.value + '”'; }).join('、');
+      return zh ? '有 ' + w.count + ' 个值没认出来，已跳过：' + ex + '（带 $ / k / % 的值请先换成纯数字）'
+                : w.count + ' values could not be read and were skipped: ' + ex;
+    }
+    if (w.code === 'badDate') {
+      var ex2 = (w.examples || []).map(function (e) { return '“' + e.value + '”'; }).join('、');
+      return zh ? '有 ' + w.count + ' 个日期没认出来：' + ex2 + '。请转成 YYYY-MM-DD（例如 2025-03-05）'
+                : w.count + ' dates could not be read: ' + ex2 + '. Use YYYY-MM-DD.';
+    }
+    if (w.code === 'truncated') {
+      var how = w.how === 'recent' ? (zh ? '最新的 ' : 'the last ') : (zh ? '前 ' : 'the first ');
+      return zh ? w.kind + ' 只画了 ' + how + w.shown + ' 行，另有 ' + w.dropped + ' 行没显示'
+                : w.kind + ': showing ' + how + w.shown + ' rows; ' + w.dropped + ' not shown';
+    }
+    if (w.code === 'seriesDropped') {
+      return zh ? w.kind + ' 只画了前 ' + w.shown + ' 个系列，另有 ' + w.dropped + ' 个没显示'
+                : w.kind + ': showing ' + w.shown + ' series; ' + w.dropped + ' not shown';
+    }
+    if (w.code === 'mergedIntoOther') return zh ? '占比图把最小的 ' + w.merged + ' 类合并成了「其他」' : w.merged + ' small categories were merged into "Other"';
+    if (w.code === 'partialDates') return zh ? '日历图只画了一个年份：' + w.kept + ' 行（共 ' + w.total + ' 行）' : 'Calendar draws one year: ' + w.kept + ' of ' + w.total + ' rows';
+    return w.code;
+  }
+
+  // ---------- charts: download each chart ----------
+  function gallery() {
+    var wrap = el('main', 'gallery');
+    wrap.appendChild(el('h1', '', DOC.title || 'data-report'));
+    wrap.appendChild(el('p', 'lead', UI.lead));
+    wrap.appendChild(themeBar(true));
+    (DOC.charts || []).forEach(function (c, i) {
+      if (!Charts[c.kind] || c.kind === 'palette') return;
+      var fig = el('figure');
+      fig.appendChild(el('figcaption', '', (i + 1) + '. ' + (c.title || c.kind)));
+      var pair = el('div', 'pair');
+      var sizes = c.kind === 'dashboard'
+        ? [{ key: '16x9', w: 1920, h: 1080, cls: 'c169', label: UI.d169 },
+           { key: 'long', w: 1080, h: Charts.dashboardHeight(c, 1080, c.sign || DOC.sign), cls: 'c34', label: UI.dlong }]
+        : [{ key: '3x4', w: 1080, h: 1440, cls: 'c34', label: UI.d34 },
+           { key: '16x9', w: 1920, h: 1080, cls: 'c169', label: UI.d169 },
+           { key: 'chart', bare: true, cls: 'cbare', label: UI.dbare }];
+      sizes.forEach(function (sz) {
+        var box = el('div');
+        var wh = sz.bare ? bareSize(c, 1600) : [sz.w, sz.h];
+        var cv = canvas(c, wh[0], wh[1], !!sz.bare, sz.cls);
+        cv.id = 'chart-' + (i + 1) + '-' + sz.key;
+        var btn = el('button', 'dl', sz.label);
+        btn.addEventListener('click', function () { download(cv, (c.file || ('chart-' + (i + 1))) + '-' + sz.key); });
+        box.appendChild(cv); box.appendChild(btn);
+        pair.appendChild(box);
+      });
+      fig.appendChild(pair);
+      fig.appendChild(dataTable(c));
+      wrap.appendChild(fig);
+    });
+    var wb = warningBar(); if (wb) wrap.appendChild(wb);
+    app.appendChild(wrap);
+  }
+
+  // ---------- report: one long page, prints to A4 PDF ----------
+  function report() {
+    var wrap = el('main', 'report');
+    var pb = el('button', 'print', UI.print);
+    pb.addEventListener('click', function () { window.print(); });
+    wrap.appendChild(themeBar(false, pb));
+    var head = el('header');
+    head.appendChild(el('h1', '', DOC.title || ''));
+    if (DOC.subtitle) head.appendChild(el('p', 'sub', DOC.subtitle));
+    var meta = [DOC.author, DOC.date].filter(Boolean).join(' · ');
+    if (meta) head.appendChild(el('div', 'meta', meta));
+    wrap.appendChild(head);
+    if (DOC.summary && DOC.summary.length) {
+      var f = el('section', 'findings');
+      f.appendChild(el('h2', '', UI.findings));
+      f.appendChild(list('ol', '', DOC.summary));
+      wrap.appendChild(f);
+    }
+    // section layout: wide charts take the full row; neighbouring sections with width: "half" share a row (a lone one takes the full row); others put chart and points side by side
+    var secs = DOC.sections || [], layouts = [], runStart = -1;
+    secs.forEach(function (c, i) {
+      var hasChart = Charts[c.kind] && c.kind !== 'palette';
+      var hasText = !!(c.text || (c.points && c.points.length));
+      var wideKind = ['kpi', 'calendar', 'dashboard', 'table', 'imageCards'].indexOf(c.kind) >= 0;
+      layouts[i] = !hasChart || wideKind || c.width === 'full' || !hasText ? 'full' : c.width === 'half' ? 'half' : 'side';
+    });
+    for (var i = 0; i <= secs.length; i++) {
+      if (i < secs.length && layouts[i] === 'half') { if (runStart < 0) runStart = i; continue; }
+      if (runStart >= 0 && (i - runStart) % 2 === 1) layouts[i - 1] = 'side';
+      runStart = -1;
+    }
+    var grid = el('div', 'secs');
+    secs.forEach(function (c, i) {
+      var layout = layouts[i], sec = el('section', 'sec ' + layout);
+      sec.appendChild(el('h2', '', c.title || ''));
+      if (c.subtitle) sec.appendChild(el('div', 'unit', c.subtitle));
+      var body = el('div', 'sec-body');
+      if (Charts[c.kind] && c.kind !== 'palette') {
+        var dash = c.kind === 'dashboard';
+        var wh = dash ? [1920, 1080] : reportSize(c, layout === 'full' ? 2000 : 1300, layout);
+        // 侧栏的图只占约一半宽度，字号补 1.35 倍，缩到列宽后才不会太小
+        var cv = canvas(c, wh[0], wh[1], !dash, '', layout === 'side' ? 1.35 : 1);
+        if (c.kind === 'kpi') phoneKpi(drawn[drawn.length - 1]);
+        cv.id = 'chart-' + (i + 1);
+        var box = el('div', 'sec-chart');
+        box.appendChild(cv);
+        body.appendChild(box);
+      }
+      if (c.text || (c.points && c.points.length)) {
+        var tx = el('div', 'sec-text');
+        if (c.text) tx.appendChild(el('p', '', c.text));
+        if (c.points && c.points.length) tx.appendChild(list('ul', '', c.points));
+        if (Charts[c.kind] && c.kind !== 'palette') tx.appendChild(dataTable(c));
+        body.appendChild(tx);
+      } else if (Charts[c.kind] && c.kind !== 'palette') {
+        body.appendChild(dataTable(c));
+      }
+      sec.appendChild(body);
+      grid.appendChild(sec);
+    });
+    wrap.appendChild(grid);
+    if (DOC.notes && DOC.notes.length) {
+      var n = el('section', 'notes');
+      n.appendChild(el('h2', '', UI.notes));
+      n.appendChild(list('ul', '', DOC.notes));
+      wrap.appendChild(n);
+    }
+    var wb = warningBar(); if (wb) wrap.appendChild(wb);
+    if (DOC.sign) wrap.appendChild(el('div', 'foot', DOC.sign));
+    app.appendChild(wrap);
+  }
+
+  // ---------- slides: 1920x1080, keyboard navigation, prints one slide per PDF page ----------
+  function slides() {
+    document.body.className = 'deck';
+    var wrapEl = el('div', 'stage-wrap'), stage = el('div', 'stage');
+    wrapEl.appendChild(stage);
+    app.appendChild(wrapEl);
+    var all = [];
+    function slide() { var s = el('section', 'slide'); stage.appendChild(s); all.push(s); return s; }
+
+    var cover = slide();
+    cover.appendChild(el('div', 'rulebar'));
+    if (DOC.kicker) cover.appendChild(el('div', 'kicker', DOC.kicker));
+    cover.appendChild(el('h1', '', DOC.title || ''));
+    if (DOC.subtitle) cover.appendChild(el('div', 'cover-sub', DOC.subtitle));
+    var meta = [DOC.author, DOC.date].filter(Boolean).join(' · ');
+    if (meta) cover.appendChild(el('div', 'cover-meta', meta));
+
+    if (DOC.summary && DOC.summary.length) {
+      var sm = slide();
+      sm.appendChild(el('div', 'kicker', UI.summary));
+      sm.appendChild(el('h2', '', DOC.summaryTitle || DOC.title || ''));
+      sm.appendChild(list('ol', 'big', DOC.summary.slice(0, 4)));
+    }
+
+    (DOC.sections || []).forEach(function (c, i) {
+      var sl = slide();
+      if (c.kicker) sl.appendChild(el('div', 'kicker', c.kicker));
+      sl.appendChild(el('h2', '', c.title || ''));
+      if (c.subtitle) sl.appendChild(el('div', 'unit', c.subtitle));
+      var body = el('div', 'body'), pts = (c.points || []).slice(0, 4);
+      var hasChart = Charts[c.kind] && c.kind !== 'palette';
+      if (hasChart) {
+        var box = el('div', 'chartbox'), dash = c.kind === 'dashboard';
+        // chart area: about 1068x614 with points, 1624x614 without; drawn at 1.5x to stay sharp
+        var w = (pts.length ? 1068 : 1624) * 1.5, h = 614 * 1.5;
+        var wh = dash ? [1920, 1080] : c.kind === 'calendar' ? bareSize(c, Math.round(w)) : [Math.round(w), Math.round(h)];
+        var cv = canvas(c, wh[0], wh[1], !dash);
+        cv.id = 'chart-' + (i + 1);
+        box.appendChild(cv);
+        body.appendChild(box);
+      }
+      if (pts.length) {
+        var side = el('div', hasChart ? 'side' : 'side wide');
+        side.appendChild(list('ul', '', pts));
+        body.appendChild(side);
+      }
+      sl.appendChild(body);
+    });
+
+    if (DOC.notes && DOC.notes.length) {
+      var nt = slide();
+      nt.appendChild(el('div', 'kicker', UI.about));
+      nt.appendChild(el('h2', '', UI.notes));
+      nt.appendChild(list('ul', 'notes-list', DOC.notes));
+    }
+
+    all.forEach(function (s, i) {
+      if (i > 0) s.appendChild(el('div', 'pageno', (i + 1) + ' / ' + all.length));
+      if (DOC.sign && i > 0) s.appendChild(el('div', 'sign', DOC.sign));
+    });
+    var prog = el('div', 'progress'), hint = el('div', 'hint', UI.hint);
+    document.body.appendChild(prog); document.body.appendChild(hint);
+    setTimeout(function () { hint.style.display = 'none'; }, 4000);
+
+    var cur = 0;
+    function go(n) {
+      cur = Math.max(0, Math.min(all.length - 1, n));
+      all.forEach(function (s, i) { s.className = 'slide' + (i === cur ? ' active' : ''); });
+      prog.style.width = ((cur + 1) / all.length * 100) + '%';
+      if (history.replaceState) history.replaceState(null, '', '#' + (cur + 1));
+    }
+    function fit() {
+      stage.style.transform = 'scale(' + Math.min(window.innerWidth / 1920, window.innerHeight / 1080) + ')';
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { go(cur + 1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { go(cur - 1); e.preventDefault(); }
+      else if (e.key === 'Home') go(0);
+      else if (e.key === 'End') go(all.length - 1);
+      else if (e.key === 'f' || e.key === 'F') {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      }
+    });
+    wrapEl.addEventListener('click', function (e) { go(e.clientX > window.innerWidth / 2 ? cur + 1 : cur - 1); });
+    window.addEventListener('resize', fit);
+    fit();
+    go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+  }
+
+  setVars();
+  if (MODE === 'report') report();
+  else if (MODE === 'slides') slides();
+  else gallery();
+})();
+</script>
+</body>
+</html>
