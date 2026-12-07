@@ -125,6 +125,60 @@ def check(name):
         if w in blob:
             fail("出现因果/夸张词：%r" % w)
 
+def check_demo():
+    """demo.html 是图表目录：每张图单独画，但讲的是同一家咖啡店，合计必须对得上 KPI"""
+    print("\n" + "=" * 66 + "\ndemo.html\n" + "=" * 66)
+    h = (root / "demo.html").read_text(encoding="utf-8")
+    charts = json.loads(re.search(r"var DOC = (\{.*?\n\});", h, re.S).group(1))["charts"]
+    dash = next(c for c in charts if c["kind"] == "dashboard")
+    every = dash["panels"] + [c for c in charts if c["kind"] != "dashboard"]
+    kpi = next(c for c in every if c["kind"] == "kpi")
+    sales = next(r for r in kpi["rows"] if "Sales" in r["name"])
+    cups = next(r for r in kpi["rows"] if "Cups" in r["name"])["a"]
+    print("销售额 KPI = %.1f（去年 %.1f），杯数 KPI = %.1fk" % (sales["a"], sales["b"], cups))
+
+    def same(label, v, want, tol=0.15):
+        if abs(v - want) > tol:
+            fail("%s = %.1f，应为 %.1f（差 %+.1f）" % (label, v, want, v - want))
+        else:
+            print("   OK %s = %.1f" % (label, v))
+
+    for c in every:
+        k, t, rows = c["kind"], c.get("title") or "(dashboard KPI)", c.get("rows") or []
+        sa = lambda key="a": sum(float(r[key]) for r in rows)
+        if k == "kpi":
+            for r in c["rows"]:
+                if "ticket" in r["name"].lower():
+                    fail("%s：用了 average ticket，但数据里没有订单数" % t)
+            avg = next((r for r in c["rows"] if "price" in r["name"].lower()), None)
+            if avg: same("%s 每杯均价" % t, avg["a"], sales["a"] / cups, 0.02)
+        elif k in ("bar", "column", "donut", "waffle", "bullet") and rows and "a" in rows[0]:
+            if "sales" in ((c.get("subtitle") or "") + " " + t).lower() or k in ("donut", "waffle", "bullet"):
+                same(t, sa(), sales["a"])
+        elif k == "bar" and c.get("stack") == "percent":
+            same(t, sum(sum(r["v"]) for r in rows), sales["a"], 0.3)
+        elif k == "stacked":
+            same(t, sum(sum(r["v"]) for r in rows), sales["a"])
+        elif k == "line":
+            same(t, sum(sum(r["v"]) for r in rows), cups)
+        elif k == "dumbbell":
+            same(t + "（2024）", sa("a"), sales["b"]); same(t + "（2025）", sa("b"), sales["a"])
+        elif k in ("calendar", "calendarMonths"):
+            same(t + "（$k）", sa() / 1000, sales["a"], 0.01)
+        elif k == "imageCards" and sa() > sales["a"]:
+            fail("%s：上榜单品合计 %.1f 超过全年 %.1f" % (t, sa(), sales["a"]))
+        elif k == "scatter" and sa("b") > cups:
+            fail("%s：单品杯数合计 %.1f 超过全年 %.1f" % (t, sa("b"), cups))
+        elif k == "table":
+            same(t + "（销售额列）", sum(r["v"][0] for r in rows), sales["a"])
+            same(t + "（杯数列）", sum(r["v"][2] for r in rows), cups)
+        if k == "column" and c.get("highlight"):
+            best = max(rows, key=lambda r: r["a"])["name"]
+            if c["highlight"] != best:
+                fail("%s：高亮 %s，但最高的是 %s" % (t, c["highlight"], best))
+
+check_demo()
+
 for n in ["report.html", "slides.html"]:
     check(n)
 

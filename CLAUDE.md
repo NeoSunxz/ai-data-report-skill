@@ -14,7 +14,7 @@ examples/                          # generated demo pages (GitHub Pages) + PNG s
 README.md / README.zh-CN.md        # user-facing docs, kept in sync with each other
 ```
 
-`index.html` at the repo root is the GitHub Pages landing page (Pages serves `main` from `/`). It is hand-written and does not embed chart code: at load it fetches `examples/report.html`, runs that page's `CHARTS_JS` block and reads its `DOC`, so its hero chart and dashboard always show the example's numbers. Keep its claims (chart count, install commands, outputs) in step with README, and keep `examples/report.png` / `slides.png` regenerated from the current examples.
+`index.html` at the repo root is the GitHub Pages landing page (Pages serves `main` from `/`). It is hand-written and does not embed chart code: at load it fetches `examples/report.html`, runs that page's `CHARTS_JS` block and reads its `DOC`, so its hero chart and dashboard always show the example's numbers. Keep its claims (chart count, install commands, outputs) in step with README. The PNGs it and the READMEs show are screenshots of the examples (`report.png`, `slides.png` from report/slides; `dashboard-16x9.png`, `dashboard-phone.png`, `all-charts.png` from demo's `chart-1-16x9`, `chart-1-long` and `chart-2…19-3x4` canvases) — regenerate them whenever the examples' numbers change.
 
 Installed by users via `/plugin marketplace add NeoSunxz/ai-data-report-skill` + `/plugin install data-report@neosun-skills`, or `npx skills add NeoSunxz/ai-data-report-skill`. The examples under `examples/` are published at https://neosunxz.github.io/ai-data-report-skill/ — anything committed there is public.
 
@@ -76,8 +76,8 @@ python tools/verify_examples.py    # check the numbers actually reconcile
 
 Run them in that order: `rebuild_ex.py` copies the template so it must come after any template edit, and `gen_example_data.py` rewrites only the DOC inside the already-rebuilt page. `verify_examples.py` reads the DOC and checks every percentage in the prose against the data, so it fails when text and charts drift apart.
 
-`demo.html` is hand-written (it is a catalogue of every chart type), so `gen_example_data.py` does not touch it.
+`demo.html` is a catalogue of every chart type. Its list of charts and their settings are hand-written, but `gen_example_data.py` rewrites every chart's numbers — and any title that states a finding — from the same data as report/slides, so all three examples describe one coffee shop. The few extra inputs the demo needs (2024 store growth, targets, item prices, the daily pattern) are set once in that script. `verify_examples.py` checks the demo's totals against its KPI as well.
 
 ## Git
 
-Default branch `main`, remote `git@github.com:NeoSunxz/ai-data-report-skill.git`, GitHub Pages serves `examples/` from `main`. No CI. Commit messages are short, imperative, sentence case (see `git log`).
+Default branch `main`, remote `git@github.com:NeoSunxz/ai-data-report-skill.git`, GitHub Pages serves the repo root of `main` (`index.html` plus `examples/`). No CI. Commit messages are short, imperative, sentence case (see `git log`).

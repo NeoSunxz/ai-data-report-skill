@@ -209,5 +209,156 @@ for name, doc in [("report.html", DOC), ("slides.html", SLIDES)]:
     p.write_text(h2, encoding="utf-8")
     print(name, "DOC updated (%d bytes)" % len(js))
 
-# slides.json 供参考
-(root / "examples" / "_doc_check.json").write_text(doc_json, encoding="utf-8")
+# ================= demo.html：图表目录，用同一份数据 =================
+# demo 的每张图原来各自手写数字，互相对不上（12 个月加起来比全年多、每日销售额加起来是全年的 10 倍）。
+# 这里只改数字和带结论的标题，图的类型、文件名、图片等设置保持手写的样子。
+import random
+
+def split_n(total, w):
+    """把 total（单位 0.1）按权重 w 拆成 n 份，最大余数法凑整，加起来正好 = total"""
+    units = round(total * 10)
+    sw = sum(w)
+    raw = [units * x / sw for x in w]
+    base = [int(x) for x in raw]
+    for i in sorted(range(len(w)), key=lambda i: raw[i] - base[i], reverse=True)[:units - sum(base)]:
+        base[i] += 1
+    return [u / 10 for u in base]
+
+def share(v, tot): return v / tot
+
+# 门店 2024 销售额：按各店增长率倒推，再整体缩放到 2024 全年合计
+STORE_GROWTH = {"Tech Park": 0.035, "Riverside": 0.060, "Main St": 0.052, "Airport": 0.028, "Old Town": 0.046, "Campus": 0.090}
+raw24 = [store_sales[st] / (1 + STORE_GROWTH[st]) for st in STORES]
+store_24 = dict(zip(STORES, split_n(SALES_2024, raw24)))
+store_g = {st: store_sales[st] / store_24[st] - 1 for st in STORES}
+
+# 门店目标（手定的输入）和达成率
+TARGET = {"Tech Park": 50, "Riverside": 46, "Main St": 34, "Airport": 40, "Old Town": 26, "Campus": 30}
+hit = {st: store_sales[st] / TARGET[st] for st in STORES}
+
+# 门店杯数：机场客单高、校园客单低，所以杯数占比和销售额占比不一样；合计 = 全年杯数
+PRICE_F = {"Tech Park": 1.0, "Riverside": 0.98, "Main St": 1.0, "Airport": 1.12, "Old Town": 0.97, "Campus": 0.92}
+store_cups = dict(zip(STORES, split_n(CUPS_2025 / 1000, [store_sales[st] / PRICE_F[st] for st in STORES])))
+
+# 渠道销售额：每月销售额按当月杯数的渠道占比拆，再按季度加总；每季三份加起来 = 当季销售额
+CH = ["Dine-in", "Delivery", "Pickup"]
+quarters = []
+for q in range(4):
+    ms = range(q * 3, q * 3 + 3)
+    qsales = round(sum(SALES_M2025[m] for m in ms), 1)
+    w = [sum(SALES_M2025[m] * c[m] for m in ms) for c in (CH_DINE, CH_DLV, CH_PICK)]
+    quarters.append(split_n(qsales, w))
+ch_sales = [round(sum(q[i] for q in quarters), 1) for i in range(3)]
+assert abs(sum(ch_sales) - SALES_2025) < 0.05
+
+# 门店 × 渠道：从各店的大致结构出发，迭代缩放到「行 = 门店销售额、列 = 渠道销售额」（IPF）
+SEED = {"Tech Park": (.55, .30, .15), "Riverside": (.66, .22, .12), "Main St": (.60, .27, .13),
+        "Airport": (.62, .10, .28), "Old Town": (.70, .20, .10), "Campus": (.32, .55, .13)}
+M = {st: list(SEED[st]) for st in STORES}
+for _ in range(200):
+    for st in STORES:
+        f = store_sales[st] / sum(M[st]); M[st] = [x * f for x in M[st]]
+    for j in range(3):
+        f = ch_sales[j] / sum(M[st][j] for st in STORES)
+        for st in STORES: M[st][j] *= f
+store_ch = {st: split_n(store_sales[st], M[st]) for st in STORES}
+for j in range(3):
+    assert abs(sum(store_ch[st][j] for st in STORES) - ch_sales[j]) < 0.3, (CH[j], sum(store_ch[st][j] for st in STORES), ch_sales[j])
+dlv_share = {st: store_ch[st][1] / store_sales[st] for st in STORES}
+DLV_TOP = max(dlv_share, key=dlv_share.get)
+
+# 每日销售额（美元）：星期规律 + 少量波动 + 几个节日，按月缩放，每月加起来正好 = 当月销售额
+rng = random.Random(2025)
+import datetime
+WEEKDAY = [0.90, 0.90, 0.95, 1.00, 1.10, 1.28, 1.17]
+SPIKE = {"2025-02-14": 1.45, "2025-05-11": 1.35, "2025-07-04": 0.6, "2025-11-28": 1.5, "2025-12-24": 1.6, "2025-12-25": 0.5, "2025-01-01": 0.7}
+daily = []
+for m in range(12):
+    d0 = datetime.date(2025, m + 1, 1)
+    days = [d0 + datetime.timedelta(i) for i in range(31) if (d0 + datetime.timedelta(i)).month == m + 1]
+    w = [WEEKDAY[d.weekday()] * (1 + rng.uniform(-0.07, 0.07)) * SPIKE.get(d.isoformat(), 1) for d in days]
+    tot = round(SALES_M2025[m] * 1000)
+    vals = [int(tot * x / sum(w)) for x in w]
+    vals[-1] += tot - sum(vals)
+    daily += [(d.isoformat(), v) for d, v in zip(days, vals)]
+assert sum(v for _, v in daily) == round(SALES_2025 * 1000)
+
+# 畅销品：每个品类里的单品占比（其余是没上榜的单品），单价是手定的输入，杯数 = 销售额 ÷ 单价
+ITEMS = [("Latte", "Coffee", .30, 3.6), ("Coconut latte", "Coffee", .22, 3.9), ("Oat latte", "Coffee", .18, 3.9),
+         ("Americano", "Coffee", .15, 3.0), ("Pour-over", "Coffee", .05, 4.6), ("Matcha latte", "Tea", .45, 3.8),
+         ("Lemon tea", "Tea", .35, 3.1), ("Croissant", "Bakery", .50, 2.9), ("Bagel", "Bakery", .25, 2.5),
+         ("Cheesecake", "Desserts", .45, 4.3)]
+item_sales = {n: round(cat_sales[c] * w, 1) for n, c, w, _ in ITEMS}
+item_cups = {n: round(item_sales[n] / pr, 1) for n, _, _, pr in ITEMS}
+for c in CAT_W:
+    assert sum(item_sales[n] for n, cc, _, _ in ITEMS if cc == c) <= cat_sales[c]
+assert sum(item_cups.values()) <= CUPS_2025 / 1000, "top items can't sell more cups than the whole year"
+TOP_ITEM = max(item_cups, key=item_cups.get)
+LOW_ITEM = min(item_cups, key=item_cups.get)
+
+# 送外卖的州（虚构）：按原来的比例，合计 = 全年外送杯数
+STATE_W = [("CA", 9.1), ("NY", 7.4), ("TX", 6.8), ("FL", 5.2), ("WA", 4.6), ("IL", 4.1), ("MA", 3.8), ("PA", 3.2), ("NJ", 2.9), ("GA", 2.6),
+           ("CO", 2.4), ("OR", 2.2), ("VA", 2.1), ("NC", 2.0), ("MI", 1.8), ("AZ", 1.7), ("OH", 1.5), ("MN", 1.3), ("MD", 1.2), ("UT", 0.9)]
+state_v = split_n(round(sum(dlv), 1), [w for _, w in STATE_W])
+
+# 雷达：每项按 6 家店里最好的 = 100 打分
+def score(d, st): return round(d[st] / max(d.values()) * 100)
+RADAR = [("Sales", store_sales), ("Growth", store_g), ("Cups", store_cups), ("Target hit", hit), ("Delivery share", dlv_share)]
+assert max(store_sales, key=store_sales.get) == "Tech Park" and max(store_g, key=store_g.get) == "Campus", "radar title"
+
+by_sales = sorted(STORES, key=lambda st: -store_sales[st])
+kpi_rows = DOC["sections"][0]["rows"]
+months = lambda vals: [{"name": m, "a": v} for m, v in zip(MONTHS, vals)]
+cats = [{"name": k, "a": v} for k, v in sorted(cat_sales.items(), key=lambda x: -x[1])]
+line_rows = [{"name": m, "v": [a, b, c]} for m, a, b, c in zip(MONTHS, dine, dlv, pick)]
+coffee_pct = round(cat_sales["Coffee"] / SALES_2025 * 100)
+
+demo_p = root / "examples" / "demo.html"
+dh = demo_p.read_text(encoding="utf-8")
+dm = re.search(r"var DOC = (\{.*?\n\});", dh, re.S)
+demo = json.loads(dm.group(1))
+C = demo["charts"]
+def ch(i, kind):
+    assert C[i]["kind"] == kind, (i, C[i]["kind"], kind)
+    return C[i]
+
+dash = ch(0, "dashboard")
+dash["panels"] = [
+    {"kind": "kpi", "labelB": "vs last year", "rows": kpi_rows},
+    {"kind": "column", "title": "%s sold the most" % MONTH_FULL[BEST_M], "subtitle": "Monthly sales, $k", "highlight": MONTHS[BEST_M], "rows": months(SALES_M2025)},
+    {"kind": "bar", "title": "%s is #1" % TOP_STORE, "subtitle": "Sales by store, $k", "rows": [{"name": st, "a": store_sales[st]} for st in by_sales]},
+    {"kind": "line", "title": "Delivery is catching up", "subtitle": "Cups per month, thousands", "series": CH, "rows": line_rows},
+    {"kind": "donut", "title": "Coffee is %d%% of sales" % coffee_pct, "subtitle": "Sales by category, $k", "unit": "k", "rows": cats}]
+ch(1, "bar")["rows"] = [{"name": st, "a": store_sales[st]} for st in STORES]
+c = ch(2, "column"); c["rows"] = months(SALES_M2025); c["highlight"] = MONTHS[BEST_M]
+c = ch(3, "line"); c["series"] = CH; c["rows"] = line_rows
+ch(4, "donut")["rows"] = cats
+c = ch(5, "stacked"); c["series"] = CH; c["rows"] = [{"name": "Q%d" % (i + 1), "v": q} for i, q in enumerate(quarters)]
+ch(6, "waterfall")["rows"] = [{"name": n, "a": v} for n, v in wf]
+ch(7, "kpi")["rows"] = [kpi_rows[0], kpi_rows[1], kpi_rows[2], {"name": "Members", "a": 1.86, "b": 1.42, "unit": "k"},
+                        kpi_rows[3], {"name": "Stores", "a": 6, "b": 6, "unit": ""}]
+ch(8, "dumbbell")["rows"] = [{"name": st, "a": store_24[st], "b": store_sales[st]} for st in STORES]
+ch(9, "waffle")["rows"] = cats
+ch(10, "bullet")["rows"] = [{"name": st, "a": store_sales[st], "b": TARGET[st]} for st in STORES]
+for i, k in ((11, "calendar"), (12, "calendarMonths")):
+    ch(i, k)["rows"] = [{"name": d, "a": v} for d, v in daily]
+c = ch(13, "bar"); c["title"] = "%s relies most on delivery" % DLV_TOP
+c["series"] = ["Delivery", "Dine-in", "Pickup"]
+c["rows"] = [{"name": st, "v": [store_ch[st][1], store_ch[st][0], store_ch[st][2]]} for st in STORES]
+c = ch(14, "imageCards"); old = {r["name"]: r for r in c["rows"]}
+c["rows"] = [dict(old[n], sub=cat, a=item_sales[n]) for n, cat, _, _ in sorted(ITEMS, key=lambda x: -item_sales[x[0]])]
+c = ch(15, "tileMap"); c["title"] = "Most delivery goes to the coasts"
+c["subtitle"] = "2025 delivery cups by state, thousands (made-up data)"
+c["rows"] = [{"name": n, "a": v} for (n, _), v in zip(STATE_W, state_v)]
+c = ch(16, "scatter"); c["title"] = "%s sells most, %s least" % (TOP_ITEM, LOW_ITEM.lower()); c["highlight"] = [TOP_ITEM]
+c["rows"] = [{"name": n, "a": pr, "b": item_cups[n]} for n, _, _, pr in ITEMS]
+ch(17, "table")["rows"] = [{"name": st, "v": [store_sales[st], round(store_g[st], 4), store_cups[st], round(hit[st], 4)]} for st in by_sales]
+c = ch(18, "radar"); c["rows"] = [{"name": n, "v": [score(d, "Tech Park"), score(d, "Campus")]} for n, d in RADAR]
+
+djs = json.dumps(demo, ensure_ascii=False, indent=1)
+dh2 = dh[:dm.start(1)] + djs + dh[dm.end(1):]
+if dh2 == dh:
+    print("demo.html DOC unchanged")
+else:
+    demo_p.write_text(dh2, encoding="utf-8")
+    print("demo.html DOC updated (%d bytes)" % len(djs))
