@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Data Report Skill · 数据报告</title>
+<meta name="description" content="给 Claude Code 等 AI 工具用的 skill：问数据一个问题，拿到回答它的图，做成报告、幻灯片或看板，一个 HTML 文件。">
+<link rel="alternate" hreflang="en" href="../">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='14' width='6' height='15' rx='1' fill='%23B9B1A5'/%3E%3Crect x='13' y='9' width='6' height='20' rx='1' fill='%23B9B1A5'/%3E%3Crect x='23' y='3' width='6' height='26' rx='1' fill='%232A669F'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lang="zh" data-src="../examples/report.zh-CN.html" data-copied="已复制"
+  data-read="读取 咖啡店_2025.xlsx：365 天，6 家门店"
+  data-check="按月、按门店、按品类加起来都是 {v} 万元"
+  data-mismatch="合计对不上，先停下来告诉你。"
+  data-wrote="已生成 report.html"
+  data-fail="图没能加载出来，直接打开&lt;a href=&quot;../examples/report.zh-CN.html&quot;&gt;报告示例&lt;/a&gt;看看。">
+
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="14" width="6" height="15" rx="1" fill="#B9B1A5"/><rect x="13" y="9" width="6" height="20" rx="1" fill="#B9B1A5"/><rect x="23" y="3" width="6" height="26" rx="1" fill="#2A669F"/></svg>AI Data Report Skill</a>
+    <nav>
+      <a class="hide-s" href="#outputs">示例</a>
+      <a class="hide-s" href="#install">安装</a>
+      <a href="https://github.com/NeoSunxz/ai-data-report-skill">GitHub</a>
+      <a class="lang" href="../" hreflang="en" lang="en">English</a>
+    </nav>
+  </header>
+
+  <main>
+  <div class="hero">
+    <div>
+      <h1 class="display">问数据一个问题，<br>拿到回答它的那张图。</h1>
+      <p class="lede">给 Claude Code、Codex、Cursor 等 AI 工具用的 skill。它按你的问题挑图，做成报告、幻灯片或看板，交给你一个用浏览器打开的 HTML 文件。</p>
+      <div class="ctas">
+        <a class="btn primary" href="#install">安装</a>
+        <a class="btn ghost" href="#try">试一个问题</a>
+      </div>
+      <p class="fine">免费开源，MIT 协议。作者 NeoSun。</p>
+    </div>
+    <div class="collage" aria-hidden="true">
+      <div class="win w-slides"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><img src="../examples/slides.zh-CN.png" width="1928" height="720" alt=""></div>
+      <div class="win w-report"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><img src="../examples/report.zh-CN.png" width="1100" height="1500" alt=""></div>
+      <div class="phone"><img src="../examples/dashboard-phone.zh-CN.png" width="1080" height="3510" alt=""></div>
+    </div>
+  </div>
+  </main>
+</div>
+
+<section class="band try" id="try" aria-labelledby="try-h">
+  <div class="wrap">
+    <h2 class="display" id="try-h">问一个问题，看它挑哪种图。</h2>
+    <p class="intro">一家虚构咖啡店一年的销售数据，6 家门店。点一个问题：AI 先核对数字，再选图、生成页面。图就是这个 skill 自己画的。</p>
+    <div class="try-grid">
+      <div class="term">
+        <div class="bar"><i></i><i></i><i></i><span>~/咖啡店</span></div>
+        <div class="screen" aria-live="polite">
+          <p class="prompt"><b>&gt;</b><span id="typed"></span><span class="caret" aria-hidden="true"></span></p>
+          <div class="log" id="log"></div>
+        </div>
+        <div class="asks">
+          <p id="asks-l">试试这些问题</p>
+          <ul class="chips" aria-labelledby="asks-l">
+            <li><button type="button" data-kind="kpi" data-pick="选了&lt;em&gt;数字卡&lt;/em&gt;：四个关键数字，各自和去年比">今年整体怎么样？</button></li>
+            <li><button type="button" data-kind="column" data-pick="选了&lt;em&gt;柱形图&lt;/em&gt;：月份按时间排，只有最好的那个月上色">哪个月卖得最好？</button></li>
+            <li><button type="button" data-kind="bar" data-pick="选了&lt;em&gt;条形图&lt;/em&gt;：门店没有先后顺序，从大到小排">哪家店卖得最多？</button></li>
+            <li><button type="button" data-kind="line" data-pick="选了&lt;em&gt;折线图&lt;/em&gt;：三个渠道、十二个月">外卖在追上堂食吗？</button></li>
+            <li><button type="button" data-kind="donut" data-pick="选了&lt;em&gt;环形图&lt;/em&gt;：四个品类，加起来就是全部销售额">主要卖的是什么？</button></li>
+            <li><button type="button" data-kind="waterfall" data-pick="选了&lt;em&gt;瀑布图&lt;/em&gt;：哪些让利润变多，哪些让它变少">利润为什么涨了？</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="page" id="page">
+        <div class="bar"><i></i><i></i><i></i><span class="file">report.html</span>
+          <div class="themes" role="group" aria-label="配色">
+            <button type="button" data-theme="latte" aria-pressed="true" title="燕麦拿铁" aria-label="燕麦拿铁"></button>
+            <button type="button" data-theme="mist" aria-pressed="false" title="雾霾蓝" aria-label="雾霾蓝"></button>
+            <button type="button" data-theme="navy" aria-pressed="false" title="深夜蓝" aria-label="深夜蓝"></button>
+          </div>
+        </div>
+        <div class="body">
+          <h3 id="page-title">&nbsp;</h3>
+          <p class="sub" id="page-sub">&nbsp;</p>
+          <canvas id="chart" role="img" width="1000" height="620"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="outputs" aria-labelledby="out-h">
+  <div class="wrap">
+    <h2 class="display" id="out-h">同一份数据，四种交付方式。</h2>
+    <p class="intro">都出自同一份咖啡店数据，而且都对得上：按月、按门店、按品类加起来，每一处都是同一个总数。</p>
+    <div class="out-grid">
+        <div class="tabs" role="tablist" aria-label="交付方式">
+          <button type="button" role="tab" id="t-dash" aria-controls="p-dash" aria-selected="true">看板</button>
+          <button type="button" role="tab" id="t-rep" aria-controls="p-rep" aria-selected="false" tabindex="-1">报告</button>
+          <button type="button" role="tab" id="t-sli" aria-controls="p-sli" aria-selected="false" tabindex="-1">幻灯片</button>
+          <button type="button" role="tab" id="t-cha" aria-controls="p-cha" aria-selected="false" tabindex="-1">单张图</button>
+        </div>
+        <div class="op" role="tabpanel" id="p-dash" aria-labelledby="t-dash">
+          <div class="tab-text"><p>一排数字卡加最多六张图拼成一页：16:9 的图放进幻灯片，或者做成手机上看的长图。<a href="../examples/demo.zh-CN.html">打开看板示例</a></p></div>
+          <div class="stage">
+            <div class="win"><div class="bar"><i></i><i></i><i></i><span>dashboard-16x9.png</span></div><img src="../examples/dashboard-16x9.zh-CN.png" width="1920" height="1080" loading="lazy" alt="看板：数字卡、每月销售额（8 月蓝色）、各门店销售额、各渠道杯数和各品类销售额"></div>
+            <div class="phone"><img src="../examples/dashboard-phone.zh-CN.png" width="1080" height="3510" loading="lazy" alt="同一个看板的手机长图"></div>
+          </div>
+        </div>
+        <div class="op" role="tabpanel" id="p-rep" aria-labelledby="t-rep" hidden>
+          <div class="tab-text"><p>先写主要发现，再一节讲一个发现，每节配图，还能展开看图背后的数字。可以打印成 A4 PDF。<a href="../examples/report.zh-CN.html">打开报告</a></p></div>
+          <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><div class="crop"><img src="../examples/report.zh-CN.png" width="1100" height="1500" loading="lazy" alt="报告：主要发现、数字卡和每月销售额"></div></div></div>
+        </div>
+        <div class="op" role="tabpanel" id="p-sli" aria-labelledby="t-sli" hidden>
+          <div class="tab-text"><p>浏览器里的 16:9 幻灯片。方向键翻页，F 全屏，打印成 PDF 时一页一张。<a href="../examples/slides.zh-CN.html">打开幻灯片</a></p></div>
+          <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><img src="../examples/slides.zh-CN.png" width="1928" height="720" loading="lazy" alt="幻灯片：最好的月份标成蓝色的柱形图，旁边是封面和数字卡两页"></div></div>
+        </div>
+        <div class="op" role="tabpanel" id="p-cha" aria-labelledby="t-cha" hidden>
+          <div class="tab-text"><p>17 种图，每张都能下载成手机用的 3:4、幻灯片用的 16:9，或者透明背景、能放进你自己模板的 PNG。<a href="../examples/demo.zh-CN.html">看全部 17 种</a></p></div>
+          <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>charts.html</span></div><div class="strip"><img src="../examples/all-charts.zh-CN.png" width="3240" height="960" loading="lazy" alt="18 张示例图，覆盖全部 17 种图"></div></div></div>
+        </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="rules" aria-labelledby="rules-h">
+  <div class="wrap">
+    <h2 class="display" id="rules-h">它不会让数字说出数据里没有的话。</h2>
+    <p class="intro">看着对、加起来却不对的图，比没有图更糟。下面这些规矩写在 skill 里。</p>
+    <div class="rule-head" aria-hidden="true"><span>它不会</span><span>它会这样做</span></div>
+    <div class="rules">
+      <div class="rule"><div class="no"><span class="mark" aria-label="不会">&#x2715;</span><q>销售额涨了，是因为上了新品。</q></div>
+        <div class="yes"><span class="mark" aria-label="会">&#x2713;</span><div><b data-doc="kpi:title">销售额增长 5.0%，每杯均价却降了</b><small>只说变了什么。要说“因为”，得有数据证明。</small></div></div></div>
+      <div class="rule"><div class="no"><span class="mark" aria-label="不会">&#x2715;</span><q>外卖显著增长。</q></div>
+        <div class="yes"><span class="mark" aria-label="会">&#x2713;</span><div><b data-doc="line:0">外卖每月杯数从 0.9 千涨到 2.2 千</b><small>含糊的词，换成背后的具体数字。</small></div></div></div>
+      <div class="rule"><div class="no"><span class="mark" aria-label="不会">&#x2715;</span><span>把“3,200 元”这种带单位的值，悄悄当成 3200</span></div>
+        <div class="yes"><span class="mark" aria-label="会">&#x2713;</span><div><b>列在页面的数据提醒里</b><small>带单位的数、有两种读法的日期，一律不猜。</small></div></div></div>
+      <div class="rule"><div class="no"><span class="mark" aria-label="不会">&#x2715;</span><span>24 家店只画 15 家，剩下 9 家只字不提</span></div>
+        <div class="yes"><span class="mark" aria-label="会">&#x2713;</span><div><b>在图上写明少画了几行</b><small>超过上限的行公开去掉，不会偷偷合并进去。</small></div></div></div>
+      <div class="rule"><div class="no"><span class="mark" aria-label="不会">&#x2715;</span><q>远高于行业平均水平。</q></div>
+        <div class="yes"><span class="mark" aria-label="会">&#x2713;</span><div><b>只和你给的数据比</b><small>和去年比、和目标比、和你的其他门店比。不编行业基准。</small></div></div></div>
+      <div class="rule"><div class="no"><span class="mark" aria-label="不会">&#x2715;</span><span>把做好的页面传到服务器上</span></div>
+        <div class="yes"><span class="mark" aria-label="会">&#x2713;</span><div><b>只在你的浏览器里运行</b><small>HTML 文件自带全部内容，断网也能打开。</small></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band skills" id="skills" aria-labelledby="skills-h">
+  <div class="wrap">
+    <h2 class="display" id="skills-h">一次安装，两个 skill。</h2>
+    <p class="intro">知道要展示什么，用 data-report 直接画；还没弄清数据说明了什么，先用 data-analysis 一步步分析，再把图交给 data-report。</p>
+    <ol class="track" aria-label="data-analysis 的六个步骤">
+      <li>问清问题<span>分几轮问，每轮都给建议答案</span></li>
+      <li>取数<span>文件、数据库、BI 查询</span></li>
+      <li>清洗<span>先读懂表，再用</span></li>
+      <li>分析<span>对比、拆解、趋势、二八分析等</span></li>
+      <li class="hand">画图<span>交给 data-report</span></li>
+      <li>下结论<span>附上 AI 分析最常漏掉的检查</span></li>
+    </ol>
+    <div class="skill-cards">
+      <div class="skill-card"><h3>data-analysis</h3><p>像分析师一样一步步做分析。AI 跑腿，你做决定。</p></div>
+      <div class="skill-card report"><h3>data-report</h3><p>把数据做成图、看板、报告或幻灯片，按你的问题选图。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band install" id="install" aria-labelledby="inst-h">
+  <div class="wrap">
+    <h2 class="display" id="inst-h">安装</h2>
+    <p class="intro">按你用的工具选一种，每种都会装上两个 skill。</p>
+    <div class="inst-grid">
+      <div>
+        <div class="itabs" role="tablist" aria-label="安装方式">
+          <button type="button" role="tab" id="i-cc" aria-controls="ip-cc" aria-selected="true">Claude Code</button>
+          <button type="button" role="tab" id="i-cli" aria-controls="ip-cli" aria-selected="false" tabindex="-1">skills 命令行</button>
+          <button type="button" role="tab" id="i-hand" aria-controls="ip-hand" aria-selected="false" tabindex="-1">手动复制</button>
+        </div>
+        <div class="ipanel" role="tabpanel" id="ip-cc" aria-labelledby="i-cc">
+          <p>先添加插件市场，再安装插件：</p>
+          <div class="code"><pre id="c1">/plugin marketplace add NeoSunxz/ai-data-report-skill
+/plugin install data-report@neosun-skills</pre><button class="copy" type="button" data-copy="c1">复制</button></div>
+        </div>
+        <div class="ipanel" role="tabpanel" id="ip-cli" aria-labelledby="i-cli" hidden>
+          <p>Claude Code、Codex、Cursor 等支持 skills 命令行的工具：</p>
+          <div class="code"><pre id="c2">npx skills add NeoSunxz/ai-data-report-skill</pre><button class="copy" type="button" data-copy="c2">复制</button></div>
+        </div>
+        <div class="ipanel" role="tabpanel" id="ip-hand" aria-labelledby="i-hand" hidden>
+          <p>把两个文件夹复制到 <code>~/.claude/skills/</code>（所有项目可用）或项目里的 <code>.claude/skills/</code>：</p>
+          <div class="code"><pre id="c3">git clone https://github.com/NeoSunxz/ai-data-report-skill.git
+cp -r ai-data-report-skill/skills/data-report ai-data-report-skill/skills/data-analysis ~/.claude/skills/</pre><button class="copy" type="button" data-copy="c3">复制</button></div>
+        </div>
+      </div>
+      <div>
+        <h3>装好以后</h3>
+        <ol class="steps">
+          <li><b>把数据交给 AI</b><span>Excel、CSV、粘贴的表格、数据库或 BI 查询结果，或者直接在对话里打的数字。</span></li>
+          <li><b>说出你想知道什么</b><span>“哪家店在掉队？”“帮我做个看板”“用这份数据做 6 页幻灯片”。</span></li>
+          <li><b>打开它生成的 HTML 文件</b><span>下载图片、把报告打印成 PDF，或者直接放幻灯片。</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="14" width="6" height="15" rx="1" fill="#5D6878"/><rect x="13" y="9" width="6" height="20" rx="1" fill="#5D6878"/><rect x="23" y="3" width="6" height="26" rx="1" fill="#4D8CC8"/></svg>AI Data Report Skill</a>
+    <a href="https://github.com/NeoSunxz/ai-data-report-skill">GitHub</a>
+    <a href="https://github.com/NeoSunxz/ai-data-report-skill/blob/main/README.zh-CN.md">中文说明</a>
+    <a href="../" hreflang="en" lang="en">English</a>
+    <span>MIT © NeoSun</span>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>

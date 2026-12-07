@@ -1,292 +1,203 @@
 <!doctype html>
-<html lang="en" data-lang="en">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Data Report Skill</title>
-<meta name="description" content="An agent skill for Claude Code and other AI assistants: say what you want to know about your data, get the charts that answer it as a report, slides or a dashboard.">
+<meta name="description" content="An agent skill for Claude Code and other AI agents: ask your data a question and get the charts that answer it, as a report, slides or a dashboard in one HTML file.">
+<link rel="alternate" hreflang="zh-CN" href="zh/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='14' width='6' height='15' rx='1' fill='%23B9B1A5'/%3E%3Crect x='13' y='9' width='6' height='20' rx='1' fill='%23B9B1A5'/%3E%3Crect x='23' y='3' width='6' height='26' rx='1' fill='%232A669F'/%3E%3C/svg%3E">
-<!--
-  GitHub Pages landing page. The hero chart and the dashboard are drawn live by the skill's own renderer:
-  the script fetches examples/report.html, runs its CHARTS_JS block and reads its DOC, so this page always shows
-  the same numbers as the examples. Static images: examples/report.png, examples/slides.png, examples/all-charts.png.
-  Page colours follow the charts' rule: everything grey, the one thing that matters in blue.
--->
-<style>
-  :root {
-    --paper: #F2F3F0; --ink: #1E2227; --ink2: #5B616B; --quiet: #8C857B; --rule: #D8DBD5; --blue: #2A669F;
-    --panel: #FBF9F6; --code: #E7E9E4;
-    --font: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--font); }
-  html[data-lang="en"] [lang="zh-CN"], html[data-lang="zh"] [lang="en"] { display: none; }
-  a { color: var(--blue); text-underline-offset: 3px; }
-  a:hover { text-decoration-thickness: 2px; }
-  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
-  img { display: block; max-width: 100%; height: auto; }
-
-  /* top bar */
-  .top { display: flex; align-items: center; gap: 24px; padding: 22px 0; }
-  .brand { font-weight: 700; font-size: 17px; letter-spacing: -0.01em; margin: 0; }
-  .brand span { font-weight: 400; color: var(--ink2); margin-left: 8px; }
-  .top nav { margin-left: auto; display: flex; gap: 20px; align-items: center; font-size: 15px; }
-  .top nav a { color: var(--ink); text-decoration: none; }
-  .top nav a:hover { text-decoration: underline; }
-  .langbtn { white-space: nowrap; font: inherit; font-size: 15px; background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 4px 14px; color: var(--ink); cursor: pointer; }
-  .langbtn:hover { border-color: var(--ink2); }
-
-  /* hero: questions on the left, the answer on the right */
-  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; padding: 40px 0 88px; align-items: start; }
-  .lede { font-size: 20px; line-height: 1.55; color: var(--ink2); margin: 0 0 36px; max-width: 34em; }
-  .qs { list-style: none; margin: 0 0 40px; padding: 0; }
-  .qs button { display: block; width: 100%; text-align: left; font: inherit; font-weight: 700; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.15;
-    letter-spacing: -0.025em; color: var(--quiet); background: none; border: 0; padding: 6px 0; cursor: pointer; }
-  .qs button:hover { color: var(--ink); }
-  .qs button[aria-pressed="true"] { color: var(--blue); }
-  .install-one { display: flex; align-items: stretch; max-width: 34em; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--panel); }
-  .install-one code { flex: 1; min-width: 0; font: 15px/1.4 var(--mono); padding: 13px 16px; white-space: nowrap; overflow-x: auto; }
-  .copy { font: 600 14px var(--font); border: 0; border-left: 1px solid var(--rule); background: none; color: var(--blue); padding: 0 18px; cursor: pointer; }
-  .copy:hover { background: var(--code); }
-  .note { font-size: 15px; color: var(--ink2); margin: 10px 0 0; }
-
-  .answer { background: var(--panel); border-radius: 16px; padding: 28px 28px 22px; transition: background-color .25s; position: sticky; top: 24px; }
-  .answer.dark { color: #E9EEF5; }
-  .answer h2 { font-size: 24px; line-height: 1.25; letter-spacing: -0.01em; margin: 0 0 4px; }
-  .answer .sub { font-size: 14px; color: var(--ink2); margin: 0 0 16px; }
-  .answer.dark .sub, .answer.dark .why { color: #A9B4C4; }
-  .answer canvas { display: block; width: 100%; height: auto; }
-  .why { font-size: 15px; color: var(--ink2); margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); }
-  .answer.dark .why { border-color: #2E3B52; }
-  .why b { color: inherit; font-weight: 600; }
-  .answer.dark .why b { color: #E9EEF5; }
-  .themes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; color: var(--ink2); }
-  .answer.dark .themes { color: #A9B4C4; }
-  .themes button { font: inherit; font-size: 14px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid transparent; border-radius: 999px; padding: 4px 12px 4px 6px; background: none; color: inherit; cursor: pointer; }
-  .themes button:hover { border-color: currentColor; }
-  .themes button[aria-pressed="true"] { border-color: currentColor; color: inherit; font-weight: 600; }
-  .themes i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
-  .fallback { font-size: 16px; color: var(--ink2); }
-
-  /* sections */
-  section.band { padding: 72px 0; border-top: 1px solid var(--rule); }
-  .band > .wrap > h2 { font-size: clamp(28px, 3vw, 36px); line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 12px; max-width: 22em; }
-  .band > .wrap > p.intro { font-size: 18px; color: var(--ink2); margin: 0 0 40px; max-width: 40em; }
-  figure { margin: 0; }
-  figcaption { font-size: 16px; color: var(--ink2); margin-top: 14px; max-width: 38em; }
-  figcaption b { display: block; color: var(--ink); font-size: 18px; margin-bottom: 2px; }
-  .shot { border-radius: 10px; overflow: hidden; background: #EFEBE5; box-shadow: 0 1px 0 var(--rule), 0 12px 32px -18px rgba(30,34,39,.35); }
-  .dash canvas { display: block; width: 100%; height: auto; }
-  .outputs { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px 40px; margin-top: 48px; }
-  .outputs .right { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-content: start; }
-  .strip { overflow-x: auto; }
-  .strip img { min-width: 640px; }
-
-  /* guardrails: what it won't do */
-  .wont { margin: 0; display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); border-top: 1px solid var(--rule); max-width: 960px; }
-  .wont dt, .wont dd { margin: 0; padding: 18px 0; border-bottom: 1px solid var(--rule); }
-  .wont dt { font-weight: 700; font-size: 18px; padding-right: 24px; }
-  .wont dd { color: var(--ink2); }
-
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 960px; }
-  .two h3, .install h3 { font-size: 19px; margin: 0 0 6px; }
-  .two p { margin: 0; color: var(--ink2); }
-
-  .install { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 56px; }
-  .method { margin: 0 0 32px; }
-  .method p { margin: 0 0 10px; color: var(--ink2); font-size: 16px; }
-  pre { position: relative; margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 76px 14px 16px; overflow-x: auto; font: 14.5px/1.6 var(--mono); }
-  pre .copy { position: absolute; top: 8px; right: 8px; border: 1px solid var(--rule); border-radius: 6px; padding: 5px 10px; background: var(--paper); }
-  .steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
-  .steps li { counter-increment: s; position: relative; padding: 0 0 22px 48px; }
-  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 15px; text-align: center; line-height: 32px; }
-  .steps li:last-child::before { background: var(--blue); }
-  .steps b { display: block; }
-  .steps span { color: var(--ink2); }
-
-  footer { border-top: 1px solid var(--rule); padding: 28px 0 40px; font-size: 15px; color: var(--ink2); }
-  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 28px; }
-
-  @media (max-width: 960px) {
-    .hero { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 64px; }
-    .hero-l { display: contents; }
-    .lede { order: 1; } .qs { order: 2; } .answer { order: 3; position: static; margin-bottom: 32px; } .install-one { order: 4; } .note { order: 5; }
-    .outputs, .install { grid-template-columns: minmax(0, 1fr); gap: 48px; }
-  }
-  @media (max-width: 640px) {
-    body { font-size: 16px; }
-    .wrap { padding: 0 16px; }
-    .top { gap: 12px; padding: 16px 0; }
-    .brand { font-size: 16px; } .brand span, .top nav a[href="#install"] { display: none; }
-    .top nav { gap: 14px; }
-    .hero { padding-top: 16px; }
-    .lede { font-size: 18px; margin-bottom: 24px; }
-    .qs { margin-bottom: 28px; }
-    .qs button { padding: 5px 0; }
-    .answer { padding: 20px 16px 16px; border-radius: 12px; margin: 0 -4px; }
-    .answer h2 { font-size: 20px; }
-    section.band { padding: 56px 0; }
-    .wont { grid-template-columns: minmax(0, 1fr); }
-    .wont dt { padding-bottom: 2px; border-bottom: 0; }
-    .wont dd { padding-top: 0; }
-    .two { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  }
-  @media (prefers-reduced-motion: reduce) { .answer { transition: none; } }
-</style>
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<!-- Chinese-language browsers go to the Chinese page, unless the visitor picked a language before -->
+<script>try { if (!localStorage.getItem('site-lang') && /^zh/i.test(navigator.language || '')) location.replace('zh/'); } catch (e) {}</script>
 </head>
-<body>
+<body data-lang="en" data-src="examples/report.html" data-copied="Copied"
+  data-read="Reading coffee_shop_2025.xlsx: 365 days, 6 stores"
+  data-check="Months, stores and categories all add up to ${v}k"
+  data-mismatch="The totals don't match, so it stops and tells you."
+  data-wrote="Wrote report.html"
+  data-fail="The live chart couldn't load here. Open the &lt;a href=&quot;examples/report.html&quot;&gt;report example&lt;/a&gt; instead.">
+
 <div class="wrap">
   <header class="top">
-    <h1 class="brand">AI Data Report Skill<span lang="en">by NeoSun</span><span lang="zh-CN">NeoSun 出品</span></h1>
+    <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="14" width="6" height="15" rx="1" fill="#B9B1A5"/><rect x="13" y="9" width="6" height="20" rx="1" fill="#B9B1A5"/><rect x="23" y="3" width="6" height="26" rx="1" fill="#2A669F"/></svg>AI Data Report Skill</a>
     <nav>
-      <a href="#install"><span lang="en">Install</span><span lang="zh-CN">安装</span></a>
+      <a class="hide-s" href="#outputs">Examples</a>
+      <a class="hide-s" href="#install">Install</a>
       <a href="https://github.com/NeoSunxz/ai-data-report-skill">GitHub</a>
-      <button class="langbtn" id="lang" type="button" aria-label="Switch language / 切换语言"><span lang="en">中文</span><span lang="zh-CN">English</span></button>
+      <a class="lang" href="zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
     </nav>
   </header>
 
   <main>
   <div class="hero">
-    <div class="hero-l">
-      <p class="lede" lang="en">Tell your AI agent what you want to know about your data. This skill picks the charts that answer it and builds a report, slides or a dashboard as one HTML file. Pick a question to see what it makes from a year of coffee shop sales.</p>
-      <p class="lede" lang="zh-CN">告诉 AI 你想从数据里知道什么，这个 skill 会挑出能回答这个问题的图，做成报告、幻灯片或看板，交给你一个 HTML 文件。点一个问题，看看它拿一年的咖啡店销售数据做出了什么。</p>
-      <ul class="qs" id="qs"></ul>
-      <div class="install-one">
-        <code id="npx">npx skills add NeoSunxz/ai-data-report-skill</code>
-        <button class="copy" type="button" data-copy="npx"><span lang="en">Copy</span><span lang="zh-CN">复制</span></button>
+    <div>
+      <h1 class="display">Ask your data a question. Get the chart that answers it.</h1>
+      <p class="lede">An agent skill for Claude Code, Codex, Cursor and other AI agents. It picks the charts that answer your question and builds a report, slides or a dashboard as one HTML file you open in the browser.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#install">Install the skill</a>
+        <a class="btn ghost" href="#try">Try a question</a>
       </div>
-      <p class="note"><span lang="en">Works in Claude Code, Codex, Cursor and other agents. <a href="#install">Other ways to install</a></span><span lang="zh-CN">Claude Code、Codex、Cursor 等都能用。<a href="#install">其他安装方式</a></span></p>
+      <p class="fine">Free and open source, MIT licence. By NeoSun.</p>
     </div>
-
-    <div class="answer" id="answer" aria-live="polite">
-      <h2 id="a-title">&nbsp;</h2>
-      <p class="sub" id="a-sub">&nbsp;</p>
-      <canvas id="a-chart" role="img" width="1040" height="640"></canvas>
-      <p class="why" id="a-why"></p>
-      <div class="themes" id="themes">
-        <span lang="en">Theme</span><span lang="zh-CN">配色</span>
-      </div>
+    <div class="collage" aria-hidden="true">
+      <div class="win w-slides"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><img src="examples/slides.png" width="1928" height="720" alt=""></div>
+      <div class="win w-report"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><img src="examples/report.png" width="1100" height="1500" alt=""></div>
+      <div class="phone"><img src="examples/dashboard-phone.png" width="1080" height="3510" alt=""></div>
     </div>
   </div>
   </main>
 </div>
 
-<section class="band" aria-labelledby="out-h">
+<section class="band try" id="try" aria-labelledby="try-h">
   <div class="wrap">
-    <h2 id="out-h"><span lang="en">One set of data, four things to hand over</span><span lang="zh-CN">同一份数据，四种交付方式</span></h2>
-    <p class="intro" lang="en">Everything below comes from the same made-up coffee shop data. Each one is a single HTML file that opens in Chrome or Edge, with nothing to install and no upload.</p>
-    <p class="intro" lang="zh-CN">下面都出自同一份虚构的咖啡店数据。每一种都是一个 HTML 文件，用 Chrome 或 Edge 打开就行，不用装软件，数据也不上传。</p>
-
-    <figure class="dash">
-      <div class="shot"><canvas id="dash" role="img" aria-label="Dashboard: KPI cards, monthly sales, sales by store, cups by channel and sales by category" width="1920" height="1080"></canvas></div>
-      <figcaption><b lang="en">Dashboard</b><b lang="zh-CN">看板</b>
-        <span lang="en">KPI cards and up to six charts on one page: a 16:9 image for slides, or a long image for phones (this is the phone version if you're on one). <a href="examples/demo.html">Open the charts and dashboard example</a></span>
-        <span lang="zh-CN">一排数字卡加最多六张图拼成一页：16:9 的图放进幻灯片，或者手机上看的长图（用手机打开这页，看到的就是长图）。<a href="examples/demo.html">打开图表和看板示例</a></span></figcaption>
-    </figure>
-
-    <div class="outputs">
-      <figure>
-        <a class="shot" href="examples/report.html" style="display:block"><img src="examples/report.png" width="1100" height="1500" loading="lazy" alt="The report example: key findings, KPI cards and a monthly sales chart"></a>
-        <figcaption><b lang="en">Report</b><b lang="zh-CN">报告</b>
-          <span lang="en">Key findings first, then one finding per section, each with its chart and a collapsed table of the numbers behind it. Prints to A4. <a href="examples/report.html">Open the report</a></span>
-          <span lang="zh-CN">先写主要发现，再一节讲一个发现，每节配图，下面可以展开看图背后的数字。可以打印成 A4 PDF。<a href="examples/report.html">打开报告</a></span></figcaption>
-      </figure>
-      <div class="right">
-        <figure>
-          <a class="shot" href="examples/slides.html" style="display:block"><img src="examples/slides.png" width="1928" height="720" loading="lazy" alt="The slides example: a column chart slide with the best month in blue, next to the cover and KPI slides"></a>
-          <figcaption><b lang="en">Slides</b><b lang="zh-CN">幻灯片</b>
-            <span lang="en">A 16:9 deck in the browser. Arrow keys to move, F for full screen, and it prints one slide per PDF page. <a href="examples/slides.html">Open the slides</a></span>
-            <span lang="zh-CN">浏览器里的 16:9 幻灯片。方向键翻页，F 全屏，打印时一页一张。<a href="examples/slides.html">打开幻灯片</a></span></figcaption>
-        </figure>
-        <figure>
-          <div class="shot strip"><img src="examples/all-charts.png" width="3240" height="960" loading="lazy" alt="All 17 chart types side by side"></div>
-          <figcaption><b lang="en">Charts on their own</b><b lang="zh-CN">单张图</b>
-            <span lang="en">17 chart types, each as a 3:4 PNG for phones, a 16:9 PNG for slides, or a transparent PNG that drops into your own template. <a href="examples/demo.html">See all 17</a></span>
-            <span lang="zh-CN">17 种图，每张都能下载成手机用的 3:4、幻灯片用的 16:9，或者透明背景、能放进你自己模板的 PNG。<a href="examples/demo.html">看全部 17 种</a></span></figcaption>
-        </figure>
+    <h2 class="display" id="try-h">Ask a question. See which chart it picks.</h2>
+    <p class="intro">A year of made-up coffee shop sales, six stores. Pick a question: the agent checks the numbers, chooses the chart and writes the page. The chart is drawn by the skill itself.</p>
+    <div class="try-grid">
+      <div class="term">
+        <div class="bar"><i></i><i></i><i></i><span>~/coffee-shop</span></div>
+        <div class="screen" aria-live="polite">
+          <p class="prompt"><b>&gt;</b><span id="typed"></span><span class="caret" aria-hidden="true"></span></p>
+          <div class="log" id="log"></div>
+        </div>
+        <div class="asks">
+          <p id="asks-l">Questions to try</p>
+          <ul class="chips" aria-labelledby="asks-l">
+            <li><button type="button" data-kind="kpi" data-pick="Picked &lt;em&gt;KPI cards&lt;/em&gt;: four headline numbers, each against last year">How did we do this year?</button></li>
+            <li><button type="button" data-kind="column" data-pick="Picked a &lt;em&gt;column chart&lt;/em&gt;: months stay in order, only the best one in blue">Which month was best?</button></li>
+            <li><button type="button" data-kind="bar" data-pick="Picked a &lt;em&gt;bar chart&lt;/em&gt;: stores have no natural order, so largest first">Which store sells the most?</button></li>
+            <li><button type="button" data-kind="line" data-pick="Picked a &lt;em&gt;line chart&lt;/em&gt;: three channels over twelve months">Is delivery catching up?</button></li>
+            <li><button type="button" data-kind="donut" data-pick="Picked a &lt;em&gt;donut&lt;/em&gt;: four categories that make up all of sales">What do we mostly sell?</button></li>
+            <li><button type="button" data-kind="waterfall" data-pick="Picked a &lt;em&gt;waterfall&lt;/em&gt;: what added to profit and what took it away">Why did profit go up?</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="page" id="page">
+        <div class="bar"><i></i><i></i><i></i><span class="file">report.html</span>
+          <div class="themes" role="group" aria-label="Theme">
+            <button type="button" data-theme="latte" aria-pressed="true" title="Oat Latte" aria-label="Oat Latte"></button>
+            <button type="button" data-theme="mist" aria-pressed="false" title="Mist Blue" aria-label="Mist Blue"></button>
+            <button type="button" data-theme="navy" aria-pressed="false" title="Midnight Navy" aria-label="Midnight Navy"></button>
+          </div>
+        </div>
+        <div class="body">
+          <h3 id="page-title">&nbsp;</h3>
+          <p class="sub" id="page-sub">&nbsp;</p>
+          <canvas id="chart" role="img" width="1000" height="620"></canvas>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band" aria-labelledby="wont-h">
+<section class="band" id="outputs" aria-labelledby="out-h">
   <div class="wrap">
-    <h2 id="wont-h"><span lang="en">What it won't do with your numbers</span><span lang="zh-CN">它不会这样对待你的数字</span></h2>
-    <p class="intro" lang="en">A chart that looks right but adds up wrong is worse than no chart. These rules are written into the skill.</p>
-    <p class="intro" lang="zh-CN">看着对、加起来却不对的图，比没有图更糟。下面这些规矩写在 skill 里。</p>
-    <dl class="wont">
-      <dt><span lang="en">Make up a number</span><span lang="zh-CN">编数字</span></dt>
-      <dd><span lang="en">Every value comes from your data, and the AI tells you how it summarized it.</span><span lang="zh-CN">每个值都来自你的数据，AI 会说明是怎么汇总的。</span></dd>
-      <dt><span lang="en">Guess at "$3,200" or "3/5/2025"</span><span lang="zh-CN">猜 "$3,200"、"3/5/2025"</span></dt>
-      <dd><span lang="en">Values with units and dates that could be read two ways are listed in a data notes box on the page instead.</span><span lang="zh-CN">带单位的数、可能有两种读法的日期，不猜，列在页面的数据提醒里。</span></dd>
-      <dt><span lang="en">Drop rows quietly</span><span lang="zh-CN">悄悄丢行</span></dt>
-      <dd><span lang="en">When a chart reaches its row limit, it says how many rows it left out. Nothing is averaged in silently.</span><span lang="zh-CN">图的行数超过上限时，会写明少画了几行，不会偷偷合并。</span></dd>
-      <dt><span lang="en">Say "because" without evidence</span><span lang="zh-CN">没证据就说"因为"</span></dt>
-      <dd><span lang="en">No invented benchmarks, careful wording for small samples, and vague claims replaced by a number.</span><span lang="zh-CN">不编行业基准，样本小时措辞留余地，含糊的说法换成具体数字。</span></dd>
-      <dt><span lang="en">Upload your data</span><span lang="zh-CN">上传你的数据</span></dt>
-      <dd><span lang="en">The page runs only in your browser.</span><span lang="zh-CN">页面只在你的浏览器里运行。</span></dd>
-    </dl>
-  </div>
-</section>
-
-<section class="band" aria-labelledby="two-h">
-  <div class="wrap">
-    <h2 id="two-h"><span lang="en">Two skills in one install</span><span lang="zh-CN">一次安装，两个 skill</span></h2>
-    <p class="intro" lang="en">Use the first when you know what to show. Use the second when you still need to find out.</p>
-    <p class="intro" lang="zh-CN">知道要展示什么，用第一个；还要先弄清楚数据说明了什么，用第二个。</p>
-    <div class="two">
-      <div>
-        <h3>data-report</h3>
-        <p lang="en">Turns data into charts, a dashboard, a report or slides, choosing the charts from the question you ask.</p>
-        <p lang="zh-CN">把数据做成图、看板、报告或幻灯片，按你的问题选图。</p>
-      </div>
-      <div>
-        <h3>data-analysis</h3>
-        <p lang="en">Walks through an analysis the way an analyst would: pin down the question, get and clean the data, pick the method, then check the conclusions AI analyses most often get wrong. It hands the charts to data-report.</p>
-        <p lang="zh-CN">像分析师一样一步步做分析：先问清楚问题，取数、清洗，选方法，最后检查 AI 分析最常出错的那些结论。图交给 data-report 画。</p>
-      </div>
+    <h2 class="display" id="out-h">One set of data, four things to hand over.</h2>
+    <p class="intro">All from the same coffee shop data, and all reconciled: the months, stores and categories add up to the same total everywhere.</p>
+    <div class="out-grid">
+        <div class="tabs" role="tablist" aria-label="Outputs">
+          <button type="button" role="tab" id="t-dash" aria-controls="p-dash" aria-selected="true">Dashboard</button>
+          <button type="button" role="tab" id="t-rep" aria-controls="p-rep" aria-selected="false" tabindex="-1">Report</button>
+          <button type="button" role="tab" id="t-sli" aria-controls="p-sli" aria-selected="false" tabindex="-1">Slides</button>
+          <button type="button" role="tab" id="t-cha" aria-controls="p-cha" aria-selected="false" tabindex="-1">Charts</button>
+        </div>
+        <div class="op" role="tabpanel" id="p-dash" aria-labelledby="t-dash">
+          <div class="tab-text"><p>KPI cards and up to six charts on one page: a 16:9 image for slides, or a long image for phones. <a href="examples/demo.html">Open the dashboard example</a></p></div>
+          <div class="stage">
+            <div class="win"><div class="bar"><i></i><i></i><i></i><span>dashboard-16x9.png</span></div><img src="examples/dashboard-16x9.png" width="1920" height="1080" loading="lazy" alt="Dashboard: KPI cards, monthly sales with August in blue, sales by store, cups by channel and sales by category"></div>
+            <div class="phone"><img src="examples/dashboard-phone.png" width="1080" height="3510" loading="lazy" alt="The same dashboard as a long image for phones"></div>
+          </div>
+        </div>
+        <div class="op" role="tabpanel" id="p-rep" aria-labelledby="t-rep" hidden>
+          <div class="tab-text"><p>Key findings first, then one finding per section, each with its chart and a collapsed table of the numbers behind it. Prints to A4. <a href="examples/report.html">Open the report</a></p></div>
+          <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><div class="crop"><img src="examples/report.png" width="1100" height="1500" loading="lazy" alt="The report: key findings, KPI cards and a monthly sales chart"></div></div></div>
+        </div>
+        <div class="op" role="tabpanel" id="p-sli" aria-labelledby="t-sli" hidden>
+          <div class="tab-text"><p>A 16:9 deck in the browser. Arrow keys to move, F for full screen, and it prints one slide per PDF page. <a href="examples/slides.html">Open the slides</a></p></div>
+          <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><img src="examples/slides.png" width="1928" height="720" loading="lazy" alt="Slides: a column chart slide with the best month in blue, next to the cover and the KPI slide"></div></div>
+        </div>
+        <div class="op" role="tabpanel" id="p-cha" aria-labelledby="t-cha" hidden>
+          <div class="tab-text"><p>17 chart types, each as a 3:4 PNG for phones, a 16:9 PNG for slides, or a transparent PNG that drops into your own template. <a href="examples/demo.html">See all 17</a></p></div>
+          <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>charts.html</span></div><div class="strip"><img src="examples/all-charts.png" width="3240" height="960" loading="lazy" alt="18 example charts covering all 17 chart types"></div></div></div>
+        </div>
     </div>
   </div>
 </section>
 
-<section class="band" id="install" aria-labelledby="inst-h">
+<section class="band" id="rules" aria-labelledby="rules-h">
   <div class="wrap">
-    <h2 id="inst-h"><span lang="en">Install</span><span lang="zh-CN">安装</span></h2>
-    <p class="intro" lang="en">Pick the one that matches your tool. All three install both skills.</p>
-    <p class="intro" lang="zh-CN">按你用的工具选一种，三种都会装上两个 skill。</p>
-    <div class="install">
+    <h2 class="display" id="rules-h">It won't make your numbers say more than they do.</h2>
+    <p class="intro">A chart that looks right but adds up wrong is worse than no chart. These rules are written into the skill.</p>
+    <div class="rule-head" aria-hidden="true"><span>It won't</span><span>It does this instead</span></div>
+    <div class="rules">
+      <div class="rule"><div class="no"><span class="mark" aria-label="Won't">&#x2715;</span><q>Sales rose because of the new menu.</q></div>
+        <div class="yes"><span class="mark" aria-label="Does">&#x2713;</span><div><b data-doc="kpi:title">Sales grew 5.0%, but the average price per cup fell</b><small>It says what changed. "Because" needs evidence in the data.</small></div></div></div>
+      <div class="rule"><div class="no"><span class="mark" aria-label="Won't">&#x2715;</span><q>Delivery grew significantly.</q></div>
+        <div class="yes"><span class="mark" aria-label="Does">&#x2713;</span><div><b data-doc="line:0">Delivery cups rose from 0.9k to 2.2k a month</b><small>Vague words are replaced by the numbers behind them.</small></div></div></div>
+      <div class="rule"><div class="no"><span class="mark" aria-label="Won't">&#x2715;</span><span>Read "$3,200" as 3200 without telling you</span></div>
+        <div class="yes"><span class="mark" aria-label="Does">&#x2713;</span><div><b>Lists it in a data notes box</b><small>Values with units, and dates that could be read two ways, are never guessed.</small></div></div></div>
+      <div class="rule"><div class="no"><span class="mark" aria-label="Won't">&#x2715;</span><span>Draw 15 of your 24 stores and not mention the other 9</span></div>
+        <div class="yes"><span class="mark" aria-label="Does">&#x2713;</span><div><b>Says on the chart how many it left out</b><small>Rows over a chart's limit are dropped in the open, never averaged in.</small></div></div></div>
+      <div class="rule"><div class="no"><span class="mark" aria-label="Won't">&#x2715;</span><q>Well above the industry average.</q></div>
+        <div class="yes"><span class="mark" aria-label="Does">&#x2713;</span><div><b>Compares only with what you gave it</b><small>Last year, your targets, your other stores. No invented benchmarks.</small></div></div></div>
+      <div class="rule"><div class="no"><span class="mark" aria-label="Won't">&#x2715;</span><span>Send the finished page to a server</span></div>
+        <div class="yes"><span class="mark" aria-label="Does">&#x2713;</span><div><b>Runs only in your browser</b><small>The HTML file is self-contained and works offline.</small></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band skills" id="skills" aria-labelledby="skills-h">
+  <div class="wrap">
+    <h2 class="display" id="skills-h">Two skills in one install.</h2>
+    <p class="intro">Know what to show? data-report draws it. Still working out what the data says? data-analysis walks you through it first, then hands the charts over.</p>
+    <ol class="track" aria-label="The six steps of data-analysis">
+      <li>Pin down the question<span>In rounds, with a suggested answer each time</span></li>
+      <li>Get the data<span>Files, databases, BI queries</span></li>
+      <li>Clean it<span>Reads the table before using it</span></li>
+      <li>Analyze<span>Comparison, breakdown, trend, 80/20 and more</span></li>
+      <li class="hand">Chart it<span>Handed over to data-report</span></li>
+      <li>Conclude<span>With the checks AI analyses most often skip</span></li>
+    </ol>
+    <div class="skill-cards">
+      <div class="skill-card"><h3>data-analysis</h3><p>Walks through an analysis the way an analyst would. The AI does the legwork; you make the calls.</p></div>
+      <div class="skill-card report"><h3>data-report</h3><p>Turns data into charts, a dashboard, a report or slides, choosing the charts from the question you ask.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band install" id="install" aria-labelledby="inst-h">
+  <div class="wrap">
+    <h2 class="display" id="inst-h">Install</h2>
+    <p class="intro">Pick the one that matches your tool. Each installs both skills.</p>
+    <div class="inst-grid">
       <div>
-        <div class="method">
-          <h3>Claude Code</h3>
-          <p lang="en">As a plugin:</p><p lang="zh-CN">作为插件安装：</p>
-          <pre><code id="c1">/plugin marketplace add NeoSunxz/ai-data-report-skill
-/plugin install data-report@neosun-skills</code><button class="copy" type="button" data-copy="c1"><span lang="en">Copy</span><span lang="zh-CN">复制</span></button></pre>
+        <div class="itabs" role="tablist" aria-label="Install with">
+          <button type="button" role="tab" id="i-cc" aria-controls="ip-cc" aria-selected="true">Claude Code</button>
+          <button type="button" role="tab" id="i-cli" aria-controls="ip-cli" aria-selected="false" tabindex="-1">Skills CLI</button>
+          <button type="button" role="tab" id="i-hand" aria-controls="ip-hand" aria-selected="false" tabindex="-1">By hand</button>
         </div>
-        <div class="method">
-          <h3 lang="en">Any agent with the skills CLI</h3><h3 lang="zh-CN">支持 skills 命令行的 AI 工具</h3>
-          <p lang="en">Claude Code, Codex, Cursor and others:</p><p lang="zh-CN">Claude Code、Codex、Cursor 等：</p>
-          <pre><code id="c2">npx skills add NeoSunxz/ai-data-report-skill</code><button class="copy" type="button" data-copy="c2"><span lang="en">Copy</span><span lang="zh-CN">复制</span></button></pre>
+        <div class="ipanel" role="tabpanel" id="ip-cc" aria-labelledby="i-cc">
+          <p>Add the marketplace, then install the plugin:</p>
+          <div class="code"><pre id="c1">/plugin marketplace add NeoSunxz/ai-data-report-skill
+/plugin install data-report@neosun-skills</pre><button class="copy" type="button" data-copy="c1">Copy</button></div>
         </div>
-        <div class="method">
-          <h3 lang="en">By hand</h3><h3 lang="zh-CN">手动复制</h3>
-          <p lang="en">Copy both folders into <code>~/.claude/skills/</code> for all projects, or <code>.claude/skills/</code> for one:</p>
-          <p lang="zh-CN">把两个文件夹复制到 <code>~/.claude/skills/</code>（所有项目可用）或项目里的 <code>.claude/skills/</code>：</p>
-          <pre><code id="c3">git clone https://github.com/NeoSunxz/ai-data-report-skill.git
-cp -r ai-data-report-skill/skills/data-report ai-data-report-skill/skills/data-analysis ~/.claude/skills/</code><button class="copy" type="button" data-copy="c3"><span lang="en">Copy</span><span lang="zh-CN">复制</span></button></pre>
+        <div class="ipanel" role="tabpanel" id="ip-cli" aria-labelledby="i-cli" hidden>
+          <p>For Claude Code, Codex, Cursor and other agents that support the skills CLI:</p>
+          <div class="code"><pre id="c2">npx skills add NeoSunxz/ai-data-report-skill</pre><button class="copy" type="button" data-copy="c2">Copy</button></div>
+        </div>
+        <div class="ipanel" role="tabpanel" id="ip-hand" aria-labelledby="i-hand" hidden>
+          <p>Copy both folders into <code>~/.claude/skills/</code> for all projects, or <code>.claude/skills/</code> for one:</p>
+          <div class="code"><pre id="c3">git clone https://github.com/NeoSunxz/ai-data-report-skill.git
+cp -r ai-data-report-skill/skills/data-report ai-data-report-skill/skills/data-analysis ~/.claude/skills/</pre><button class="copy" type="button" data-copy="c3">Copy</button></div>
         </div>
       </div>
       <div>
-        <h3 lang="en">Then</h3><h3 lang="zh-CN">装好以后</h3>
+        <h3>Then</h3>
         <ol class="steps">
-          <li lang="en"><b>Give the AI your data</b><span>Excel, CSV, a pasted table, database or BI query results, or numbers typed in the chat.</span></li>
-          <li lang="zh-CN"><b>把数据交给 AI</b><span>Excel、CSV、粘贴的表格、数据库或 BI 查询结果，或者直接在对话里打的数字。</span></li>
-          <li lang="en"><b>Say what you want to know</b><span>"Which store is falling behind?", "Build me a dashboard", "Make 6 slides from this".</span></li>
-          <li lang="zh-CN"><b>说出你想知道什么</b><span>"哪家店在掉队？"、"帮我做个看板"、"用这份数据做 6 页幻灯片"。</span></li>
-          <li lang="en"><b>Open the HTML file it makes</b><span>Download the charts, print the report to PDF, or present the slides.</span></li>
-          <li lang="zh-CN"><b>打开它生成的 HTML 文件</b><span>下载图片、把报告打印成 PDF，或者直接放幻灯片。</span></li>
+          <li><b>Give the AI your data</b><span>Excel, CSV, a pasted table, database or BI query results, or numbers typed in the chat.</span></li>
+          <li><b>Say what you want to know</b><span>"Which store is falling behind?", "Build me a dashboard", "Make 6 slides from this".</span></li>
+          <li><b>Open the HTML file it makes</b><span>Download the charts, print the report to PDF, or present the slides.</span></li>
         </ol>
       </div>
     </div>
@@ -295,137 +206,14 @@ cp -r ai-data-report-skill/skills/data-report ai-data-report-skill/skills/data-a
 
 <footer>
   <div class="wrap">
-    <span>MIT © NeoSun</span>
+    <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="14" width="6" height="15" rx="1" fill="#5D6878"/><rect x="13" y="9" width="6" height="20" rx="1" fill="#5D6878"/><rect x="23" y="3" width="6" height="26" rx="1" fill="#4D8CC8"/></svg>AI Data Report Skill</a>
     <a href="https://github.com/NeoSunxz/ai-data-report-skill">GitHub</a>
-    <a href="https://github.com/NeoSunxz/ai-data-report-skill/blob/main/README.md" lang="en">README</a>
-    <a href="https://github.com/NeoSunxz/ai-data-report-skill/blob/main/README.zh-CN.md" lang="zh-CN">中文说明</a>
+    <a href="https://github.com/NeoSunxz/ai-data-report-skill/blob/main/README.md">README</a>
+    <a class="lang-f" href="zh/" hreflang="zh-CN" lang="zh-CN">中文版</a>
+    <span>MIT © NeoSun</span>
   </div>
 </footer>
 
-<script>
-(function () {
-  var root = document.documentElement;
-
-  // ---- language: browser language first, then the visitor's own choice ----
-  var lang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
-  try { lang = localStorage.getItem('lang') || lang; } catch (e) {}
-  function setLang(l) {
-    lang = l;
-    root.setAttribute('data-lang', l);
-    root.lang = l === 'zh' ? 'zh-CN' : 'en';
-    try { localStorage.setItem('lang', l); } catch (e) {}
-    renderText();
-  }
-  document.getElementById('lang').addEventListener('click', function () { setLang(lang === 'zh' ? 'en' : 'zh'); });
-
-  // ---- copy buttons ----
-  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (b) {
-    b.addEventListener('click', function () {
-      var text = document.getElementById(b.getAttribute('data-copy')).textContent;
-      var done = function () { var o = b.innerHTML; b.textContent = lang === 'zh' ? '已复制' : 'Copied'; setTimeout(function () { b.innerHTML = o; }, 1600); };
-      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
-    });
-  });
-
-  // ---- questions: one per section of examples/report.html, matched by chart kind ----
-  var QS = [
-    { kind: 'kpi', en: 'How did we do this year?', zh: '今年整体怎么样？',
-      why: { en: ['KPI cards', 'a few headline numbers, each compared with last year.'], zh: ['数字卡', '几个关键数字，各自和去年比。'] } },
-    { kind: 'column', en: 'Which month was best?', zh: '哪个月卖得最好？',
-      why: { en: ['Column chart', 'months stay in order, and only the best one is in color.'], zh: ['柱形图', '月份按时间排，只有最好的那个月上色。'] } },
-    { kind: 'bar', en: 'Which store sells the most?', zh: '哪家店卖得最多？',
-      why: { en: ['Bar chart', 'stores have no natural order, so they are ranked from largest to smallest.'], zh: ['条形图', '门店没有先后顺序，所以从大到小排。'] } },
-    { kind: 'line', en: 'Is delivery catching up?', zh: '外送在追上来吗？',
-      why: { en: ['Line chart', 'three channels over twelve months, one line each.'], zh: ['折线图', '三个渠道、十二个月，一个渠道一条线。'] } },
-    { kind: 'donut', en: 'What do we mostly sell?', zh: '主要卖的是什么？',
-      why: { en: ['Donut chart', 'four categories that make up all of sales.'], zh: ['环形图', '四个品类，加起来就是全部销售额。'] } },
-    { kind: 'waterfall', en: 'Why did profit go up?', zh: '利润为什么涨了？',
-      why: { en: ['Waterfall', 'what added to profit and what took it away, from last year to this year.'], zh: ['瀑布图', '从去年到今年，哪些让利润变多，哪些让它变少。'] } }
-  ];
-  var THEMES = [['latte', 'Oat Latte', '燕麦拿铁'], ['mist', 'Mist Blue', '雾霾蓝'], ['navy', 'Midnight Navy', '深夜蓝']];
-  var cur = 0, theme = 'latte', DOC = null, sections = {}, ready = false;
-
-  var qs = document.getElementById('qs');
-  QS.forEach(function (q, i) {
-    var li = document.createElement('li'), b = document.createElement('button');
-    b.type = 'button';
-    b.addEventListener('click', function () { cur = i; renderText(); draw(); });
-    li.appendChild(b); qs.appendChild(li); q.btn = b;
-  });
-  var themesEl = document.getElementById('themes');
-  THEMES.forEach(function (t) {
-    var b = document.createElement('button'), dot = document.createElement('i'), label = document.createElement('span');
-    b.type = 'button'; b.appendChild(dot); b.appendChild(label);
-    b.addEventListener('click', function () { theme = t[0]; renderText(); draw(); });
-    themesEl.appendChild(b); t.btn = b; t.dot = dot; t.label = label;
-  });
-
-  function renderText() {
-    QS.forEach(function (q, i) { q.btn.textContent = q[lang]; q.btn.setAttribute('aria-pressed', i === cur ? 'true' : 'false'); });
-    THEMES.forEach(function (t) { t.label.textContent = lang === 'zh' ? t[2] : t[1]; t.btn.setAttribute('aria-pressed', t[0] === theme ? 'true' : 'false'); });
-    var w = QS[cur].why[lang];
-    document.getElementById('a-why').innerHTML = '<b>' + w[0] + (lang === 'zh' ? '：' : ': ') + '</b>' + w[1];
-    if (!ready) return;
-    var s = sections[QS[cur].kind];
-    document.getElementById('a-title').textContent = s.title;
-    document.getElementById('a-sub').textContent = s.subtitle || '';
-  }
-
-  // ---- drawing: canvas pixels follow its on-screen width, so text stays the same size on any screen ----
-  function draw() {
-    if (!ready) return;
-    var P = Charts.palette({ theme: theme, lang: 'en' }), dpr = Math.min(window.devicePixelRatio || 1, 2);
-    THEMES.forEach(function (t) { var p = Charts.palette({ theme: t[0], lang: 'en' }); t.dot.style.background = 'linear-gradient(135deg,' + p.card + ' 50%,' + p.acc + ' 50%)'; });
-    var panel = document.getElementById('answer');
-    panel.style.background = P.card;
-    panel.style.color = P.ink;
-    panel.classList.toggle('dark', theme === 'navy');
-
-    var cv = document.getElementById('a-chart'), cssW = cv.parentNode.clientWidth - parseFloat(getComputedStyle(panel).paddingLeft) * 2;
-    var s = sections[QS[cur].kind], narrow = cssW < 460;
-    var d = s.kind === 'kpi' ? Object.assign({}, s, { cols: 2 }) : s;
-    var ratio = s.kind === 'kpi' ? 0.62 : s.kind === 'donut' ? 0.58 : narrow ? 0.78 : 0.64;
-    cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssW * ratio * dpr);
-    // 字号按 1200 宽的画布设计：缩到这么窄时补回来，正文约 14px
-    var fs = Math.max(1, Math.min(1.8, 560 / cssW));
-    Charts[s.kind](cv.getContext('2d'), d, { bare: true, theme: theme, lang: 'en', fontScale: fs });
-    cv.setAttribute('aria-label', s.title + '. ' + (s.points || []).join('. '));
-
-    // dashboard: 16:9 on wide screens, the long phone image on narrow ones
-    var dc = document.getElementById('dash'), dw = dc.parentNode.clientWidth, dd = { panels: DOC.sections.slice(0, 5) };
-    var long = dw < 640, W = long ? 1080 : 1920, H = long ? Charts.dashboardHeight(dd, 1080) : 1080;
-    dc.width = W; dc.height = H;
-    Charts.dashboard(dc.getContext('2d'), dd, { title: '2025 coffee shop dashboard', subtitle: DOC.subtitle, theme: theme, lang: 'en' });
-  }
-
-  var rz;
-  window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(draw, 150); });
-
-  function fail() {
-    var a = document.getElementById('answer');
-    a.innerHTML = '<p class="fallback">' + (lang === 'zh'
-      ? '图没能加载出来。直接打开<a href="examples/report.html">报告示例</a>或<a href="examples/slides.html">幻灯片示例</a>看看。'
-      : 'The chart could not load here. Open the <a href="examples/report.html">report example</a> or the <a href="examples/slides.html">slides example</a> instead.') + '</p>';
-    var d = document.querySelector('.dash'); if (d) d.style.display = 'none';
-  }
-
-  setLang(lang);
-
-  // ---- load the renderer and the data from the report example, so this page never drifts from it ----
-  fetch('examples/report.html').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (h) {
-    var a = h.indexOf('/* ===== CHARTS_JS START ===== */'), b = h.indexOf('/* ===== CHARTS_JS END ===== */');
-    var m = h.match(/var DOC = (\{[\s\S]*?\n\});/);
-    if (a < 0 || b < 0 || !m) throw new Error('report.html has no CHARTS_JS or DOC');
-    var sc = document.createElement('script');
-    sc.textContent = h.slice(a, b);
-    document.head.appendChild(sc);
-    DOC = JSON.parse(m[1]);
-    DOC.sections.forEach(function (s) { sections[s.kind] = s; });
-    if (!window.Charts || QS.some(function (q) { return !sections[q.kind]; })) throw new Error('missing chart data');
-    ready = true;
-    renderText(); draw();
-  }).catch(fail);
-})();
-</script>
+<script src="assets/site.js"></script>
 </body>
 </html>

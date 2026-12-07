@@ -14,7 +14,7 @@ examples/                          # generated demo pages (GitHub Pages) + PNG s
 README.md / README.zh-CN.md        # user-facing docs, kept in sync with each other
 ```
 
-`index.html` at the repo root is the GitHub Pages landing page (Pages serves `main` from `/`). It is hand-written and does not embed chart code: at load it fetches `examples/report.html`, runs that page's `CHARTS_JS` block and reads its `DOC`, so its hero chart and dashboard always show the example's numbers. Keep its claims (chart count, install commands, outputs) in step with README. The PNGs it and the READMEs show are screenshots of the examples (`report.png`, `slides.png` from report/slides; `dashboard-16x9.png`, `dashboard-phone.png`, `all-charts.png` from demo's `chart-1-16x9`, `chart-1-long` and `chart-2…19-3x4` canvases) — regenerate them whenever the examples' numbers change.
+The GitHub Pages site (Pages serves `main` from `/`) has two hand-written pages, `index.html` (English) and `zh/index.html` (Chinese), sharing `assets/site.css`, `assets/site.js` and a self-hosted Latin subset of Archivo (`assets/fonts/`, OFL; no Google Fonts, which are blocked in mainland China). Page text lives in the HTML; `site.js` only wires it up. Neither page embeds chart code: `site.js` fetches the page's report example (`body[data-src]`), runs its `CHARTS_JS` block and reads its `DOC`, so the "try a question" chart and the sentences marked `data-doc` always show the example's numbers. `/` sends Chinese-language browsers to `/zh/` unless the visitor picked a language. Keep both pages' claims (chart count, install commands, outputs) in step with README and with each other. The PNGs the site and READMEs show are screenshots of the examples — run `tools/screenshots.py` whenever the examples' numbers change.
 
 Installed by users via `/plugin marketplace add NeoSunxz/ai-data-report-skill` + `/plugin install data-report@neosun-skills`, or `npx skills add NeoSunxz/ai-data-report-skill`. The examples under `examples/` are published at https://neosunxz.github.io/ai-data-report-skill/ — anything committed there is public.
 
@@ -36,7 +36,7 @@ Three output modes: `charts` (gallery of downloadable PNG sizes), `report` (long
 ## Conventions that matter when editing
 
 - **Do not "clean up" or reformat `template.html`.** It is intentionally dense, minified-ish, with Chinese comments. Stylistic edits create enormous diffs and risk changing rendering.
-- **Keep the three examples in sync.** `examples/demo.html`, `examples/report.html`, `examples/slides.html` are each the current template with only two changes: the `<title>` and the `DOC` value. Each still carries its own copy of `CHARTS_JS`. After any change inside the CHARTS_JS block, the block must be byte-identical in `template.html` and all three examples; after shell/CSS changes, the examples must be regenerated. Verify with:
+- **Keep the examples in sync.** `examples/demo.html`, `report.html`, `slides.html` and their Chinese versions `*.zh-CN.html` are each the current template with only two changes: the `<title>` and the `DOC` value. Each still carries its own copy of `CHARTS_JS`. After any change inside the CHARTS_JS block, the block must be byte-identical in `template.html` and all three examples; after shell/CSS changes, the examples must be regenerated. Verify with:
   ```bash
   for f in examples/*.html; do diff <(sed -n '/CHARTS_JS START/,/CHARTS_JS END/p' skills/data-report/template.html) <(sed -n '/CHARTS_JS START/,/CHARTS_JS END/p' "$f") >/dev/null && echo "$f ok" || echo "$f STALE"; done
   ```
@@ -72,9 +72,12 @@ The three examples exist to prove the tool works, so their numbers must reconcil
 python tools/gen_example_data.py   # recompute report/slides DOC from one data source, with assertions
 python tools/rebuild_ex.py         # re-derive all three pages from template.html, keeping <title> and DOC
 python tools/verify_examples.py    # check the numbers actually reconcile
+python tools/screenshots.py        # re-shoot the PNGs used by the READMEs and the site (English and .zh-CN)
 ```
 
 Run them in that order: `rebuild_ex.py` copies the template so it must come after any template edit, and `gen_example_data.py` rewrites only the DOC inside the already-rebuilt page. `verify_examples.py` reads the DOC and checks every percentage in the prose against the data, so it fails when text and charts drift apart.
+
+Every example has a Chinese version (`*.zh-CN.html`) generated from the same numbers: money totals in 万元 keep the same figures as $k, per-cup prices and daily sales in 元 are ×10, cups stay in 千杯 (KPI in 万杯). `verify_examples.py` checks both languages and that each Chinese page carries exactly the English page's data; the generator fails if English words are left in a Chinese DOC.
 
 `demo.html` is a catalogue of every chart type. Its list of charts and their settings are hand-written, but `gen_example_data.py` rewrites every chart's numbers — and any title that states a finding — from the same data as report/slides, so all three examples describe one coffee shop. The few extra inputs the demo needs (2024 store growth, targets, item prices, the daily pattern) are set once in that script. `verify_examples.py` checks the demo's totals against its KPI as well.
 

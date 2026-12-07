@@ -2,7 +2,7 @@
 
 An **agent skill** for Claude Code and other AI assistants. Tell it what you want to know ("which store has a problem?", "how did we do this year?"); it works out which charts answer that question and builds **report-ready charts, a one-page dashboard, a printable report or an HTML slide deck**. The data can come from Excel, CSV, a pasted table, a database or BI query, or numbers you type. No internet needed: the AI writes one HTML file, you open it in a browser.
 
-**Live examples** (open in your browser, made-up coffee shop data): [charts & dashboard](https://neosunxz.github.io/ai-data-report-skill/examples/demo.html) · [report](https://neosunxz.github.io/ai-data-report-skill/examples/report.html) · [slides](https://neosunxz.github.io/ai-data-report-skill/examples/slides.html)
+**[Website](https://neosunxz.github.io/ai-data-report-skill/)** · **Live examples** (open in your browser, made-up coffee shop data): [charts & dashboard](https://neosunxz.github.io/ai-data-report-skill/examples/demo.html) · [report](https://neosunxz.github.io/ai-data-report-skill/examples/report.html) · [slides](https://neosunxz.github.io/ai-data-report-skill/examples/slides.html)
 
 [中文说明](README.zh-CN.md) · by **NeoSun**
 
