@@ -7,7 +7,7 @@ import json, pathlib, re
 STORES = ["Tech Park", "Riverside", "Main St", "Airport", "Old Town", "Campus"]
 MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
-# 2025 每月销售额（千元），12 月最高、2 月最低
+# 2025 每月销售额（千元）。最好、最差的月份由下面算出来写进标题，不手写
 SALES_M2025 = [15.2, 12.1, 16.8, 17.5, 18.9, 20.4, 22.6, 23.1, 19.7, 18.2, 19.4, 21.4]
 # 2024 每月销售额，用于算同比
 SALES_M2024 = [14.6, 11.8, 15.9, 16.8, 17.9, 19.4, 21.5, 21.9, 18.6, 17.4, 18.5, 20.3]
@@ -96,6 +96,13 @@ wf = [("2024 profit", PROFIT_2024), ("Sales up", sales_up), ("Beans", -4.8),
 PROFIT_2025 = round(sum(v for _, v in wf), 1)
 neg_total = round(sum(v for _, v in wf if v < 0), 1)
 
+# 最好、最差的月份和第一名门店：标题、高亮和摘要都用这几个值
+MONTH_FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"]
+BEST_M = SALES_M2025.index(max(SALES_M2025))
+LOW_M = SALES_M2025.index(min(SALES_M2025))
+TOP_STORE = max(store_sales, key=store_sales.get)
+assert SALES_M2025.count(max(SALES_M2025)) == 1, "best month must be unique"
+
 # ---------- 校验 ----------
 print("SALES_2025 = %.1f   (KPI / monthly / stores / categories 必须一致)" % SALES_2025)
 print("  sum monthly  = %.1f" % sum(SALES_M2025))
@@ -116,7 +123,7 @@ DOC = {
  "summary": [
    "Sales grew %.1f%% to $%.1fk from %.1f%% more cups sold" % (pct(SALES_2025, SALES_2024), SALES_2025, pct(CUPS_2025, CUPS_2024)),
    "Delivery went from %.1fk to %.1fk cups a month over the year" % (dlv[0], dlv[-1]),
-   "December was the best month; Tech Park is the top store"
+   "%s was the best month; %s is the top store" % (MONTH_FULL[BEST_M], TOP_STORE)
  ],
  "notes": [
    "Made-up coffee shop data for 6 stores, 2025 vs 2024",
@@ -141,12 +148,12 @@ DOC = {
      "Repeat rate up %.1f points" % (REPEAT_2025 - REPEAT_2024)
    ]},
 
-  {"kind": "column", "title": "December was the best month",
-   "subtitle": "Monthly sales, $ thousands", "highlight": "Dec",
+  {"kind": "column", "title": "%s was the best month" % MONTH_FULL[BEST_M],
+   "subtitle": "Monthly sales, $ thousands", "highlight": MONTHS[BEST_M],
    "rows": [{"name": m, "a": v} for m, v in zip(MONTHS, SALES_M2025)],
    "points": [
-     "$%.1fk in December, the highest of the year" % SALES_M2025[-1],
-     "%s was the low point at $%.1fk" % (MONTHS[SALES_M2025.index(min(SALES_M2025))], min(SALES_M2025)),
+     "$%.1fk in %s, the highest of the year" % (SALES_M2025[BEST_M], MONTH_FULL[BEST_M]),
+     "%s was the low point at $%.1fk" % (MONTH_FULL[LOW_M], SALES_M2025[LOW_M]),
      "The 12 months add up to $%.1fk" % SALES_2025
    ]},
 

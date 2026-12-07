@@ -66,6 +66,14 @@ def check(name):
         if "ticket" in row["name"].lower():
             fail("用了 average ticket，但数据里没有订单数")
 
+    # 3b. 柱形图高亮的必须真是最大的那个月，"最好" 写在标题里就得对
+    if col and col.get("highlight"):
+        best = max(col["rows"], key=lambda r: r["a"])
+        if col["highlight"] != best["name"]:
+            fail("高亮 %s，但最高的是 %s（%.1f）" % (col["highlight"], best["name"], best["a"]))
+        else:
+            print("   OK 高亮的 %s 是最高的月份" % best["name"])
+
     # 4. 正文里出现的每个百分数，要能在数据里找到出处
     allpts = []
     for s in secs:
