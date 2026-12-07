@@ -187,15 +187,20 @@ DOC = {
 # ---------- 写进两个示例 ----------
 root = pathlib.Path(__file__).resolve().parent.parent
 doc_json = json.dumps(DOC, ensure_ascii=False, indent=1)
+# 幻灯片用同一份数据，只换 mode 和封面小字；忘了换 mode 会把幻灯片示例变成第二份报告
+SLIDES = dict(DOC, mode="slides", kicker="Annual review")
 
-for name in ["report.html", "slides.html"]:
+for name, doc in [("report.html", DOC), ("slides.html", SLIDES)]:
     p = root / "examples" / name
     h = p.read_text(encoding="utf-8")
-    h2 = re.sub(r"var DOC = \{.*?\n\};", "var DOC = " + doc_json + ";", h, count=1, flags=re.S)
+    js = json.dumps(doc, ensure_ascii=False, indent=1)
+    if not re.search(r"var DOC = \{.*?\n\};", h, flags=re.S):
+        print("!! no DOC found in", name); raise SystemExit(1)
+    h2 = re.sub(r"var DOC = \{.*?\n\};", lambda m: "var DOC = " + js + ";", h, count=1, flags=re.S)
     if h2 == h:
-        print("!! DOC not replaced in", name); raise SystemExit(1)
+        print(name, "DOC unchanged"); continue
     p.write_text(h2, encoding="utf-8")
-    print(name, "DOC updated (%d bytes)" % len(doc_json))
+    print(name, "DOC updated (%d bytes)" % len(js))
 
 # slides.json 供参考
 (root / "examples" / "_doc_check.json").write_text(doc_json, encoding="utf-8")

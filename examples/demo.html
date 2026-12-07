@@ -50,6 +50,8 @@
     .sec.side .sec-text > :first-child { margin-top: 0; }
   }
   @media (max-width: 999px) { .secs .sec.half { grid-column: 1 / -1; } }
+  /* 手机：边距收窄，图多 50px 宽 */
+  @media (max-width: 600px) { .report { padding: 24px 16px 48px; } .sec { padding: 16px 14px 12px; } }
   .sec .unit { font-size: 13px; color: var(--ink2); margin: 0 0 12px; }
   .sec canvas { display: block; width: 100%; height: auto; }
   .sec p, .sec ul { font-size: 15.5px; line-height: 1.65; margin: 12px 0 0; max-width: 860px; }
@@ -6335,6 +6337,26 @@ var DOC = {
     cv.setAttribute('aria-label', chartSummary(c));
     return cv;
   }
+  // 手机上报告的 KPI 卡片改两列，画布按窄屏比例画：2000px 宽的四列卡片缩到 300px 宽时，指标名和同比只剩 7px。
+  // 窗口跨过 600px（转屏、拖窗口）时重画回去。
+  var phone = window.matchMedia ? window.matchMedia('(max-width: 600px)') : null, phoneKpis = [];
+  function fitKpi(item) {
+    var on = !!(phone && phone.matches), n = Math.max(1, Math.min(6, (item.c0.rows || []).length)), cols = Math.min(2, item.c0.cols || 2, n);
+    item.c = on ? Object.assign({}, item.c0, { cols: cols }) : item.c0;
+    item.fs = on ? 1.7 : item.fs0;
+    item.cv.width = on ? 1000 : item.wh[0];
+    item.cv.height = on ? 80 + 480 * Math.ceil(n / cols) : item.wh[1];
+    draw(item);
+  }
+  function phoneKpi(item) {
+    item.c0 = item.c; item.fs0 = item.fs; item.wh = [item.cv.width, item.cv.height];
+    phoneKpis.push(item);
+    if (phone && phone.matches) fitKpi(item);
+  }
+  if (phone) {
+    var onPhone = function () { phoneKpis.forEach(fitKpi); };
+    if (phone.addEventListener) phone.addEventListener('change', onPhone); else if (phone.addListener) phone.addListener(onPhone);
+  }
   // 一句话摘要：标题 + 前几行的数值。数字很多时不展开，避免读屏念五分钟
   function chartSummary(c) {
     var head = [c.title, c.subtitle].filter(Boolean).join('，') || (UI.chart || 'Chart');
@@ -6622,6 +6644,7 @@ var DOC = {
         var wh = dash ? [1920, 1080] : reportSize(c, layout === 'full' ? 2000 : 1300, layout);
         // 侧栏的图只占约一半宽度，字号补 1.35 倍，缩到列宽后才不会太小
         var cv = canvas(c, wh[0], wh[1], !dash, '', layout === 'side' ? 1.35 : 1);
+        if (c.kind === 'kpi') phoneKpi(drawn[drawn.length - 1]);
         cv.id = 'chart-' + (i + 1);
         var box = el('div', 'sec-chart');
         box.appendChild(cv);
