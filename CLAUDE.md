@@ -14,6 +14,8 @@ examples/                          # generated demo pages (GitHub Pages) + PNG s
 README.md / README.zh-CN.md        # user-facing docs, kept in sync with each other
 ```
 
+`index.html` at the repo root is the GitHub Pages landing page (Pages serves `main` from `/`). It is hand-written and does not embed chart code: at load it fetches `examples/report.html`, runs that page's `CHARTS_JS` block and reads its `DOC`, so its hero chart and dashboard always show the example's numbers. Keep its claims (chart count, install commands, outputs) in step with README, and keep `examples/report.png` / `slides.png` regenerated from the current examples.
+
 Installed by users via `/plugin marketplace add NeoSunxz/ai-data-report-skill` + `/plugin install data-report@neosun-skills`, or `npx skills add NeoSunxz/ai-data-report-skill`. The examples under `examples/` are published at https://neosunxz.github.io/ai-data-report-skill/ — anything committed there is public.
 
 ## The `DOC` contract is the whole architecture
