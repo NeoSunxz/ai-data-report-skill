@@ -53,6 +53,14 @@
   /* 手机：边距收窄，图多 50px 宽 */
   @media (max-width: 600px) { .report { padding: 24px 16px 48px; } .sec { padding: 16px 14px 12px; } }
   .sec .unit { font-size: 13px; color: var(--ink2); margin: 0 0 12px; }
+  /* 一节几张图：12 列网格，每张图有自己的小标题；窄屏一张一行 */
+  .figs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 26px 28px; margin-top: 18px; }
+  .fig { margin: 0; min-width: 0; break-inside: avoid; page-break-inside: avoid; }
+  .fig h3 { font-size: 16px; line-height: 1.35; margin: 0 0 2px; }
+  .fig .unit { margin-bottom: 8px; }
+  .fig .dt { margin-top: 6px; }
+  .sec.group { break-inside: auto; page-break-inside: auto; }
+  @media (max-width: 759px) { .fig { grid-column: 1 / -1 !important; } }
   .sec canvas { display: block; width: 100%; height: auto; }
   .sec p, .sec ul { font-size: 15.5px; line-height: 1.65; margin: 12px 0 0; max-width: 860px; }
   .sec ul { padding-left: 20px; }
@@ -85,6 +93,7 @@
     .secs { display: block; }
     .secs .sec { margin: 0 0 14px; }
     .sec.side .sec-body { display: block; }
+    .figs { gap: 12px 18px; }
     .dt { display: none; }
   }
 
@@ -104,6 +113,14 @@
   .slide .body { position: absolute; left: 120px; right: 120px; top: 300px; bottom: 110px; display: flex; align-items: stretch; }
   .slide .chartbox { flex: 1; min-width: 0; background: var(--card); border-radius: 28px; padding: 28px; display: flex; align-items: center; justify-content: center; }
   .slide .chartbox canvas { display: block; max-width: 100%; max-height: 100%; }
+  .slide .grid { flex: 1; min-width: 0; display: grid; gap: 28px; }
+  .slide .grid.g2 { grid-template-columns: 1fr 1fr; }
+  .slide .grid.g3 { grid-template-columns: 58fr 42fr; grid-template-rows: 1fr 1fr; }
+  .slide .grid.g3 .cell:first-child { grid-row: span 2; }
+  .slide .grid.g4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .slide .cell { background: var(--card); border-radius: 24px; padding: 20px; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .slide .cell h3 { font-size: 26px; line-height: 1.2; margin: 0 0 16px; height: 28px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .slide .cell canvas { display: block; width: 100%; height: auto; margin: auto 0; }
   .slide .side { width: 520px; flex: none; margin-left: 56px; display: flex; flex-direction: column; justify-content: center; }
   .slide .side.wide { width: auto; flex: 1; margin-left: 0; }
   .slide .side ul { margin: 0; padding: 0; list-style: none; }
@@ -882,15 +899,16 @@ var DOC = {
   // 占比图例：色块 + 名称 + 占比（大字）+ 数值。竖版在图下面（两列），横版在图右边（一列）。
   // gx / gy / size 是左边（或上面）那块图形占的正方形
   function shareLegend(ctx, rows, d, a, wide, gx, gy, size) {
-    var cols = wide ? 1 : 2, colW, lx, ly, lh;
+    // 图例在图下面时：够宽排两列，不够宽排一列（两列会把名字挤成「C...」）
+    var cols = wide || a.w < u(860) ? 1 : 2, colW, lx, ly, lh;
     DEC = decOf(rows.map(function (r) { return r.v; }));
     if (wide) {
       lx = gx + size + u(90); colW = Math.min(a.x + a.w - lx + u(70), u(620));
       lh = Math.min(u(120), size / rows.length);
       ly = gy + (size - lh * (rows.length - 1)) / 2 - u(19);
     } else {
-      lx = a.x; colW = a.w / 2; ly = gy + size + u(70);
-      lh = Math.min(u(110), (a.y + a.h - ly) / Math.ceil(rows.length / 2));
+      lx = a.x; colW = a.w / cols; ly = gy + size + u(70);
+      lh = Math.min(u(110), (a.y + a.h - ly) / Math.ceil(rows.length / cols));
     }
     rows.forEach(function (r, i) {
       var c = i % cols, x = lx + c * colW + (c ? u(30) : 0), y = ly + Math.floor(i / cols) * lh;
@@ -1824,7 +1842,7 @@ var DOC = {
   function kpi(ctx, d, opt) {
     var a = frame(ctx, opt);
     // 只画图时画布往往很扁：字号按宽度定，别被高度压得太小
-    if (opt.bare) s = Math.max(s, Math.min(W / 1400 * (opt.fontScale || 1), a.h / 380));
+    if (opt.bare && !opt.s) s = Math.max(s, Math.min(W / 1400 * (opt.fontScale || 1), a.h / 380));
     var rows = d.rows.map(function (r) { return { name: r.name, v: num(r.a), b: num(r.b), unit: r.unit || d.unit || '' }; })
       .filter(function (r) { return r.name && isFinite(r.v); }).slice(0, 6);
     if (!rows.length) return empty(ctx, a, opt);
@@ -1884,7 +1902,8 @@ var DOC = {
   function bareFrame(ctx, opt) {
     setup(ctx);
     useTheme(opt);
-    s = Math.min(W / 1200, H / 750) * (opt.fontScale || 1);   // 幻灯片上离得远，可以把字放大
+    // opt.s：调用方直接给字号比例（报告里同一页的图字一样大，图的高度由内容决定）；不给就按画布大小算
+    s = opt.s || Math.min(W / 1200, H / 750) * (opt.fontScale || 1);   // 幻灯片上离得远，可以把字放大
     ctx.clearRect(0, 0, W, H);
     var p = u(16);
     return { x: p, y: p, w: W - p * 2, h: H - p * 2 };
@@ -2619,41 +2638,67 @@ var DOC = {
     // 图在页面上占得越窄，字号要放得越大，缩到列宽后才看得清。幻灯片本来就放大了（1.3）。
     var fs = MODE === 'slides' ? 1.3 : (item.fs || 1);
     Charts[k](item.cv.getContext('2d'), c, { title: item.bare ? '' : c.title, subtitle: item.bare ? '' : c.subtitle,
-      sign: item.bare ? false : (c.sign || DOC.sign || false), bare: !!item.bare, fontScale: fs,
+      sign: item.bare ? false : (c.sign || DOC.sign || false), bare: !!item.bare, fontScale: fs, s: item.s,
       theme: (MODE === 'charts' ? theme || c.theme : theme) || 'latte', lang: c.lang || LANG, emptyText: UI.empty });
   }
-  function canvas(c, w, h, bare, cls, fs) {
+  function canvas(c, w, h, bare, cls, fs, o) {
     var cv = el('canvas', cls);
     cv.width = w; cv.height = h;
-    var item = { c: c, cv: cv, bare: bare, fs: fs || 1 };
+    var item = { c: c, cv: cv, bare: bare, fs: fs || 1, s: o && o.s };
     drawn.push(item);
-    draw(item);
+    if (o && o.later) fitLater(item); else draw(item);
     hover(cv);
     // 无障碍：屏幕阅读器读这一句，而不是一个空的 canvas
     cv.setAttribute('role', 'img');
     cv.setAttribute('aria-label', chartSummary(c));
     return cv;
   }
-  // 手机上报告的 KPI 卡片改两列，画布按窄屏比例画：2000px 宽的四列卡片缩到 300px 宽时，指标名和同比只剩 7px。
-  // 窗口跨过 600px（转屏、拖窗口）时重画回去。
-  var phone = window.matchMedia ? window.matchMedia('(max-width: 600px)') : null, phoneKpis = [];
-  function fitKpi(item) {
-    var on = !!(phone && phone.matches), n = Math.max(1, Math.min(6, (item.c0.rows || []).length)), cols = Math.min(2, item.c0.cols || 2, n);
-    item.c = on ? Object.assign({}, item.c0, { cols: cols }) : item.c0;
-    item.fs = on ? 1.7 : item.fs0;
-    item.cv.width = on ? 1000 : item.wh[0];
-    item.cv.height = on ? 80 + 480 * Math.ceil(n / cols) : item.wh[1];
+  // 报告里的图按它在页面上的实际宽度画：画布是显示宽度的 2 倍（清晰），字号比例固定（同一页的图字一样大），
+  // 高度由内容决定（环形图近方、条形图按行数、折线图宽扁、日历扁）。窗口宽度变了就重画。
+  var PX = 2, fitted = [];
+  function unitScale() { return PX * 0.5 * (window.innerWidth < 600 ? 0.85 : 1); }   // 30 个单位的字 ≈ 15px，手机上略小
+  function kpiCols(n, wu) {
+    var c = Math.max(1, Math.min(n, 4, Math.floor(wu / 440)));
+    while (c > 1 && c < n && n % c) c--;   // 4 张卡排 2×2，不排 3+1
+    return c;
+  }
+  // 图的自然高度，单位和字号一样（乘以 s 才是像素）；wu 是图的宽度换算成同样的单位
+  function natUnits(c, wu) {
+    var k = c.kind, n = Math.max(1, (c.rows || []).length), ser = (c.series || []).length;
+    var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+    if (k === 'kpi') { n = Math.min(n, 6); return Math.ceil(n / kpiCols(n, wu)) * 250 + 30; }
+    if (k === 'bar') return 120 + Math.min(n, 15) * (ser > 1 && !c.stack ? 34 * ser + 26 : 64) + (ser > 1 ? 70 : 0);
+    if (k === 'dumbbell' || k === 'bullet') return 170 + 68 * Math.min(n, 12);
+    if (k === 'table') return 110 + 58 * n;
+    if (k === 'donut' || k === 'waffle') {
+      if (wu >= 900) return clamp(wu * 0.45, 440, 560);   // 够宽：图例在右边
+      var size = Math.min(wu - 72, k === 'donut' ? 600 : 640), lc = wu - 32 < 860 ? 1 : 2;
+      return 42 + size + 70 + Math.ceil(Math.min(n, 6) / lc) * 100;   // 图例在下面，高度要算上它
+    }
+    if (k === 'radar' || k === 'scatter') return wu < 900 ? wu * 0.95 : clamp(wu * 0.6, 460, 700);
+    if (k === 'calendar') return clamp(wu * 0.27, 260, 440);
+    if (k === 'calendarMonths') return wu > 1600 ? wu * 0.4 : wu * 0.62;
+    if (k === 'tileMap') return wu * 0.62;
+    if (k === 'imageCards') return wu * 0.34 * Math.ceil(n / 5);
+    return wu < 900 ? wu * 0.85 : clamp(wu * 0.5, 400, 620);   // column, line, stacked, waterfall：窄的时候高一点，不然被压扁
+  }
+  function fit(item) {
+    var box = item.cv.parentNode, w = box && box.clientWidth;
+    if (!w) return;
+    var sc = unitScale(), W = Math.round(w * PX), wu = W / sc, n = (item.c0.rows || []).length;
+    item.s = sc;
+    item.c = item.c0.kind === 'kpi' && !item.c0.cols ? Object.assign({}, item.c0, { cols: kpiCols(Math.min(n, 6), wu) }) : item.c0;
+    item.cv.width = W;
+    item.cv.height = Math.round(natUnits(item.c0, wu) * sc);
+    item.w = w;
     draw(item);
   }
-  function phoneKpi(item) {
-    item.c0 = item.c; item.fs0 = item.fs; item.wh = [item.cv.width, item.cv.height];
-    phoneKpis.push(item);
-    if (phone && phone.matches) fitKpi(item);
-  }
-  if (phone) {
-    var onPhone = function () { phoneKpis.forEach(fitKpi); };
-    if (phone.addEventListener) phone.addEventListener('change', onPhone); else if (phone.addListener) phone.addListener(onPhone);
-  }
+  function fitLater(item) { item.c0 = item.c; fitted.push(item); }
+  var fitTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(function () { fitted.forEach(function (it) { if (it.cv.parentNode && it.cv.parentNode.clientWidth !== it.w) fit(it); }); }, 150);
+  });
   // 一句话摘要：标题 + 前几行的数值。数字很多时不展开，避免读屏念五分钟
   function chartSummary(c) {
     var head = [c.title, c.subtitle].filter(Boolean).join('，') || (UI.chart || 'Chart');
@@ -2719,23 +2764,6 @@ var DOC = {
   // canvas height for chart-only (bare) drawing: shorter for KPI cards, a one-row calendar shorter still
   function bareSize(c, w) {
     return [w, Math.round(w * (c.kind === 'kpi' ? 0.36 : c.kind === 'calendar' ? 0.26 : c.kind === 'calendarMonths' ? 0.62 : 0.5625))];
-  }
-  // 报告里的图：比 16:9 扁一点，一屏能多放几节；行数多的图（条形、哑铃、子弹、表格、图片卡）按行数变高。
-  // 侧栏的图更扁（0.52，约 2:1）：报告里图是佐证，不该占掉半屏。
-  function reportSize(c, w, layout) {
-    var n = (c.rows || []).length, k = c.kind, r = layout === 'full' || !layout ? 0.45 : 0.52;
-    var multi = (c.series || []).length > 1 && !c.stack;
-    if (k === 'kpi') r = n > 4 ? 0.36 : 0.22;
-    else if (k === 'calendar') r = 0.26;
-    else if (k === 'calendarMonths') r = 0.62;
-    else if (k === 'tileMap') r = 0.6;
-    else if (k === 'imageCards') r = 0.32 * Math.ceil(n / 5);
-    else if (k === 'table') r = 0.1 + (layout === 'full' || !layout ? 0.034 : 0.05) * n;
-    else if (k === 'dumbbell' || k === 'bullet' || (k === 'bar' && !c.stack)) r = 0.12 + 0.048 * n * (k === 'bar' && multi ? 1.6 : 1);
-    // 侧栏的图更窄，字号要补回来，不然缩到列宽后字太小（原来图占 1.7fr，现在 1.15fr）
-    if (layout === 'side' || layout === 'half') r = r * (r === 0.62 ? 1 : 1.3);
-    var hi = layout === 'side' || layout === 'half' ? 1.05 : 0.9;
-    return [w, Math.round(w * Math.max(k === 'kpi' ? 0.2 : 0.26, Math.min(hi, Math.max(k === 'kpi' || k === 'calendar' ? 0 : 0.4, r))))];
   }
   function download(cv, name) {
     var a = document.createElement('a');
@@ -2918,8 +2946,10 @@ var DOC = {
       wrap.appendChild(f);
     }
     // section layout: wide charts take the full row; neighbouring sections with width: "half" share a row (a lone one takes the full row); others put chart and points side by side
+    // 一节可以有几张图（charts: [...]）：按 12 列网格排，见 spans()
     var secs = DOC.sections || [], layouts = [], runStart = -1;
     secs.forEach(function (c, i) {
+      if (c.charts && c.charts.length) { layouts[i] = 'group'; return; }
       var hasChart = Charts[c.kind] && c.kind !== 'palette';
       var hasText = !!(c.text || (c.points && c.points.length));
       var wideKind = ['kpi', 'calendar', 'dashboard', 'table', 'imageCards'].indexOf(c.kind) >= 0;
@@ -2935,13 +2965,11 @@ var DOC = {
       var layout = layouts[i], sec = el('section', 'sec ' + layout);
       sec.appendChild(el('h2', '', c.title || ''));
       if (c.subtitle) sec.appendChild(el('div', 'unit', c.subtitle));
+      if (layout === 'group') { group(sec, c, i); grid.appendChild(sec); return; }
       var body = el('div', 'sec-body');
       if (Charts[c.kind] && c.kind !== 'palette') {
         var dash = c.kind === 'dashboard';
-        var wh = dash ? [1920, 1080] : reportSize(c, layout === 'full' ? 2000 : 1300, layout);
-        // 侧栏的图只占约一半宽度，字号补 1.35 倍，缩到列宽后才不会太小
-        var cv = canvas(c, wh[0], wh[1], !dash, '', layout === 'side' ? 1.35 : 1);
-        if (c.kind === 'kpi') phoneKpi(drawn[drawn.length - 1]);
+        var cv = dash ? canvas(c, 1920, 1080, false) : canvas(c, 10, 10, true, '', 1, { later: true });
         cv.id = 'chart-' + (i + 1);
         var box = el('div', 'sec-chart');
         box.appendChild(cv);
@@ -2960,6 +2988,8 @@ var DOC = {
       grid.appendChild(sec);
     });
     wrap.appendChild(grid);
+    app.appendChild(wrap);   // 先放进页面，图才量得到自己的宽度
+    fitted.forEach(fit);
     if (DOC.notes && DOC.notes.length) {
       var n = el('section', 'notes');
       n.appendChild(el('h2', '', UI.notes));
@@ -2968,7 +2998,53 @@ var DOC = {
     }
     var wb = warningBar(); if (wb) wrap.appendChild(wb);
     if (DOC.sign) wrap.appendChild(el('div', 'foot', DOC.sign));
-    app.appendChild(wrap);
+  }
+  // 一节里的几张图：先写这一节的结论（text / points），图排在下面，每张图有自己的标题和数据表
+  var SPAN = { s: 4, m: 6, l: 8, full: 12 };
+  function okChart(c) { return c && Charts[c.kind] && c.kind !== 'palette' && c.kind !== 'dashboard'; }
+  function defSpan(c) {
+    var k = c.kind, n = (c.rows || []).length;
+    if (k === 'kpi') return n <= 2 ? 6 : 12;
+    if (['calendar', 'calendarMonths', 'table', 'imageCards'].indexOf(k) >= 0) return 12;
+    if (k === 'donut' || k === 'waffle') return 4;
+    if (['column', 'line', 'stacked', 'waterfall', 'tileMap'].indexOf(k) >= 0) return 8;
+    return 6;
+  }
+  // 一行放不下就换行；没排满的行按比例把剩下的宽度分给这一行的图，不留空洞
+  function spans(list) {
+    var out = [], row = [];
+    function close() {
+      var used = row.reduce(function (a, j) { return a + out[j]; }, 0), tot = 0;
+      row.forEach(function (j) { out[j] = Math.round(out[j] * 12 / used); tot += out[j]; });
+      out[row[row.length - 1]] += 12 - tot;
+      row = [];
+    }
+    list.forEach(function (c, i) {
+      var sp = SPAN[c.size] || defSpan(c);
+      if (row.length && row.reduce(function (a, j) { return a + out[j]; }, 0) + sp > 12) close();
+      out[i] = sp; row.push(i);
+    });
+    if (row.length) close();
+    return out;
+  }
+  function group(sec, c, i) {
+    sec.classList.add('group');
+    if (c.text) sec.appendChild(el('p', '', c.text));
+    if (c.points && c.points.length) sec.appendChild(list('ul', '', c.points));
+    var cs = c.charts.filter(okChart).slice(0, 8), figs = el('div', 'figs');
+    spans(cs).forEach(function (sp, j) {
+      var ch = cs[j], fig = el('figure', 'fig');
+      fig.style.gridColumn = 'span ' + sp;
+      if (ch.title) fig.appendChild(el('h3', '', ch.title));
+      if (ch.subtitle) fig.appendChild(el('div', 'unit', ch.subtitle));
+      var box = el('div', 'sec-chart'), cv = canvas(ch, 10, 10, true, '', 1, { later: true });
+      cv.id = 'chart-' + (i + 1) + '-' + (j + 1);
+      box.appendChild(cv);
+      fig.appendChild(box);
+      fig.appendChild(dataTable(ch));
+      figs.appendChild(fig);
+    });
+    sec.appendChild(figs);
   }
 
   // ---------- slides: 1920x1080, keyboard navigation, prints one slide per PDF page ----------
@@ -3001,8 +3077,27 @@ var DOC = {
       sl.appendChild(el('h2', '', c.title || ''));
       if (c.subtitle) sl.appendChild(el('div', 'unit', c.subtitle));
       var body = el('div', 'body'), pts = (c.points || []).slice(0, 4);
-      var hasChart = Charts[c.kind] && c.kind !== 'palette';
-      if (hasChart) {
+      var cs = (c.charts || []).filter(okChart).slice(0, 4);
+      var hasChart = cs.length || (Charts[c.kind] && c.kind !== 'palette');
+      if (cs.length) {
+        // 几张图一页：两张左右排，三张一大两小，四张 2×2；每张图在自己的卡片里，有小标题
+        var g = el('div', 'grid g' + cs.length), AW = pts.length ? 1680 - 520 - 56 : 1680, AH = 670, gap = 28, n = cs.length;
+        var cells = n === 1 ? [[AW, AH]] : n === 2 ? [[(AW - gap) / 2, AH], [(AW - gap) / 2, AH]]
+          : n === 3 ? [[(AW - gap) * 0.58, AH], [(AW - gap) * 0.42, (AH - gap) / 2], [(AW - gap) * 0.42, (AH - gap) / 2]]
+          : [0, 1, 2, 3].map(function () { return [(AW - gap) / 2, (AH - gap) / 2]; });
+        cs.forEach(function (ch, j) {
+          var cell = el('div', 'cell'), tw = cells[j][0] - 40, th = cells[j][1] - 40 - (ch.title ? 44 : 0), sc = 1.5 * 0.8;
+          // 格子大小是固定的：内容（行数、图例）装不下就把字缩小一点，最多缩到一半
+          while (sc > 0.6 && natUnits(ch, tw * 1.5 / sc) * sc > th * 1.5) sc *= 0.93;
+          if (ch.title) cell.appendChild(el('h3', '', ch.title));
+          var cc = ch.kind === 'kpi' && !ch.cols ? Object.assign({}, ch, { cols: kpiCols(Math.min((ch.rows || []).length, 6), tw * 1.5 / sc) }) : ch;
+          var cv = canvas(cc, Math.round(tw * 1.5), Math.round(th * 1.5), true, '', 1, { s: sc });
+          cv.id = 'chart-' + (i + 1) + '-' + (j + 1);
+          cell.appendChild(cv);
+          g.appendChild(cell);
+        });
+        body.appendChild(g);
+      } else if (hasChart) {
         var box = el('div', 'chartbox'), dash = c.kind === 'dashboard';
         // chart area: about 1068x614 with points, 1624x614 without; drawn at 1.5x to stay sharp
         var w = (pts.length ? 1068 : 1624) * 1.5, h = 614 * 1.5;
