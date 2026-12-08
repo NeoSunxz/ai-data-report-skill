@@ -10,7 +10,7 @@
 <link rel="preload" href="../assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 </head>
-<body data-lang="zh" data-src="../examples/report.zh-CN.html" data-copied="已复制"
+<body data-lang="zh" data-src="../examples/report.zh-CN.html" data-demo="../examples/demo.zh-CN.html" data-copied="已复制"
   data-read="读取 咖啡店_2025.xlsx：365 天，6 家门店"
   data-check="按月、按门店、按品类加起来都是 {v} 万元"
   data-mismatch="合计对不上，先停下来告诉你。"
@@ -40,9 +40,9 @@
       <p class="fine">免费开源，MIT 协议。作者 NeoSun。</p>
     </div>
     <div class="collage" aria-hidden="true">
-      <div class="win w-slides"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><img src="../examples/slides.zh-CN.png" width="1928" height="720" alt=""></div>
-      <div class="win w-report"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><img src="../examples/report.zh-CN.png" width="1100" height="1500" alt=""></div>
-      <div class="phone"><img src="../examples/dashboard-phone.zh-CN.png" width="1080" height="3510" alt=""></div>
+      <div class="win w-slides"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><div class="frame" data-frame="../examples/slides.zh-CN.html#4" data-w="1920" data-h="1080" data-inert></div></div>
+      <div class="win w-report"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><div class="frame" data-frame="../examples/report.zh-CN.html" data-w="1100" data-inert></div></div>
+      <div class="phone"><div class="ph"><canvas data-dash="long"></canvas></div></div>
     </div>
   </div>
   </main>
@@ -92,33 +92,53 @@
 <section class="band" id="outputs" aria-labelledby="out-h">
   <div class="wrap">
     <h2 class="display" id="out-h">同一份数据，四种交付方式。</h2>
-    <p class="intro">都出自同一份咖啡店数据，而且都对得上：按月、按门店、按品类加起来，每一处都是同一个总数。</p>
-    <div class="out-grid">
-        <div class="tabs" role="tablist" aria-label="交付方式">
-          <button type="button" role="tab" id="t-dash" aria-controls="p-dash" aria-selected="true">看板</button>
-          <button type="button" role="tab" id="t-rep" aria-controls="p-rep" aria-selected="false" tabindex="-1">报告</button>
-          <button type="button" role="tab" id="t-sli" aria-controls="p-sli" aria-selected="false" tabindex="-1">幻灯片</button>
-          <button type="button" role="tab" id="t-cha" aria-controls="p-cha" aria-selected="false" tabindex="-1">单张图</button>
-        </div>
-        <div class="op" role="tabpanel" id="p-dash" aria-labelledby="t-dash">
-          <div class="tab-text"><p>一排数字卡加最多六张图拼成一页：16:9 的图放进幻灯片，或者做成手机上看的长图。<a href="../examples/demo.zh-CN.html">打开看板示例</a></p></div>
-          <div class="stage">
-            <div class="win"><div class="bar"><i></i><i></i><i></i><span>dashboard-16x9.png</span></div><img src="../examples/dashboard-16x9.zh-CN.png" width="1920" height="1080" loading="lazy" alt="看板：数字卡、每月销售额（8 月蓝色）、各门店销售额、各渠道杯数和各品类销售额"></div>
-            <div class="phone"><img src="../examples/dashboard-phone.zh-CN.png" width="1080" height="3510" loading="lazy" alt="同一个看板的手机长图"></div>
-          </div>
-        </div>
-        <div class="op" role="tabpanel" id="p-rep" aria-labelledby="t-rep" hidden>
-          <div class="tab-text"><p>先写主要发现，再一节讲一个发现，每节配图，还能展开看图背后的数字。可以打印成 A4 PDF。<a href="../examples/report.zh-CN.html">打开报告</a></p></div>
-          <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><div class="crop"><img src="../examples/report.zh-CN.png" width="1100" height="1500" loading="lazy" alt="报告：主要发现、数字卡和每月销售额"></div></div></div>
-        </div>
-        <div class="op" role="tabpanel" id="p-sli" aria-labelledby="t-sli" hidden>
-          <div class="tab-text"><p>浏览器里的 16:9 幻灯片。方向键翻页，F 全屏，打印成 PDF 时一页一张。<a href="../examples/slides.zh-CN.html">打开幻灯片</a></p></div>
-          <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><img src="../examples/slides.zh-CN.png" width="1928" height="720" loading="lazy" alt="幻灯片：最好的月份标成蓝色的柱形图，旁边是封面和数字卡两页"></div></div>
-        </div>
-        <div class="op" role="tabpanel" id="p-cha" aria-labelledby="t-cha" hidden>
-          <div class="tab-text"><p>17 种图，每张都能下载成手机用的 3:4、幻灯片用的 16:9，或者透明背景、能放进你自己模板的 PNG。<a href="../examples/demo.zh-CN.html">看全部 17 种</a></p></div>
-          <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>charts.html</span></div><div class="strip"><img src="../examples/all-charts.zh-CN.png" width="3240" height="960" loading="lazy" alt="18 张示例图，覆盖全部 17 种图"></div></div></div>
-        </div>
+    <p class="intro">下面都是现场画的：这个 skill 在你的浏览器里，用同一份咖啡店数据画出来。按月、按门店、按品类加起来，每一处都是同一个总数。</p>
+    <div class="tabs" role="tablist" aria-label="交付方式">
+      <button type="button" role="tab" id="t-dash" aria-controls="p-dash" aria-selected="true">看板</button>
+      <button type="button" role="tab" id="t-rep" aria-controls="p-rep" aria-selected="false" tabindex="-1">报告</button>
+      <button type="button" role="tab" id="t-sli" aria-controls="p-sli" aria-selected="false" tabindex="-1">幻灯片</button>
+      <button type="button" role="tab" id="t-cha" aria-controls="p-cha" aria-selected="false" tabindex="-1">单张图</button>
+    </div>
+    <div class="op" role="tabpanel" id="p-dash" aria-labelledby="t-dash">
+      <p class="tab-text">一排数字卡加最多六张图拼成一页：16:9 的图放进幻灯片，或者做成手机上看的长图。<a href="../examples/demo.zh-CN.html">打开看板示例</a></p>
+      <div class="stage">
+        <div class="win dash-w"><div class="bar"><i></i><i></i><i></i><span>dashboard</span></div><canvas data-dash="wide" role="img" aria-label="看板：数字卡、每月销售额、各门店销售额、各渠道杯数和各品类销售额"></canvas></div>
+        <div class="phone"><div class="ph"><canvas data-dash="long" role="img" aria-label="同一个看板的手机长图"></canvas></div></div>
+      </div>
+    </div>
+    <div class="op" role="tabpanel" id="p-rep" aria-labelledby="t-rep" hidden>
+      <p class="tab-text">先写主要发现，再一节讲一个发现，每节配图，还能展开看图背后的数字。可以打印成 A4 PDF。这就是真实的页面：可以在窗口里滚动，也可以切换配色。<a href="../examples/report.zh-CN.html">打开完整页面</a></p>
+      <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><div class="frame tall" data-frame="../examples/report.zh-CN.html" data-w="1100" data-title="报告示例"></div></div></div>
+    </div>
+    <div class="op" role="tabpanel" id="p-sli" aria-labelledby="t-sli" hidden>
+      <p class="tab-text">浏览器里的 16:9 幻灯片，打印成 PDF 时一页一张。这就是真实的幻灯片：点右半边往后翻，点左半边往前翻。<a href="../examples/slides.zh-CN.html">全屏打开</a></p>
+      <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><div class="frame deck" data-frame="../examples/slides.zh-CN.html" data-w="1920" data-h="1080" data-title="幻灯片示例"></div></div></div>
+    </div>
+    <div class="op cat" role="tabpanel" id="p-cha" aria-labelledby="t-cha" hidden>
+      <div class="cat-side">
+      <p class="tab-text">17 种图。点一种，就在这里画出来。每张图还能下载成手机用的 3:4、幻灯片用的 16:9，或者透明背景、能放进你自己模板的 PNG。<a href="../examples/demo.zh-CN.html">打开完整的图表目录</a></p>
+      <div class="kinds" role="group" aria-label="图的种类">
+        <button type="button" data-i="1" aria-pressed="true">条形图</button>
+        <button type="button" data-i="2" aria-pressed="false">柱形图</button>
+        <button type="button" data-i="3" aria-pressed="false">折线图</button>
+        <button type="button" data-i="4" aria-pressed="false">环形图</button>
+        <button type="button" data-i="5" aria-pressed="false">堆积柱形图</button>
+        <button type="button" data-i="6" aria-pressed="false">瀑布图</button>
+        <button type="button" data-i="7" aria-pressed="false">数字卡</button>
+        <button type="button" data-i="8" aria-pressed="false">哑铃图</button>
+        <button type="button" data-i="9" aria-pressed="false">华夫饼图</button>
+        <button type="button" data-i="10" aria-pressed="false">子弹图</button>
+        <button type="button" data-i="11" aria-pressed="false">日历热力图</button>
+        <button type="button" data-i="12" aria-pressed="false">月历热力图</button>
+        <button type="button" data-i="13" aria-pressed="false">百分比堆积条形图</button>
+        <button type="button" data-i="14" aria-pressed="false">图片卡</button>
+        <button type="button" data-i="15" aria-pressed="false">方块地图</button>
+        <button type="button" data-i="16" aria-pressed="false">散点图</button>
+        <button type="button" data-i="17" aria-pressed="false">表格</button>
+        <button type="button" data-i="18" aria-pressed="false">雷达图</button>
+      </div>
+      </div>
+      <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>charts.html</span></div><canvas id="one-chart" role="img"></canvas></div></div>
     </div>
   </div>
 </section>

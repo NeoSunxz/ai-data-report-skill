@@ -60,11 +60,17 @@ h2.display { font-size: clamp(32px, 4.2vw, 54px); margin: 0 0 16px; max-width: 1
 .win .bar { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: #E9EAE5; border-bottom: 1px solid var(--rule); font-size: 12px; color: var(--ink-2); }
 .win .bar i { width: 9px; height: 9px; border-radius: 50%; background: #CFD2CB; flex: none; }
 .win .bar span { margin-left: 8px; font-family: var(--mono); font-size: 11.5px; }
-.win img { width: 100%; height: calc(100% - 30px); object-fit: cover; object-position: top left; }
+/* live previews: the real example pages in scaled-down iframes, and canvases drawn by the skill's renderer */
+.frame { position: relative; overflow: hidden; background: #EFEBE5; }
+.frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #EFEBE5; }
+.collage .frame { height: calc(100% - 30px); }
+.collage .frame iframe, .collage canvas { pointer-events: none; }
+.win canvas { display: block; width: 100%; height: auto; }
 .collage .w-slides { width: 74%; aspect-ratio: 16 / 10; top: 0; right: 0; transform: rotate(2.2deg); }
 .collage .w-report { width: 62%; aspect-ratio: 3 / 3.6; left: 0; bottom: 0; transform: rotate(-1.6deg); }
 .phone { position: absolute; width: 27%; aspect-ratio: 9 / 19; right: 4%; bottom: -4%; border-radius: 26px; background: #111; padding: 7px; box-shadow: 0 30px 50px -24px rgba(28,32,38,.55); }
-.phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 20px; }
+.phone .ph { width: 100%; height: 100%; overflow: hidden; border-radius: 20px; background: #EFEBE5; }
+.phone canvas { display: block; width: 100%; height: auto; }
 
 /* ---------- try it: terminal on the left, the page it writes on the right ---------- */
 section.band { padding: 104px 0; }
@@ -110,24 +116,27 @@ section.band { padding: 104px 0; }
 .fallback { color: var(--ink-2); }
 
 /* ---------- outputs: tabs with a big framed preview ---------- */
-.tabs { display: flex; gap: 32px; margin: 0 0 40px; border-bottom: 1px solid var(--rule); overflow-x: auto; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0 32px; margin: 0 0 28px; border-bottom: 1px solid var(--rule); }
 .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 6px 0 14px; cursor: pointer; font-size: 28px; font-weight: 750; font-stretch: 112%; color: var(--quiet); letter-spacing: -0.015em; white-space: nowrap; }
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--blue); }
-.op { display: grid; grid-template-columns: minmax(0, 0.34fr) minmax(0, 1fr); gap: 48px; align-items: start; }
-.op .tab-text { padding-top: 40px; }
-.tab-text p { margin: 0; font-size: 19px; line-height: 1.6; color: var(--ink-2); }
-.tab-text a { display: inline-block; margin-top: 14px; }
-.tab-text a { font-weight: 600; }
+.tab-text { margin: 0 0 28px; font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 46em; }
+.tab-text a { font-weight: 600; white-space: nowrap; }
 .stage { position: relative; }
 .stage .win { position: relative; }
-.stage .win img { height: auto; }
-.stage .crop { aspect-ratio: 16 / 10.5; overflow: hidden; }
-.stage .crop img { height: 100%; object-fit: cover; object-position: top; }
-.stage .phone { width: 22%; right: -2%; bottom: -10%; }
-.stage .strip { overflow-x: auto; }
-.stage .strip img { min-width: 900px; }
-[role="tabpanel"][hidden] { display: none; }
+.stage .dash-w { width: 84%; }
+.stage .phone { width: 19%; right: 0; top: 8%; bottom: auto; aspect-ratio: 9 / 19.5; }
+.stage .frame.tall { height: 720px; }
+.stage .frame.deck { aspect-ratio: 16 / 9; }
+.kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+/* the catalogue: type buttons beside the chart, so the whole chart fits on screen */
+.op.cat { display: grid; grid-template-columns: minmax(0, 0.36fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.cat .tab-text { font-size: 17px; }
+.cat .kinds { margin: 0; }
+.kinds button { background: var(--card); border: 1px solid var(--rule); border-radius: 999px; padding: 6px 14px; font-size: 14.5px; cursor: pointer; color: var(--ink); }
+.kinds button:hover { border-color: var(--ink-2); }
+.kinds button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+[role="tabpanel"][hidden] { display: none !important; }
 
 /* ---------- rules: what it won't write, and what it writes instead ---------- */
 .rules { display: grid; gap: 0; border-top: 2px solid var(--ink); }
@@ -169,7 +178,7 @@ section.band { padding: 104px 0; }
 .itabs button[aria-selected="true"] { background: var(--night-ink); color: var(--night); border-color: var(--night-ink); font-weight: 650; }
 .ipanel p { color: var(--night-mute); margin: 0 0 12px; font-size: 15.5px; }
 .code { position: relative; background: var(--night-2); border: 1px solid var(--night-3); border-radius: 12px; }
-.code pre { margin: 0; padding: 18px 92px 18px 20px; overflow-x: auto; font: 14.5px/1.7 var(--mono); color: var(--night-ink); }
+.code pre { margin: 0; padding: 18px 92px 18px 20px; white-space: pre-wrap; overflow-wrap: anywhere; font: 14.5px/1.7 var(--mono); color: var(--night-ink); }
 .code pre::before { content: ""; }
 .copy { position: absolute; top: 10px; right: 10px; background: var(--night-3); color: var(--night-ink); border: 0; border-radius: 8px; padding: 6px 12px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .copy:hover { background: var(--blue); }
@@ -190,15 +199,16 @@ footer .logo { color: var(--night-ink); margin-right: auto; }
 @media (max-width: 1020px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 72px; }
   .collage { max-width: 640px; width: 100%; margin: 8px auto 0; }
-  .try-grid, .op, .inst-grid, .skill-cards { grid-template-columns: minmax(0, 1fr); }
-  .op { gap: 24px; }
-  .op .tab-text { padding-top: 0; }
-  .tabs { gap: 22px; margin-bottom: 28px; }
+  .try-grid, .op.cat, .inst-grid, .skill-cards { grid-template-columns: minmax(0, 1fr); }
+  .cat .kinds { margin-bottom: 4px; }
+  .tabs { gap: 0 22px; }
   .tabs button { font-size: 20px; }
   .track { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 28px; }
   .track::before { display: none; }
 }
 @media (max-width: 640px) {
+  .tabs { gap: 0 18px; }
+  .tabs button { font-size: 17px; font-stretch: 100%; }
   body { font-size: 16px; }
   .wrap { padding: 0 16px; }
   .top { gap: 12px; padding: 14px 0; }
@@ -212,14 +222,18 @@ footer .logo { color: var(--night-ink); margin-right: auto; }
   section.band { padding: 72px 0; }
   .intro { font-size: 17px; margin-bottom: 32px; }
   .screen { padding: 18px 16px 14px; font-size: 13.5px; min-height: 0; }
-  .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
-  .chips button { white-space: nowrap; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .chips button { width: 100%; padding: 7px 8px; font-size: 13.5px; border-radius: 10px; }
+  .stage .dash-w { display: none; }
+  .stage .phone { position: relative; display: block; width: 78%; margin: 0 auto; top: auto; right: auto; aspect-ratio: auto; }
+  .stage .phone .ph { height: auto; }
+  .stage .frame.tall { height: 560px; }
+  .tab-text { font-size: 16.5px; }
   .page .body { padding: 18px 16px 16px; }
   .page h3 { font-size: 19px; }
   .rule, .rule-head { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .rule-head { display: none; }
   .track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stage .phone { display: none; }
   .code pre { padding-right: 20px; padding-top: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -34,6 +34,7 @@
         document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
       });
       if (focus) t.focus();
+      window.dispatchEvent(new Event('tabshown'));   // previews in the newly shown panel need sizing
     }
     tabs.forEach(function (t, i) {
       t.addEventListener('click', function () { pick(t); });
@@ -49,6 +50,70 @@
   if (!chips.length) return;
   var Charts = null, sections = {}, theme = 'latte', cur = 0, run = 0, started = false;
   var themeBtns = $$('.themes button');
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  // ---- live previews: the real example pages, scaled down in iframes ----
+  var frames = $$('.frame[data-frame]');
+  function fitFrame(f) {
+    var ifr = f.querySelector('iframe'), cw = f.clientWidth, ch = f.clientHeight;
+    if (!ifr || !cw) return;
+    // on a narrow screen the report shows its own phone layout instead of a shrunken desktop one
+    var w = f.classList.contains('tall') && cw < 900 ? cw : +f.dataset.w, s = cw / w;
+    ifr.style.width = w + 'px';
+    ifr.style.height = (f.dataset.h ? +f.dataset.h : Math.ceil(ch / s)) + 'px';
+    ifr.style.transform = 'scale(' + s + ')';
+  }
+  function openFrame(f) {
+    if (f.querySelector('iframe')) return;
+    var ifr = document.createElement('iframe'), inert = 'inert' in f.dataset;
+    ifr.src = f.dataset.frame;
+    ifr.title = f.dataset.title || '';
+    if (inert) { ifr.tabIndex = -1; ifr.setAttribute('aria-hidden', 'true'); }
+    ifr.addEventListener('load', function () {
+      try {   // same origin: hide the page's scrollbars (it still scrolls), and the slide hint in decorative copies
+        var st = ifr.contentDocument.createElement('style');
+        st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}' + (inert ? '.hint,.progress{display:none}' : '');
+        ifr.contentDocument.head.appendChild(st);
+      } catch (e) {}
+    });
+    f.appendChild(ifr);
+    fitFrame(f);
+  }
+  if ('IntersectionObserver' in window) {
+    var fio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { fio.unobserve(e.target); openFrame(e.target); } });
+    }, { rootMargin: '300px' });
+    frames.forEach(function (f) { fio.observe(f); });
+  } else frames.forEach(openFrame);
+
+  // ---- live previews: the dashboard and the chart catalogue, drawn from the demo example's DOC ----
+  var demo = null, one = $('#one-chart'), kindBtns = $$('.kinds button'), pickI = 1;
+  function drawDash() {
+    if (!demo) return;
+    var dash = demo.charts[0];
+    $$('canvas[data-dash]').forEach(function (c) {
+      var w = c.parentNode.clientWidth;
+      if (!w) return;
+      var long = c.dataset.dash === 'long', W = long ? 1080 : Math.round(w * dpr);
+      c.width = W; c.height = long ? Charts.dashboardHeight(dash, 1080) : Math.round(W * 9 / 16);
+      Charts.dashboard(c.getContext('2d'), dash, { title: dash.title, subtitle: dash.subtitle, theme: theme, lang: dash.lang || cfg.lang });
+    });
+  }
+  function drawOne() {
+    if (!demo || !one || !one.parentNode.clientWidth) return;
+    var c = demo.charts[pickI], w = one.parentNode.clientWidth, W = Math.round(w * dpr);
+    one.width = W; one.height = Math.round(W * (w < 640 ? 4 / 3 : 9 / 16));   // the skill's own 3:4 and 16:9 sizes
+    Charts[c.kind](one.getContext('2d'), c, { title: c.title, subtitle: c.subtitle, theme: theme, lang: c.lang || cfg.lang });
+    one.setAttribute('aria-label', c.title + (c.subtitle ? '. ' + c.subtitle : ''));
+  }
+  kindBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      pickI = +b.dataset.i;
+      kindBtns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      drawOne();
+    });
+  });
+  window.addEventListener('tabshown', function () { frames.forEach(fitFrame); drawDash(); drawOne(); });
 
   function line(cls, html) { var p = document.createElement('p'); if (cls) p.className = cls; p.innerHTML = html; log.appendChild(p); }
 
@@ -108,10 +173,13 @@
     b.addEventListener('click', function () {
       theme = b.dataset.theme;
       themeBtns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      draw();
+      draw(); drawDash(); drawOne();   // the previews below follow the theme picked here
     });
   });
-  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(draw, 150); });
+  var rz; window.addEventListener('resize', function () {
+    clearTimeout(rz);
+    rz = setTimeout(function () { draw(); frames.forEach(fitFrame); drawDash(); drawOne(); }, 150);
+  });
 
   function start() { if (started) return; started = true; ask(0); }
 
@@ -138,6 +206,10 @@
       var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); start(); } }, { threshold: 0.35 });
       io.observe($('.term'));
     } else start();
+    return fetch(cfg.demo).then(function (r) { return r.text(); }).then(function (h) {
+      demo = JSON.parse(h.match(/var DOC = (\{[\s\S]*?\n\});/)[1]);
+      drawDash(); drawOne();
+    }, function () {});
   }).catch(function () {
     $('#page .body').innerHTML = '<p class="fallback">' + cfg.fail + '</p>';
     chips.forEach(function (c) { c.disabled = true; });

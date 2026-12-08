@@ -12,7 +12,7 @@
 <!-- Chinese-language browsers go to the Chinese page, unless the visitor picked a language before -->
 <script>try { if (!localStorage.getItem('site-lang') && /^zh/i.test(navigator.language || '')) location.replace('zh/'); } catch (e) {}</script>
 </head>
-<body data-lang="en" data-src="examples/report.html" data-copied="Copied"
+<body data-lang="en" data-src="examples/report.html" data-demo="examples/demo.html" data-copied="Copied"
   data-read="Reading coffee_shop_2025.xlsx: 365 days, 6 stores"
   data-check="Months, stores and categories all add up to ${v}k"
   data-mismatch="The totals don't match, so it stops and tells you."
@@ -42,9 +42,9 @@
       <p class="fine">Free and open source, MIT licence. By NeoSun.</p>
     </div>
     <div class="collage" aria-hidden="true">
-      <div class="win w-slides"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><img src="examples/slides.png" width="1928" height="720" alt=""></div>
-      <div class="win w-report"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><img src="examples/report.png" width="1100" height="1500" alt=""></div>
-      <div class="phone"><img src="examples/dashboard-phone.png" width="1080" height="3510" alt=""></div>
+      <div class="win w-slides"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><div class="frame" data-frame="examples/slides.html#4" data-w="1920" data-h="1080" data-inert></div></div>
+      <div class="win w-report"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><div class="frame" data-frame="examples/report.html" data-w="1100" data-inert></div></div>
+      <div class="phone"><div class="ph"><canvas data-dash="long"></canvas></div></div>
     </div>
   </div>
   </main>
@@ -94,33 +94,53 @@
 <section class="band" id="outputs" aria-labelledby="out-h">
   <div class="wrap">
     <h2 class="display" id="out-h">One set of data, four things to hand over.</h2>
-    <p class="intro">All from the same coffee shop data, and all reconciled: the months, stores and categories add up to the same total everywhere.</p>
-    <div class="out-grid">
-        <div class="tabs" role="tablist" aria-label="Outputs">
-          <button type="button" role="tab" id="t-dash" aria-controls="p-dash" aria-selected="true">Dashboard</button>
-          <button type="button" role="tab" id="t-rep" aria-controls="p-rep" aria-selected="false" tabindex="-1">Report</button>
-          <button type="button" role="tab" id="t-sli" aria-controls="p-sli" aria-selected="false" tabindex="-1">Slides</button>
-          <button type="button" role="tab" id="t-cha" aria-controls="p-cha" aria-selected="false" tabindex="-1">Charts</button>
-        </div>
-        <div class="op" role="tabpanel" id="p-dash" aria-labelledby="t-dash">
-          <div class="tab-text"><p>KPI cards and up to six charts on one page: a 16:9 image for slides, or a long image for phones. <a href="examples/demo.html">Open the dashboard example</a></p></div>
-          <div class="stage">
-            <div class="win"><div class="bar"><i></i><i></i><i></i><span>dashboard-16x9.png</span></div><img src="examples/dashboard-16x9.png" width="1920" height="1080" loading="lazy" alt="Dashboard: KPI cards, monthly sales with August in blue, sales by store, cups by channel and sales by category"></div>
-            <div class="phone"><img src="examples/dashboard-phone.png" width="1080" height="3510" loading="lazy" alt="The same dashboard as a long image for phones"></div>
-          </div>
-        </div>
-        <div class="op" role="tabpanel" id="p-rep" aria-labelledby="t-rep" hidden>
-          <div class="tab-text"><p>Key findings first, then one finding per section, each with its chart and a collapsed table of the numbers behind it. Prints to A4. <a href="examples/report.html">Open the report</a></p></div>
-          <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><div class="crop"><img src="examples/report.png" width="1100" height="1500" loading="lazy" alt="The report: key findings, KPI cards and a monthly sales chart"></div></div></div>
-        </div>
-        <div class="op" role="tabpanel" id="p-sli" aria-labelledby="t-sli" hidden>
-          <div class="tab-text"><p>A 16:9 deck in the browser. Arrow keys to move, F for full screen, and it prints one slide per PDF page. <a href="examples/slides.html">Open the slides</a></p></div>
-          <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><img src="examples/slides.png" width="1928" height="720" loading="lazy" alt="Slides: a column chart slide with the best month in blue, next to the cover and the KPI slide"></div></div>
-        </div>
-        <div class="op" role="tabpanel" id="p-cha" aria-labelledby="t-cha" hidden>
-          <div class="tab-text"><p>17 chart types, each as a 3:4 PNG for phones, a 16:9 PNG for slides, or a transparent PNG that drops into your own template. <a href="examples/demo.html">See all 17</a></p></div>
-          <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>charts.html</span></div><div class="strip"><img src="examples/all-charts.png" width="3240" height="960" loading="lazy" alt="18 example charts covering all 17 chart types"></div></div></div>
-        </div>
+    <p class="intro">Everything below is live: the skill draws it in your browser from the same coffee shop data, and the months, stores and categories add up to the same total everywhere.</p>
+    <div class="tabs" role="tablist" aria-label="Outputs">
+      <button type="button" role="tab" id="t-dash" aria-controls="p-dash" aria-selected="true">Dashboard</button>
+      <button type="button" role="tab" id="t-rep" aria-controls="p-rep" aria-selected="false" tabindex="-1">Report</button>
+      <button type="button" role="tab" id="t-sli" aria-controls="p-sli" aria-selected="false" tabindex="-1">Slides</button>
+      <button type="button" role="tab" id="t-cha" aria-controls="p-cha" aria-selected="false" tabindex="-1">Charts</button>
+    </div>
+    <div class="op" role="tabpanel" id="p-dash" aria-labelledby="t-dash">
+      <p class="tab-text">KPI cards and up to six charts on one page, as a 16:9 image for slides or a long image for phones. <a href="examples/demo.html">Open the dashboard example</a></p>
+      <div class="stage">
+        <div class="win dash-w"><div class="bar"><i></i><i></i><i></i><span>dashboard</span></div><canvas data-dash="wide" role="img" aria-label="Dashboard: KPI cards, monthly sales, sales by store, cups by channel and sales by category"></canvas></div>
+        <div class="phone"><div class="ph"><canvas data-dash="long" role="img" aria-label="The same dashboard as a long image for phones"></canvas></div></div>
+      </div>
+    </div>
+    <div class="op" role="tabpanel" id="p-rep" aria-labelledby="t-rep" hidden>
+      <p class="tab-text">Key findings first, then one finding per section, each with its chart and a collapsed table of the numbers behind it. Prints to A4. This is the real page: scroll inside it, or switch its theme. <a href="examples/report.html">Open it full size</a></p>
+      <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><div class="frame tall" data-frame="examples/report.html" data-w="1100" data-title="Report example"></div></div></div>
+    </div>
+    <div class="op" role="tabpanel" id="p-sli" aria-labelledby="t-sli" hidden>
+      <p class="tab-text">A 16:9 deck in the browser that prints one slide per PDF page. This is the real deck: click the right half to go forward, the left half to go back. <a href="examples/slides.html">Open it full screen</a></p>
+      <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><div class="frame deck" data-frame="examples/slides.html" data-w="1920" data-h="1080" data-title="Slides example"></div></div></div>
+    </div>
+    <div class="op cat" role="tabpanel" id="p-cha" aria-labelledby="t-cha" hidden>
+      <div class="cat-side">
+      <p class="tab-text">17 chart types. Pick one to draw it here. Each also downloads as a 3:4 PNG for phones, a 16:9 PNG for slides, or a transparent PNG for your own template. <a href="examples/demo.html">Open the whole catalogue</a></p>
+      <div class="kinds" role="group" aria-label="Chart type">
+        <button type="button" data-i="1" aria-pressed="true">Bar</button>
+        <button type="button" data-i="2" aria-pressed="false">Column</button>
+        <button type="button" data-i="3" aria-pressed="false">Line</button>
+        <button type="button" data-i="4" aria-pressed="false">Donut</button>
+        <button type="button" data-i="5" aria-pressed="false">Stacked column</button>
+        <button type="button" data-i="6" aria-pressed="false">Waterfall</button>
+        <button type="button" data-i="7" aria-pressed="false">KPI cards</button>
+        <button type="button" data-i="8" aria-pressed="false">Dumbbell</button>
+        <button type="button" data-i="9" aria-pressed="false">Waffle</button>
+        <button type="button" data-i="10" aria-pressed="false">Bullet</button>
+        <button type="button" data-i="11" aria-pressed="false">Calendar heatmap</button>
+        <button type="button" data-i="12" aria-pressed="false">Month calendar</button>
+        <button type="button" data-i="13" aria-pressed="false">100% stacked bar</button>
+        <button type="button" data-i="14" aria-pressed="false">Image cards</button>
+        <button type="button" data-i="15" aria-pressed="false">Tile map</button>
+        <button type="button" data-i="16" aria-pressed="false">Scatter</button>
+        <button type="button" data-i="17" aria-pressed="false">Table</button>
+        <button type="button" data-i="18" aria-pressed="false">Radar</button>
+      </div>
+      </div>
+      <div class="stage"><div class="win"><div class="bar"><i></i><i></i><i></i><span>charts.html</span></div><canvas id="one-chart" role="img"></canvas></div></div>
     </div>
   </div>
 </section>
