@@ -33,7 +33,7 @@
   <main>
   <div class="hero">
     <div>
-      <h1 class="display">Ask your data a question. Get the chart that answers it.</h1>
+      <h1 class="display"><span class="l1">Ask your data a question.</span> <em class="l2">Get the chart that answers it.</em></h1>
       <p class="lede">An agent skill for Claude Code, Codex, Cursor and other AI agents. It picks the charts that answer your question and builds a report, slides or a dashboard as one HTML file you open in the browser.</p>
       <div class="ctas">
         <a class="btn primary" href="#install">Install the skill</a>
@@ -50,8 +50,43 @@
   </main>
 </div>
 
+<section class="band story-band" id="story" aria-labelledby="story-h">
+  <div class="wrap">
+    <span class="tag t-green">How it works</span>
+    <h2 class="display" id="story-h"><span class="l1">From a spreadsheet</span> <em class="l2">to a report you can check.</em></h2>
+    <div class="story">
+      <ol class="story-steps">
+        <li><span class="no">01</span><h3>Your data comes in</h3><p>A year of sales from six stores: 365 rows, read as they are, not retyped.</p></li>
+        <li><span class="no">02</span><h3>You ask a question</h3><p>In your own words. You don't need to know any chart names.</p></li>
+        <li><span class="no">03</span><h3>It checks the numbers first</h3><p>Months, stores and categories must add up to the same total. A value it can't read for sure goes in a data notes box, never into a chart.</p></li>
+        <li><span class="no">04</span><h3>It picks a chart for each question</h3><p>Months in order get columns, stores get ranked bars, parts of a whole get a donut. Every choice has a reason.</p></li>
+        <li><span class="no">05</span><h3>It writes the report</h3><p>One finding per section, backed by the charts that show it, each sized by what it shows.</p></li>
+        <li><span class="no">06</span><h3>Four things to hand over</h3><p>The same numbers as a report, a slide deck, a dashboard image and a long image for phones.</p></li>
+      </ol>
+      <div class="canvas" id="canvas" data-step="1" aria-hidden="true">
+        <div class="ly file"><div class="bar"><i></i><i></i><i></i><span>coffee_shop_2025.xlsx</span></div><table><thead><tr><th>Date</th><th>Sales ($)</th></tr></thead><tbody id="file-rows"></tbody></table><p class="more">… 365 rows</p></div>
+        <div class="ly ask"><b>&gt;</b> How did 2025 go?<span class="caret"></span></div>
+        <div class="ly note ok" id="story-check"></div>
+        <div class="ly note flag">Dates like 3/5/2025 can be read two ways. They go in the data notes, not into a chart.</div>
+        <div class="ly paper"><div class="paper-h"><b>2025 coffee shop review</b><span>Sales, stores and channels across 6 stores</span></div><div class="paper-k" id="story-kpi"></div></div>
+        <div class="ly card c1"><canvas data-story="column"></canvas></div>
+        <div class="ly card c2"><canvas data-story="bar"></canvas></div>
+        <div class="ly card c3"><canvas data-story="donut"></canvas></div>
+        <div class="ly why w1">Months stay in order</div>
+        <div class="ly why w2">Stores have no order: largest first</div>
+        <div class="ly why w3">Parts of one whole</div>
+        <div class="ly tile t1"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><div class="frame" data-frame="examples/report.html" data-w="1100" data-inert></div></div>
+        <div class="ly tile t2"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><div class="frame" data-frame="examples/slides.html#4" data-w="1920" data-h="1080" data-inert></div></div>
+        <div class="ly tile t3"><div class="bar"><i></i><i></i><i></i><span>dashboard</span></div><canvas data-dash="wide"></canvas></div>
+        <div class="ly tile t4"><div class="ph"><canvas data-dash="long"></canvas></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band try" id="try" aria-labelledby="try-h">
   <div class="wrap">
+    <span class="tag t-pink">Live demo</span>
     <h2 class="display" id="try-h">Ask a question. See which chart it picks.</h2>
     <p class="intro">A year of made-up coffee shop sales, six stores. Pick a question: the agent checks the numbers, chooses the chart and writes the page. The chart is drawn by the skill itself.</p>
     <div class="try-grid">
@@ -93,6 +128,7 @@
 
 <section class="band" id="outputs" aria-labelledby="out-h">
   <div class="wrap">
+    <span class="tag t-purple">Four outputs</span>
     <h2 class="display" id="out-h">One set of data, four things to hand over.</h2>
     <p class="intro">Everything below is live: the skill draws it in your browser from the same coffee shop data, and the months, stores and categories add up to the same total everywhere.</p>
     <div class="tabs" role="tablist" aria-label="Outputs">
@@ -147,6 +183,7 @@
 
 <section class="band" id="rules" aria-labelledby="rules-h">
   <div class="wrap">
+    <span class="tag t-yellow">Guardrails</span>
     <h2 class="display" id="rules-h">It won't make your numbers say more than they do.</h2>
     <p class="intro">A chart that looks right but adds up wrong is worse than no chart. These rules are written into the skill.</p>
     <div class="rule-head" aria-hidden="true"><span>It won't</span><span>It does this instead</span></div>
@@ -169,6 +206,7 @@
 
 <section class="band skills" id="skills" aria-labelledby="skills-h">
   <div class="wrap">
+    <span class="tag t-green">Two skills</span>
     <h2 class="display" id="skills-h">Two skills in one install.</h2>
     <p class="intro">Know what to show? data-report draws it. Still working out what the data says? data-analysis walks you through it first, then hands the charts over.</p>
     <ol class="track" aria-label="The six steps of data-analysis">
@@ -188,6 +226,7 @@
 
 <section class="band install" id="install" aria-labelledby="inst-h">
   <div class="wrap">
+    <span class="tag t-pink">Get started</span>
     <h2 class="display" id="inst-h">Install</h2>
     <p class="intro">Pick the one that matches your tool. Each installs both skills.</p>
     <div class="inst-grid">

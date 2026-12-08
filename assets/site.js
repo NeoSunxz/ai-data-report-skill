@@ -176,15 +176,70 @@
     b.addEventListener('click', function () {
       theme = b.dataset.theme;
       themeBtns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      draw(); drawDash(); drawOne();   // the previews below follow the theme picked here
+      draw(); drawDash(); drawOne(); drawStory();   // the previews follow the theme picked here
     });
   });
   var rz; window.addEventListener('resize', function () {
     clearTimeout(rz);
-    rz = setTimeout(function () { draw(); frames.forEach(fitFrame); drawDash(); drawOne(); }, 150);
+    rz = setTimeout(function () { draw(); frames.forEach(fitFrame); drawDash(); drawOne(); drawStory(); }, 150);
   });
 
   function start() { if (started) return; started = true; ask(0); }
+
+  // ---- the scroll story: which layers each step shows; the step is the one crossing the middle of the screen ----
+  var canvasEl = $('#canvas'), storySteps = $$('.story-steps li');
+  var SHOW = { file: [1, 2, 3], ask: [2, 3], ok: [3], flag: [3], c1: [4, 5], c2: [4, 5], c3: [4, 5], w1: [4], w2: [4], w3: [4], paper: [5], t1: [6], t2: [6], t3: [6], t4: [6] };
+  function setStep(n) {
+    if (!canvasEl) return;
+    canvasEl.setAttribute('data-step', n);
+    storySteps.forEach(function (li, i) { li.classList.toggle('on', i + 1 === n); });
+    Object.keys(SHOW).forEach(function (k) {
+      var el = $('.ly.' + k, canvasEl);
+      if (el) el.classList.toggle('on', SHOW[k].indexOf(n) >= 0);
+    });
+    if (n === 6) { frames.forEach(fitFrame); drawDash(); }
+  }
+  if (canvasEl && storySteps.length) {
+    setStep(1);
+    if ('IntersectionObserver' in window) {
+      var sio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) setStep(storySteps.indexOf(e.target) + 1); });
+      }, { rootMargin: '-55% 0px -40% 0px' });
+      storySteps.forEach(function (li) { sio.observe(li); });
+    }
+  }
+  // the three charts the story picks: drawn by the skill at their card's size, small type
+  var STORY = { column: ['column', 0], bar: ['bar', 0], donut: ['donut', 1] }, RATIO = { column: 0.52, bar: 0.8, donut: 1.1 };
+  function drawStory() {
+    if (!Charts) return;
+    $$('canvas[data-story]').forEach(function (cv) {
+      var key = cv.dataset.story, c = (byKind[STORY[key][0]] || [])[STORY[key][1]], w = cv.parentNode.clientWidth - 20;
+      if (!c || w < 40) return;
+      var W = Math.round(w * 2);
+      cv.width = W; cv.height = Math.round(W * RATIO[key]);
+      Charts[c.kind](cv.getContext('2d'), c, { bare: true, theme: theme, lang: cfg.lang, s: 2 * (w < 220 ? 0.3 : 0.38) });
+    });
+  }
+  function fillStory() {
+    var check = $('#story-check'), kpi = byKind.kpi && byKind.kpi[0], box = $('#story-kpi');
+    if (check) check.innerHTML = totalsLine();
+    if (kpi && box) box.innerHTML = kpi.rows.slice(0, 4).map(function (r) {
+      var v = Math.abs(r.a) < 10 ? r.a.toFixed(2) : r.a.toFixed(1), u = r.unit || '';
+      return '<div>' + esc(r.name) + '<b>' + esc(v + (u.length < 2 ? u : ' ' + u)) + '</b></div>';
+    }).join('');
+    drawStory();
+  }
+  function fillFile(demoDoc) {
+    var cal = demoDoc.charts.filter(function (c) { return c.kind === 'calendar'; })[0], tb = $('#file-rows');
+    if (!cal || !tb) return;
+    tb.innerHTML = cal.rows.slice(0, 6).map(function (r) {
+      return '<tr><td>' + esc(r.name) + '</td><td>' + esc(Number(r.a).toLocaleString('en-US')) + '</td></tr>';
+    }).join('');
+  }
+  function esc(t) {
+    var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return String(t).replace(/[&<>"']/g, function (c) { return map[c]; });
+  }
 
   fetch(cfg.src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (h) {
     var a = h.indexOf('/* ===== CHARTS_JS START ===== */'), z = h.indexOf('/* ===== CHARTS_JS END ===== */');
@@ -201,6 +256,7 @@
       });
     });
     if (!Charts || chips.some(function (c) { return !chartFor(c); })) throw new Error('missing chart data');
+    fillStory();
     themeBtns.forEach(function (b) {
       var p = Charts.palette({ theme: b.dataset.theme, lang: cfg.lang });
       b.style.background = 'linear-gradient(135deg,' + p.card + ' 50%,' + p.acc + ' 50%)';
@@ -218,6 +274,7 @@
     } else start();
     return fetch(cfg.demo).then(function (r) { return r.text(); }).then(function (h) {
       demo = JSON.parse(h.match(/var DOC = (\{[\s\S]*?\n\});/)[1]);
+      fillFile(demo);
       drawDash(); drawOne();
     }, function () {});
   }).catch(function () {
