@@ -48,7 +48,9 @@
   // ---- try it ----
   var chips = $$('.chips button'), typed = $('#typed'), log = $('#log'), page = $('#page'), cv = $('#chart');
   if (!chips.length) return;
-  var Charts = null, sections = {}, theme = 'latte', cur = 0, run = 0, started = false;
+  var Charts = null, sections = {}, byKind = {}, theme = 'latte', cur = 0, run = 0, started = false;
+  // a question's chart: the n-th chart of its kind in the report (data-n, from 0)
+  function chartFor(chip) { return (byKind[chip.dataset.kind] || [])[+(chip.dataset.n || 0)]; }
   var themeBtns = $$('.themes button');
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -119,7 +121,8 @@
 
   function totalsLine() {
     var kpi = sections.kpi, t = kpi.rows[0].a;
-    var sums = ['column', 'bar', 'donut'].map(function (k) { return sections[k].rows.reduce(function (s, r) { return s + r.a; }, 0); });
+    var sums = chips.filter(function (c) { return /column|bar|donut/.test(c.dataset.kind); })
+      .map(function (c) { return chartFor(c).rows.reduce(function (s, r) { return s + r.a; }, 0); });
     var ok = sums.every(function (s) { return Math.abs(s - t) < 0.15; });
     return ok ? '<span class="ok">✓</span> ' + cfg.check.replace('{v}', t.toFixed(1))
               : '<span style="color:#E58E8E">✕</span> ' + cfg.mismatch;
@@ -153,7 +156,7 @@
 
   function draw() {
     if (!Charts) return;
-    var s = sections[chips[cur].dataset.kind], P = Charts.palette({ theme: theme, lang: cfg.lang });
+    var s = chartFor(chips[cur]), P = Charts.palette({ theme: theme, lang: cfg.lang });
     page.style.background = P.card; page.style.color = P.ink;
     page.classList.toggle('dark', theme === 'navy');
     $('#page-title').textContent = s.title;
@@ -189,8 +192,15 @@
     if (a < 0 || z < 0 || !m) throw new Error('example has no CHARTS_JS or DOC');
     var sc = document.createElement('script'); sc.textContent = h.slice(a, z); document.head.appendChild(sc);
     Charts = window.Charts;
-    JSON.parse(m[1]).sections.forEach(function (s) { sections[s.kind] = s; });
-    if (!Charts || chips.some(function (c) { return !sections[c.dataset.kind]; })) throw new Error('missing chart data');
+    // a report section is one chart or a group (charts: [...]): list every chart by kind, with its section's finding and points
+    JSON.parse(m[1]).sections.forEach(function (sec) {
+      (sec.charts || [sec]).forEach(function (c) {
+        var it = sec.charts ? Object.assign({}, c, { title: sec.title, subtitle: c.subtitle, points: sec.points }) : c;
+        (byKind[c.kind] = byKind[c.kind] || []).push(it);
+        if (!sections[c.kind]) sections[c.kind] = it;
+      });
+    });
+    if (!Charts || chips.some(function (c) { return !chartFor(c); })) throw new Error('missing chart data');
     themeBtns.forEach(function (b) {
       var p = Charts.palette({ theme: b.dataset.theme, lang: cfg.lang });
       b.style.background = 'linear-gradient(135deg,' + p.card + ' 50%,' + p.acc + ' 50%)';

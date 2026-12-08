@@ -42,6 +42,22 @@ def check_avg(label, avg, sales, cups_k, W):
     else:
         print("   OK %s 每杯均价 %.2f = 销售额÷杯数" % (label, avg["a"]))
 
+# 一节可以有几张图（charts: [...]）：核对时摊平成一张张图
+def flat(secs):
+    out = []
+    for s in secs:
+        out += s["charts"] if s.get("charts") else [s]
+    return out
+
+# 按行的名字认出「月度 / 门店 / 品类 / 渠道」这几组图，它们的合计必须对得上 KPI
+MONTHS = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"} | {"%d月" % i for i in range(1, 13)}
+STORES = {"Tech Park", "Riverside", "Main St", "Airport", "Old Town", "Campus", "高新园店", "滨江店", "人民路店", "机场店", "老城店", "大学城店"}
+CATS = {"Coffee", "Tea", "Bakery", "Desserts", "咖啡", "茶饮", "烘焙", "甜点"}
+CHANNELS = {"Dine-in", "Delivery", "Pickup", "堂食", "外卖", "自提"}
+def names(c): return {r["name"] for r in c.get("rows") or []}
+def find(charts, kind, group):
+    return next((c for c in charts if c["kind"] == kind and c.get("rows") and "a" in c["rows"][0] and names(c) <= group), None)
+
 def check(name):
     print("\n" + "=" * 66)
     print(name)
@@ -49,13 +65,15 @@ def check(name):
     d = load(name)
     W = WORDS[d.get("lang", "en")]
     secs = d["sections"]
+    charts = flat(secs)
 
-    kpi = next((s for s in secs if s["kind"] == "kpi"), None)
-    col = next((s for s in secs if s["kind"] == "column"), None)
-    bar = next((s for s in secs if s["kind"] == "bar" and "a" in s["rows"][0]), None)
-    line = next((s for s in secs if s["kind"] == "line"), None)
-    don = next((s for s in secs if s["kind"] == "donut"), None)
-    wf = next((s for s in secs if s["kind"] == "waterfall"), None)
+    kpi = next((s for s in charts if s["kind"] == "kpi"), None)
+    col = find(charts, "column", MONTHS)
+    bar = find(charts, "bar", STORES)
+    line = next((s for s in charts if s["kind"] == "line"), None)
+    don = find(charts, "donut", CATS)
+    wf = next((s for s in charts if s["kind"] == "waterfall"), None)
+    don_ch = find(charts, "donut", CHANNELS)
 
     # 1. 销售额：KPI / 月度 / 门店 / 品类 必须一致
     sales, cups_kpi, avg = kpi_rows(kpi, W)
@@ -83,6 +101,14 @@ def check(name):
             fail("折线合计 %.1f ≠ KPI %.1f（差 %+.1f）" % (tot, cups_kpi, tot - cups_kpi))
         else:
             print("   OK 折线合计与 KPI 一致")
+
+    # 2b. 各渠道杯数的环形图：合计 = 全年杯数
+    if don_ch:
+        tot = sum(r["a"] for r in don_ch["rows"])
+        if abs(tot - cups_kpi) > 0.15:
+            fail("渠道杯数合计 %.1f ≠ KPI %.1f" % (tot, cups_kpi))
+        else:
+            print("   OK 渠道杯数合计与 KPI 一致")
 
     # 3. 平均单价 = 销售额 / 杯数；没有订单数就不能写客单价
     if avg:
@@ -116,6 +142,14 @@ def check(name):
                 for r in kpi["rows"]:
                     if isinstance(r.get("b"), (int, float)) and r["b"]:
                         cands.append((r["a"] - r["b"]) / abs(r["b"]) * 100)
+            # 门店增长（哑铃图）、某店外卖占比（百分比条形图）、单品占总销售额
+            for c in charts:
+                if c["kind"] == "dumbbell":
+                    cands += [(r["b"] - r["a"]) / r["a"] * 100 for r in c["rows"]]
+                if c["kind"] == "bar" and c.get("stack") == "percent":
+                    cands += [v / sum(r["v"]) * 100 for r in c["rows"] for v in r["v"]]
+                if c["kind"] == "bar" and c is not bar and c.get("rows") and "a" in c["rows"][0]:
+                    cands.append(sum(r["a"] for r in c["rows"]) / sales_kpi * 100)
             if line and any(w in p.lower() for w in W["share"]):
                 # 首月和末月各渠道的占比都要算
                 for ri in (0, -1):
@@ -215,8 +249,8 @@ def check_pair(en_name, zh_name):
     """中文版和英文版是同一份数据：除了约定的单位换算，每个数字都要一样"""
     print("\n" + "=" * 66 + "\n%s ↔ %s\n" % (en_name, zh_name) + "=" * 66)
     en, zh = load(en_name), load(zh_name)
-    a = en.get("sections") or en.get("charts")
-    b = zh.get("sections") or zh.get("charts")
+    a = flat(en["sections"]) if en.get("sections") else en["charts"]
+    b = flat(zh["sections"]) if zh.get("sections") else zh["charts"]
     if [c["kind"] for c in a] != [c["kind"] for c in b]:
         fail("图的种类或顺序不一样"); return
     bad = 0
@@ -241,7 +275,8 @@ def check_pair(en_name, zh_name):
                 z = [x2 for r in q["rows"] for x2 in (r["a"], r["b"])]
             else:
                 e, z = nums(p.get("rows") or []), nums(q.get("rows") or [])
-            if e != z:
+            # 每杯、每天的金额中文用元，是英文美元数字的 10 倍
+            if e != z and [round(x * 10, 3) for x in e] != z:
                 fail("%s / %s：中英文数据不一样" % (p.get("title"), q.get("title"))); bad += 1
     if not bad:
         print("   OK 中英文每张图的数据一致")

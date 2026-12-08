@@ -191,23 +191,7 @@ DOC = {
  ]
 }
 
-# ---------- 写进两个示例 ----------
 root = pathlib.Path(__file__).resolve().parent.parent
-doc_json = json.dumps(DOC, ensure_ascii=False, indent=1)
-# 幻灯片用同一份数据，只换 mode 和封面小字；忘了换 mode 会把幻灯片示例变成第二份报告
-SLIDES = dict(DOC, mode="slides", kicker="Annual review")
-
-for name, doc in [("report.html", DOC), ("slides.html", SLIDES)]:
-    p = root / "examples" / name
-    h = p.read_text(encoding="utf-8")
-    js = json.dumps(doc, ensure_ascii=False, indent=1)
-    if not re.search(r"var DOC = \{.*?\n\};", h, flags=re.S):
-        print("!! no DOC found in", name); raise SystemExit(1)
-    h2 = re.sub(r"var DOC = \{.*?\n\};", lambda m: "var DOC = " + js + ";", h, count=1, flags=re.S)
-    if h2 == h:
-        print(name, "DOC unchanged"); continue
-    p.write_text(h2, encoding="utf-8")
-    print(name, "DOC updated (%d bytes)" % len(js))
 
 # ================= demo.html：图表目录，用同一份数据 =================
 # demo 的每张图原来各自手写数字，互相对不上（12 个月加起来比全年多、每日销售额加起来是全年的 10 倍）。
@@ -536,6 +520,122 @@ def put(name, title, doc):
     p.write_text(h2, encoding="utf-8")
     print(name, "DOC updated (%d bytes)" % len(js))
 
+# ================= 报告和幻灯片：一节几张图 =================
+# 日常的报告一页常有好几张图：一节先写结论，再用两三张图从不同角度支撑它。
+WEEKDAY_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+WEEKDAY_FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+WEEKDAY_ZH = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+by_wd = [[] for _ in range(7)]
+for d, v in daily:
+    by_wd[datetime.date.fromisoformat(d).weekday()].append(v)
+wd_avg = [round(sum(x) / len(x)) for x in by_wd]          # 每个星期几的平均日销售额（美元）
+BUSY = wd_avg.index(max(wd_avg))
+ch_cups = split_n(round(sum(dine) + sum(dlv) + sum(pick), 1), [sum(dine), sum(dlv), sum(pick)])   # 全年各渠道杯数（千杯）
+missed = sum(1 for st in STORES if hit[st] < 1)
+GROW = max(store_g, key=store_g.get)
+top_items = sorted(ITEMS, key=lambda x: -item_sales[x[0]])
+items_share = sum(item_sales.values()) / SALES_2025 * 100
+dlv_top_pct = dlv_share[DLV_TOP] * 100
+assert abs(sum(ch_cups) - CUPS_2025 / 1000) < 0.05
+
+def sections_en():
+    kpi, wf = DOC["sections"][0], DOC["sections"][-1]
+    return [kpi,
+     {"title": "%s was the best month" % MONTH_FULL[BEST_M], "subtitle": "Sales in 2025",
+      "points": ["$%.1fk in %s, the highest of the year; %s was the low point at $%.1fk" % (SALES_M2025[BEST_M], MONTH_FULL[BEST_M], MONTH_FULL[LOW_M], SALES_M2025[LOW_M]),
+                 "%ss are the busiest day, at $%d on an average day" % (WEEKDAY_FULL[BUSY], wd_avg[BUSY]),
+                 "The 12 months add up to $%.1fk" % SALES_2025],
+      "charts": [
+        {"kind": "column", "title": "Monthly sales", "subtitle": "$ thousands", "highlight": MONTHS[BEST_M], "rows": months(SALES_M2025), "size": "l"},
+        {"kind": "column", "title": "An average day", "subtitle": "Sales by weekday, $", "highlight": WEEKDAY_EN[BUSY],
+         "rows": [{"name": w, "a": v} for w, v in zip(WEEKDAY_EN, wd_avg)], "size": "s"},
+        {"kind": "calendar", "title": "Every day of 2025", "subtitle": "Darker means a busier day", "rows": [{"name": d, "a": v} for d, v in daily]}]},
+     {"title": "%s and %s lead" % (top2_st[0], top2_st[1]), "subtitle": "Sales by store, 2025",
+      "points": ["The top 2 stores bring in %.0f%% of sales" % top2_share,
+                 "%d of the 6 stores missed their target" % missed,
+                 "%s grew fastest, up %.1f%% on 2024" % (GROW, store_g[GROW] * 100)],
+      "charts": [
+        {"kind": "bar", "title": "Sales by store", "subtitle": "$ thousands", "rows": [{"name": st, "a": store_sales[st]} for st in by_sales], "size": "m"},
+        {"kind": "bullet", "title": "Against target", "subtitle": "$ thousands", "rows": [{"name": st, "a": store_sales[st], "b": TARGET[st]} for st in STORES], "size": "m"},
+        {"kind": "dumbbell", "title": "2024 and 2025", "subtitle": "$ thousands", "labelA": "2024", "labelB": "2025",
+         "rows": [{"name": st, "a": store_24[st], "b": store_sales[st]} for st in STORES]}]},
+     {"title": "Delivery is catching up with dine-in", "subtitle": "Cups and sales by channel",
+      "points": ["Delivery cups rose from %.1fk to %.1fk a month" % (dlv[0], dlv[-1]),
+                 "Dine-in fell from %.0f%% to %.0f%% of cups sold" % (dine[0] / (dine[0] + dlv[0] + pick[0]) * 100, dine[-1] / (dine[-1] + dlv[-1] + pick[-1]) * 100),
+                 "%s relies most on delivery: %.0f%% of its sales" % (DLV_TOP, dlv_top_pct)],
+      "charts": [
+        {"kind": "line", "title": "Cups per month", "subtitle": "Thousands", "series": CH, "rows": line_rows, "size": "l"},
+        {"kind": "donut", "title": "Cups by channel, 2025", "subtitle": "Thousands", "unit": "k", "rows": [{"name": c, "a": v} for c, v in zip(CH, ch_cups)], "size": "s"},
+        {"kind": "bar", "stack": "percent", "title": "Channel mix by store", "subtitle": "Share of each store's sales", "series": ["Delivery", "Dine-in", "Pickup"],
+         "rows": [{"name": st, "v": [store_ch[st][1], store_ch[st][0], store_ch[st][2]]} for st in STORES]}]},
+     {"title": "Coffee is about seven tenths of sales", "subtitle": "Sales by category and item, 2025",
+      "points": ["The 10 best sellers bring in %.0f%% of sales" % items_share,
+                 "%s alone sells $%.1fk" % (top_items[0][0], item_sales[top_items[0][0]])],
+      "charts": [
+        {"kind": "donut", "title": "Sales by category", "subtitle": "$ thousands", "unit": "k", "rows": cats, "size": "s"},
+        {"kind": "bar", "title": "Best sellers", "subtitle": "$ thousands", "rows": [{"name": n, "a": item_sales[n]} for n, _, _, _ in top_items], "size": "l"}]},
+     wf]
+
+def sections_zh():
+    kpi, wf = DOC_ZH["sections"][0], DOC_ZH["sections"][-1]
+    return [kpi,
+     {"title": "%d 月卖得最好" % BEST_ZH, "subtitle": "2025 年的销售额",
+      "points": ["%d 月 %.1f 万元，全年最高；%d 月最低，%.1f 万元" % (BEST_ZH, SALES_M2025[BEST_M], LOW_ZH, SALES_M2025[LOW_M]),
+                 "%s生意最好，平均一天 %d 元" % (WEEKDAY_ZH[BUSY], wd_avg[BUSY] * 10),
+                 "12 个月加起来是 %.1f 万元" % SALES_2025],
+      "charts": [
+        {"kind": "column", "title": "每月销售额", "subtitle": "万元", "highlight": MONTH_ZH[BEST_M], "rows": mz(SALES_M2025), "size": "l"},
+        {"kind": "column", "title": "平均一天", "subtitle": "按星期几，元", "highlight": WEEKDAY_ZH[BUSY],
+         "rows": [{"name": w, "a": v * 10} for w, v in zip(WEEKDAY_ZH, wd_avg)], "size": "s"},
+        {"kind": "calendar", "title": "2025 年的每一天", "subtitle": "颜色越深，那天卖得越多", "rows": [{"name": d, "a": v * 10} for d, v in daily]}]},
+     {"title": "%s和%s领先" % (STORE_ZH[top2_st[0]], STORE_ZH[top2_st[1]]), "subtitle": "2025 年各门店的销售额",
+      "points": ["前两家店占了 %.0f%% 的销售额" % top2_share,
+                 "6 家店里有 %d 家没完成目标" % missed,
+                 "%s涨得最快，比 2024 年多了 %.1f%%" % (STORE_ZH[GROW], store_g[GROW] * 100)],
+      "charts": [
+        {"kind": "bar", "title": "各门店销售额", "subtitle": "万元", "rows": by_sales_zh, "size": "m"},
+        {"kind": "bullet", "title": "和目标比", "subtitle": "万元", "rows": [{"name": STORE_ZH[st], "a": store_sales[st], "b": TARGET[st]} for st in STORES], "size": "m"},
+        {"kind": "dumbbell", "title": "2024 年和 2025 年", "subtitle": "万元", "labelA": "2024", "labelB": "2025",
+         "rows": [{"name": STORE_ZH[st], "a": store_24[st], "b": store_sales[st]} for st in STORES]}]},
+     {"title": "外卖正在追上堂食", "subtitle": "各渠道的杯数和销售额",
+      "points": ["外卖每月杯数从 %.1f 千涨到 %.1f 千" % (dlv[0], dlv[-1]),
+                 "堂食占杯数的比例从 %.0f%% 降到 %.0f%%" % (dine[0] / (dine[0] + dlv[0] + pick[0]) * 100, dine[-1] / (dine[-1] + dlv[-1] + pick[-1]) * 100),
+                 "%s最靠外卖：外卖占它销售额的 %.0f%%" % (STORE_ZH[DLV_TOP], dlv_top_pct)],
+      "charts": [
+        {"kind": "line", "title": "每月杯数", "subtitle": "千杯", "series": CHS_ZH, "rows": line_zh, "size": "l"},
+        {"kind": "donut", "title": "2025 年各渠道杯数", "subtitle": "千杯", "unit": "千", "rows": [{"name": CH_ZH[c], "a": v} for c, v in zip(CH, ch_cups)], "size": "s"},
+        {"kind": "bar", "stack": "percent", "title": "各门店的渠道结构", "subtitle": "占各店销售额的比例", "series": ["外卖", "堂食", "自提"],
+         "rows": [{"name": STORE_ZH[st], "v": [store_ch[st][1], store_ch[st][0], store_ch[st][2]]} for st in STORES]}]},
+     {"title": "咖啡占了大约七成销售额", "subtitle": "2025 年各品类和单品的销售额",
+      "points": ["卖得最好的 10 款占了 %.0f%% 的销售额" % items_share,
+                 "光%s一款就卖了 %.1f 万元" % (ITEM_ZH[top_items[0][0]], item_sales[top_items[0][0]])],
+      "charts": [
+        {"kind": "donut", "title": "各品类销售额", "subtitle": "万元", "unit": "万", "rows": cats_zh, "size": "s"},
+        {"kind": "bar", "title": "畅销单品", "subtitle": "万元", "rows": [{"name": ITEM_ZH[n], "a": item_sales[n]} for n, _, _, _ in top_items], "size": "l"}]},
+     wf]
+
+# 幻灯片一页放两三张：从报告的每一节里挑；日历热力图太宽，只在报告里
+def slide_sections(secs):
+    keep = {1: [0, 1], 2: [0, 1, 2], 3: [0, 2], 4: [0, 1]}   # 正文提到的数字，这一页上要有图能看到
+    out = []
+    for i, sec in enumerate(secs):
+        if i in keep:
+            sec = dict(sec, charts=[sec["charts"][j] for j in keep[i]])
+        out.append(sec)
+    return out
+
+DOC["sections"] = sections_en()
+DOC["notes"].insert(2, "An average day is the year's daily sales averaged for each weekday")
+DOC_ZH["sections"] = sections_zh()
+DOC_ZH["notes"].insert(2, "“平均一天”是把全年每天的销售额按星期几分别取平均")
+SLIDES = dict(DOC, mode="slides", kicker="Annual review", sections=slide_sections(DOC["sections"]))
+SLIDES_ZH = dict(DOC_ZH, mode="slides", kicker="年度复盘", sections=slide_sections(DOC_ZH["sections"]))
+for nm, doc in (("report/slides zh", DOC_ZH),):
+    lo = leftover(doc)
+    assert not lo, (nm, lo[:5])
+
+put("report.html", "AI Data Report Skill · report example", DOC)
+put("slides.html", "AI Data Report Skill · slides example", SLIDES)
 put("report.zh-CN.html", "AI Data Report Skill · 报告示例", DOC_ZH)
 put("slides.zh-CN.html", "AI Data Report Skill · 幻灯片示例", SLIDES_ZH)
 put("demo.zh-CN.html", "AI Data Report Skill · 图表和看板示例", dz)

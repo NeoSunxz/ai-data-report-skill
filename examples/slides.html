@@ -168,6 +168,7 @@ var DOC = {
  "notes": [
   "Made-up coffee shop data for 6 stores, 2025 vs 2024",
   "Sales are summed by month, by store and by category; all three add up to $225.3k",
+  "An average day is the year's daily sales averaged for each weekday",
   "Average price per cup is sales divided by cups sold, not average order value",
   "Shares are rounded so they add up to 100%%"
  ],
@@ -211,234 +212,491 @@ var DOC = {
    ]
   },
   {
-   "kind": "column",
    "title": "August was the best month",
-   "subtitle": "Monthly sales, $ thousands",
-   "highlight": "Aug",
-   "rows": [
-    {
-     "name": "Jan",
-     "a": 15.2
-    },
-    {
-     "name": "Feb",
-     "a": 12.1
-    },
-    {
-     "name": "Mar",
-     "a": 16.8
-    },
-    {
-     "name": "Apr",
-     "a": 17.5
-    },
-    {
-     "name": "May",
-     "a": 18.9
-    },
-    {
-     "name": "Jun",
-     "a": 20.4
-    },
-    {
-     "name": "Jul",
-     "a": 22.6
-    },
-    {
-     "name": "Aug",
-     "a": 23.1
-    },
-    {
-     "name": "Sep",
-     "a": 19.7
-    },
-    {
-     "name": "Oct",
-     "a": 18.2
-    },
-    {
-     "name": "Nov",
-     "a": 19.4
-    },
-    {
-     "name": "Dec",
-     "a": 21.4
-    }
-   ],
+   "subtitle": "Sales in 2025",
    "points": [
-    "$23.1k in August, the highest of the year",
-    "February was the low point at $12.1k",
+    "$23.1k in August, the highest of the year; February was the low point at $12.1k",
+    "Saturdays are the busiest day, at $756 on an average day",
     "The 12 months add up to $225.3k"
+   ],
+   "charts": [
+    {
+     "kind": "column",
+     "title": "Monthly sales",
+     "subtitle": "$ thousands",
+     "highlight": "Aug",
+     "rows": [
+      {
+       "name": "Jan",
+       "a": 15.2
+      },
+      {
+       "name": "Feb",
+       "a": 12.1
+      },
+      {
+       "name": "Mar",
+       "a": 16.8
+      },
+      {
+       "name": "Apr",
+       "a": 17.5
+      },
+      {
+       "name": "May",
+       "a": 18.9
+      },
+      {
+       "name": "Jun",
+       "a": 20.4
+      },
+      {
+       "name": "Jul",
+       "a": 22.6
+      },
+      {
+       "name": "Aug",
+       "a": 23.1
+      },
+      {
+       "name": "Sep",
+       "a": 19.7
+      },
+      {
+       "name": "Oct",
+       "a": 18.2
+      },
+      {
+       "name": "Nov",
+       "a": 19.4
+      },
+      {
+       "name": "Dec",
+       "a": 21.4
+      }
+     ],
+     "size": "l"
+    },
+    {
+     "kind": "column",
+     "title": "An average day",
+     "subtitle": "Sales by weekday, $",
+     "highlight": "Sat",
+     "rows": [
+      {
+       "name": "Mon",
+       "a": 531
+      },
+      {
+       "name": "Tue",
+       "a": 533
+      },
+      {
+       "name": "Wed",
+       "a": 562
+      },
+      {
+       "name": "Thu",
+       "a": 587
+      },
+      {
+       "name": "Fri",
+       "a": 652
+      },
+      {
+       "name": "Sat",
+       "a": 756
+      },
+      {
+       "name": "Sun",
+       "a": 700
+      }
+     ],
+     "size": "s"
+    }
    ]
   },
   {
-   "kind": "bar",
    "title": "Tech Park and Riverside lead",
-   "subtitle": "2025 sales by store, $ thousands",
-   "rows": [
-    {
-     "name": "Tech Park",
-     "a": 48.4
-    },
-    {
-     "name": "Riverside",
-     "a": 47.1
-    },
-    {
-     "name": "Airport",
-     "a": 38.5
-    },
-    {
-     "name": "Main St",
-     "a": 34.9
-    },
-    {
-     "name": "Campus",
-     "a": 29.1
-    },
-    {
-     "name": "Old Town",
-     "a": 27.3
-    }
-   ],
+   "subtitle": "Sales by store, 2025",
    "points": [
     "The top 2 stores bring in 42% of sales",
-    "All 6 stores add up to $225.3k"
-   ]
-  },
-  {
-   "kind": "line",
-   "title": "Delivery is catching up with dine-in",
-   "subtitle": "Cups per month, thousands",
-   "series": [
-    "Dine-in",
-    "Delivery",
-    "Pickup"
+    "3 of the 6 stores missed their target",
+    "Campus grew fastest, up 9.0% on 2024"
    ],
-   "rows": [
+   "charts": [
     {
-     "name": "Jan",
-     "v": [
-      2.1,
-      0.9,
-      1.4
-     ]
+     "kind": "bar",
+     "title": "Sales by store",
+     "subtitle": "$ thousands",
+     "rows": [
+      {
+       "name": "Tech Park",
+       "a": 48.4
+      },
+      {
+       "name": "Riverside",
+       "a": 47.1
+      },
+      {
+       "name": "Airport",
+       "a": 38.5
+      },
+      {
+       "name": "Main St",
+       "a": 34.9
+      },
+      {
+       "name": "Campus",
+       "a": 29.1
+      },
+      {
+       "name": "Old Town",
+       "a": 27.3
+      }
+     ],
+     "size": "m"
     },
     {
-     "name": "Feb",
-     "v": [
-      1.3,
-      0.7,
-      1.5
-     ]
+     "kind": "bullet",
+     "title": "Against target",
+     "subtitle": "$ thousands",
+     "rows": [
+      {
+       "name": "Tech Park",
+       "a": 48.4,
+       "b": 50
+      },
+      {
+       "name": "Riverside",
+       "a": 47.1,
+       "b": 46
+      },
+      {
+       "name": "Main St",
+       "a": 34.9,
+       "b": 34
+      },
+      {
+       "name": "Airport",
+       "a": 38.5,
+       "b": 40
+      },
+      {
+       "name": "Old Town",
+       "a": 27.3,
+       "b": 26
+      },
+      {
+       "name": "Campus",
+       "a": 29.1,
+       "b": 30
+      }
+     ],
+     "size": "m"
     },
     {
-     "name": "Mar",
-     "v": [
-      2.1,
-      1.2,
-      1.6
-     ]
-    },
-    {
-     "name": "Apr",
-     "v": [
-      2.2,
-      1.3,
-      1.6
-     ]
-    },
-    {
-     "name": "May",
-     "v": [
-      2.5,
-      1.4,
-      1.6
-     ]
-    },
-    {
-     "name": "Jun",
-     "v": [
-      2.6,
-      1.7,
-      1.6
-     ]
-    },
-    {
-     "name": "Jul",
-     "v": [
-      2.8,
-      1.9,
-      1.8
-     ]
-    },
-    {
-     "name": "Aug",
-     "v": [
-      2.8,
-      2.0,
-      1.9
-     ]
-    },
-    {
-     "name": "Sep",
-     "v": [
-      2.3,
-      1.8,
-      1.6
-     ]
-    },
-    {
-     "name": "Oct",
-     "v": [
-      2.1,
-      1.7,
-      1.5
-     ]
-    },
-    {
-     "name": "Nov",
-     "v": [
-      2.2,
-      1.8,
-      1.6
-     ]
-    },
-    {
-     "name": "Dec",
-     "v": [
-      2.3,
-      2.2,
-      1.6
+     "kind": "dumbbell",
+     "title": "2024 and 2025",
+     "subtitle": "$ thousands",
+     "labelA": "2024",
+     "labelB": "2025",
+     "rows": [
+      {
+       "name": "Tech Park",
+       "a": 46.8,
+       "b": 48.4
+      },
+      {
+       "name": "Riverside",
+       "a": 44.4,
+       "b": 47.1
+      },
+      {
+       "name": "Main St",
+       "a": 33.2,
+       "b": 34.9
+      },
+      {
+       "name": "Airport",
+       "a": 37.4,
+       "b": 38.5
+      },
+      {
+       "name": "Old Town",
+       "a": 26.1,
+       "b": 27.3
+      },
+      {
+       "name": "Campus",
+       "a": 26.7,
+       "b": 29.1
+      }
      ]
     }
-   ],
-   "points": [
-    "Delivery cups rose from 0.9k to 2.2k a month",
-    "Dine-in fell from 48% to 38% of cups sold"
    ]
   },
   {
-   "kind": "donut",
+   "title": "Delivery is catching up with dine-in",
+   "subtitle": "Cups and sales by channel",
+   "points": [
+    "Delivery cups rose from 0.9k to 2.2k a month",
+    "Dine-in fell from 48% to 38% of cups sold",
+    "Campus relies most on delivery: 55% of its sales"
+   ],
+   "charts": [
+    {
+     "kind": "line",
+     "title": "Cups per month",
+     "subtitle": "Thousands",
+     "series": [
+      "Dine-in",
+      "Delivery",
+      "Pickup"
+     ],
+     "rows": [
+      {
+       "name": "Jan",
+       "v": [
+        2.1,
+        0.9,
+        1.4
+       ]
+      },
+      {
+       "name": "Feb",
+       "v": [
+        1.3,
+        0.7,
+        1.5
+       ]
+      },
+      {
+       "name": "Mar",
+       "v": [
+        2.1,
+        1.2,
+        1.6
+       ]
+      },
+      {
+       "name": "Apr",
+       "v": [
+        2.2,
+        1.3,
+        1.6
+       ]
+      },
+      {
+       "name": "May",
+       "v": [
+        2.5,
+        1.4,
+        1.6
+       ]
+      },
+      {
+       "name": "Jun",
+       "v": [
+        2.6,
+        1.7,
+        1.6
+       ]
+      },
+      {
+       "name": "Jul",
+       "v": [
+        2.8,
+        1.9,
+        1.8
+       ]
+      },
+      {
+       "name": "Aug",
+       "v": [
+        2.8,
+        2.0,
+        1.9
+       ]
+      },
+      {
+       "name": "Sep",
+       "v": [
+        2.3,
+        1.8,
+        1.6
+       ]
+      },
+      {
+       "name": "Oct",
+       "v": [
+        2.1,
+        1.7,
+        1.5
+       ]
+      },
+      {
+       "name": "Nov",
+       "v": [
+        2.2,
+        1.8,
+        1.6
+       ]
+      },
+      {
+       "name": "Dec",
+       "v": [
+        2.3,
+        2.2,
+        1.6
+       ]
+      }
+     ],
+     "size": "l"
+    },
+    {
+     "kind": "bar",
+     "stack": "percent",
+     "title": "Channel mix by store",
+     "subtitle": "Share of each store's sales",
+     "series": [
+      "Delivery",
+      "Dine-in",
+      "Pickup"
+     ],
+     "rows": [
+      {
+       "name": "Tech Park",
+       "v": [
+        15.5,
+        18.8,
+        14.1
+       ]
+      },
+      {
+       "name": "Riverside",
+       "v": [
+        11.8,
+        23.5,
+        11.8
+       ]
+      },
+      {
+       "name": "Main St",
+       "v": [
+        10.4,
+        15.4,
+        9.1
+       ]
+      },
+      {
+       "name": "Airport",
+       "v": [
+        3.8,
+        15.5,
+        19.2
+       ]
+      },
+      {
+       "name": "Old Town",
+       "v": [
+        6.4,
+        15.0,
+        5.9
+       ]
+      },
+      {
+       "name": "Campus",
+       "v": [
+        16.0,
+        6.2,
+        6.9
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
    "title": "Coffee is about seven tenths of sales",
-   "subtitle": "2025 sales by category",
-   "unit": "k",
-   "rows": [
+   "subtitle": "Sales by category and item, 2025",
+   "points": [
+    "The 10 best sellers bring in 84% of sales",
+    "Latte alone sells $47.5k"
+   ],
+   "charts": [
     {
-     "name": "Coffee",
-     "a": 158.4
+     "kind": "donut",
+     "title": "Sales by category",
+     "subtitle": "$ thousands",
+     "unit": "k",
+     "rows": [
+      {
+       "name": "Coffee",
+       "a": 158.4
+      },
+      {
+       "name": "Tea",
+       "a": 28.2
+      },
+      {
+       "name": "Bakery",
+       "a": 20.7
+      },
+      {
+       "name": "Desserts",
+       "a": 18.0
+      }
+     ],
+     "size": "s"
     },
     {
-     "name": "Tea",
-     "a": 28.2
-    },
-    {
-     "name": "Bakery",
-     "a": 20.7
-    },
-    {
-     "name": "Desserts",
-     "a": 18.0
+     "kind": "bar",
+     "title": "Best sellers",
+     "subtitle": "$ thousands",
+     "rows": [
+      {
+       "name": "Latte",
+       "a": 47.5
+      },
+      {
+       "name": "Coconut latte",
+       "a": 34.8
+      },
+      {
+       "name": "Oat latte",
+       "a": 28.5
+      },
+      {
+       "name": "Americano",
+       "a": 23.8
+      },
+      {
+       "name": "Matcha latte",
+       "a": 12.7
+      },
+      {
+       "name": "Croissant",
+       "a": 10.3
+      },
+      {
+       "name": "Lemon tea",
+       "a": 9.9
+      },
+      {
+       "name": "Cheesecake",
+       "a": 8.1
+      },
+      {
+       "name": "Pour-over",
+       "a": 7.9
+      },
+      {
+       "name": "Bagel",
+       "a": 5.2
+      }
+     ],
+     "size": "l"
     }
    ]
   },

@@ -94,7 +94,7 @@ A few rules:
 - With only 1–2 numbers, use KPI cards instead of a chart.
 - The two calendars take the same data: the calendar heatmap shows **patterns across the year**; the month calendar is for **finding specific days**. Use both if both questions matter.
 - Use image cards only when the pictures help (telling which product or store it is). Without pictures, a bar chart is clearer.
-- **Reports and decks get at most 6 charts by default** (a row of KPI cards counts as one). Add more only if the user asks.
+- **Reports and decks get at most 6 sections by default** (each one finding). A section may group 2–4 charts that back its finding (section 4, `charts`), so a report often holds 8–14 charts; a deck shows at most 4 per slide. Add sections only if the user asks.
 - **Rows over the limit are dropped, not merged, and the chart says so.** Bars keep the 15 largest, columns and lines keep the newest 24 / 60, dumbbells and bullets keep the top 12, tables fit what the canvas holds. If the data is much bigger than that, summarize it in your script and tell the user how (section 1) rather than handing over a chart that silently shows a slice.
 - **Each set of numbers goes in one chart.** Don't show the same values again as a grouped bar, a dumbbell and a table; pick the one that answers the question best. A KPI card with the overall total is fine.
 - A dumbbell chart works when each item's change is about as large as the gaps between items. When the changes are small next to those gaps (stores between 24 and 47 that each moved 1–3), the dots sit on top of each other; chart the change itself instead (`bar` of the % change).
@@ -144,7 +144,9 @@ When the user wants images, pick the size from the chart and the data, unless th
 
 ### Write the story first (report and slides)
 
-Before filling in `DOC`, write the storyline as a list: one line per section, each a **finding**, not a label ("December was the best month", not "Monthly sales"). Order: the overall picture first, then the biggest finding, then the details, then what to watch. 4–8 sections is plenty. Each section has one chart and 0–4 short points. Points say what the chart shows, with numbers from the data; no guessed reasons.
+Before filling in `DOC`, write the storyline as a list: one line per section, each a **finding**, not a label ("August was the best month", not "Monthly sales"). Order: the overall picture first, then the biggest finding, then the details, then what to watch. 4–8 sections is plenty. Points say what the charts show, with numbers from the data; no guessed reasons.
+
+A section has **one chart, or two to four charts that back the same finding from different angles**, as a page in a real business report does: "Tech Park and Riverside lead" shows sales by store, the same stores against target, and their change since last year. Group charts when they answer one question together; give a chart its own section when it makes a separate point. Every chart in a group still gets its own short title ("Against target"); the section title carries the finding. A report of 5 sections usually holds 8–14 charts. Don't pad: a section that needs one chart gets one.
 
 ## 4. Fill in `DOC`
 
@@ -165,22 +167,33 @@ Before filling in `DOC`, write the storyline as a list: one line per section, ea
 {"mode": "charts", "title": "Sales charts", "charts": [{"kind": "bar", "title": "...", "rows": [...]}, {"kind": "dashboard", "title": "...", "panels": [...]}]}
 ```
 
-**`report` and `slides` modes**: `DOC.summary` is 2–4 key findings (one sentence each); `DOC.sections` is the storyline, one chart per section; `DOC.notes` says where the data came from and how it was summarized. Each section is a chart object (formats below) plus:
+**`report` and `slides` modes**: `DOC.summary` is 2–4 key findings (one sentence each); `DOC.sections` is the storyline, one finding per section; `DOC.notes` says where the data came from and how it was summarized. A section is either **one chart** (a chart object, formats below) or **several charts** (`charts`, below), plus:
 - `title`: the finding, shown as the section heading or the slide headline. On slides keep it to one line (about 45 characters).
 - `subtitle`: the unit and time range, for example "Monthly sales, $ thousands".
 - `points`: 0–4 short sentences shown next to the chart (slides, and reports on wide screens; a printed report puts them under the chart). On slides, 2–3 points of under 60 characters each read best.
 - `text`: (report only) a short paragraph instead of, or before, the points.
 - `width`: (report only) `"half"` makes a half-width section; two neighbouring half-width sections share a row on wide screens. Use it for small charts such as shares or bar charts of 6 rows or fewer; a half-width section without a partner takes the full row. KPI cards, the one-row calendar, tables and image cards always take the full row. Leave it out to put the chart and its points side by side.
+- `charts`: an array of 2–4 chart objects (up to 8 in a report) shown together under the section's title and points, instead of the section's own `kind` and `rows`. Each has its own `title` (short: what it shows, not the finding) and `subtitle` (unit), and an optional `size`:
+  - `"s"` a third of the row, `"m"` half, `"l"` two thirds, `"full"` the whole row. Charts fill a row left to right; a row that isn't full is shared out between its charts, so there are no gaps.
+  - Left out, the size comes from the kind: KPI cards, calendars, tables and image cards take the whole row; donuts and waffles a third; time charts (column, line, stacked, waterfall) and the tile map two thirds; the rest half.
+  - Pair a wide chart with a small one (`"l"` + `"s"`, for example monthly sales and an average week), or two halves (`"m"` + `"m"`). Put a flat, wide chart such as the one-row calendar or a 100% stacked bar of stores on its own row.
+  - Chart heights follow their content (a bar chart grows with its rows, a donut is near-square, a calendar is flat) and all charts on a page use one text size, so don't try to even them out.
+  - On slides a section shows at most 4 charts: 2 side by side, 3 as one large and two small, 4 as a 2×2 grid. The one-row calendar and other wide charts are hard to read in a slide cell; leave them for the report. Every number a slide's points mention must be visible in a chart on that slide.
 - `kind: "text"`: a section with points and no chart.
 - In `slides` mode, `DOC.kicker` is a small label above the title on the cover, for example "Annual review"; `section.kicker` does the same on a slide.
 
 ```json
-{"mode": "slides", "title": "2025 coffee shop review", "subtitle": "Sales, stores and channels across 6 stores", "author": "NeoSun", "date": "2026-01-15",
- "summary": ["Sales grew 5.2% to $215.3k, driven by more cups sold", "Delivery more than doubled and is catching up with dine-in"],
+{"mode": "report", "title": "2025 coffee shop review", "subtitle": "Sales, stores and channels across 6 stores", "author": "NeoSun", "date": "2026-01-15",
+ "summary": ["Sales grew 5.0% to $225.3k from 7.2% more cups sold", "Delivery went from 0.9k to 2.2k cups a month"],
  "sections": [
-  {"kind": "column", "title": "December was the best month", "subtitle": "Monthly sales, $ thousands", "rows": [{"name": "Jan", "a": 15.2}, {"name": "Feb", "a": 12.1}],
-   "points": ["$24.0k in December, the highest of the year", "February was the low point at $12.1k"]},
-  {"kind": "bar", "title": "Tech Park and Riverside lead", "subtitle": "2025 sales by store, $ thousands", "rows": [{"name": "Tech Park", "a": 46.9}, {"name": "Riverside", "a": 45.7}]}
+  {"kind": "column", "title": "August was the best month", "subtitle": "Monthly sales, $ thousands", "highlight": "Aug", "rows": [{"name": "Jan", "a": 15.2}, {"name": "Feb", "a": 12.1}],
+   "points": ["$23.1k in August, the highest of the year", "February was the low point at $12.1k"]},
+  {"title": "Tech Park and Riverside lead", "subtitle": "Sales by store, 2025",
+   "points": ["The top 2 stores bring in 42% of sales", "3 of the 6 stores missed their target"],
+   "charts": [
+    {"kind": "bar", "title": "Sales by store", "subtitle": "$ thousands", "size": "m", "rows": [{"name": "Tech Park", "a": 48.4}, {"name": "Riverside", "a": 47.1}]},
+    {"kind": "bullet", "title": "Against target", "subtitle": "$ thousands", "size": "m", "rows": [{"name": "Tech Park", "a": 48.4, "b": 50}, {"name": "Riverside", "a": 47.1, "b": 46}]},
+    {"kind": "dumbbell", "title": "2024 and 2025", "subtitle": "$ thousands", "labelA": "2024", "labelB": "2025", "rows": [{"name": "Tech Park", "a": 46.8, "b": 48.4}, {"name": "Riverside", "a": 44.4, "b": 47.1}]}]}
  ],
  "notes": ["Made-up data for 6 stores", "Sales are summed by month and by store from daily sales"]}
 ```
@@ -240,7 +253,7 @@ Every chart has `kind` (from section 2), `title`, an optional `subtitle` and `ro
 **KPI cards `kpi`**: `rows: [{name, a: current, b: comparison (optional), unit}]`, up to 6. With `b`, the change is shown; `labelB` is the text after it, for example "vs last year".
 ```json
 {"kind": "kpi", "title": "2025 at a glance", "subtitle": "Compared with 2024", "labelB": "vs last year",
- "rows": [{"name": "Sales ($)", "a": 215.3, "b": 204.6, "unit": "k"}, {"name": "Repeat rate", "a": 38.5, "b": 35.1, "unit": "%"}]}
+ "rows": [{"name": "Sales ($)", "a": 225.3, "b": 214.6, "unit": "k"}, {"name": "Repeat rate", "a": 38.5, "b": 35.1, "unit": "%"}]}
 ```
 
 **Dumbbell chart `dumbbell`**: `rows: [{name, a: start, b: end}]`; `labelA` / `labelB` name the two points in time. Sorted by end value, largest first, with the percentage change on the right. Up to 12 rows (the rest are left out and noted); works best with up to 8.
@@ -321,7 +334,7 @@ Every chart has `kind` (from section 2), `title`, an optional `subtitle` and `ro
 ```json
 {"kind": "dashboard", "title": "2025 coffee shop dashboard", "subtitle": "6 stores · data through 2025-12-31", "file": "dashboard",
  "panels": [
-  {"kind": "kpi", "labelB": "vs last year", "rows": [{"name": "Sales ($)", "a": 215.3, "b": 204.6, "unit": "k"}, {"name": "Repeat rate", "a": 38.5, "b": 35.1, "unit": "%"}]},
+  {"kind": "kpi", "labelB": "vs last year", "rows": [{"name": "Sales ($)", "a": 225.3, "b": 214.6, "unit": "k"}, {"name": "Repeat rate", "a": 38.5, "b": 35.1, "unit": "%"}]},
   {"kind": "column", "title": "December sold the most", "subtitle": "Monthly sales, $k", "rows": [{"name": "Jan", "a": 15.2}, {"name": "Feb", "a": 12.1}]},
   {"kind": "bar", "title": "Tech Park is #1", "subtitle": "Sales by store, $k", "rows": [{"name": "Main St", "a": 33.6}, {"name": "Tech Park", "a": 46.9}]},
   {"kind": "donut", "title": "Coffee is 3/4 of sales", "subtitle": "Sales by category", "unit": "k", "rows": [{"name": "Coffee", "a": 161.2}, {"name": "Tea", "a": 26.9}]}
@@ -363,7 +376,7 @@ with sync_playwright() as p:
    - `charts`: open in Chrome or Edge; every chart has download buttons; the buttons at the top switch the theme.
    - `report`: open in a browser; "Print / save as PDF" at the top makes an A4 PDF.
    - `slides`: open in a browser; ← → or click to move, F for full screen; print to save as PDF, one slide per page.
-6. If you can run a headless browser (such as Playwright), check the result yourself before handing it over: open the page, look at every chart (and every slide), and fix text that is cut off or crowded. You can also export PNGs by calling `toDataURL('image/png')` on each `<canvas>`; ids are `chart-<n>-3x4`, `chart-<n>-16x9`, `chart-<n>-chart` (transparent) and `chart-<n>-long` in `charts` mode, and `chart-<n>` in reports and slides.
+6. If you can run a headless browser (such as Playwright), check the result yourself before handing it over: open the page, look at every chart (and every slide), and fix text that is cut off or crowded. You can also export PNGs by calling `toDataURL('image/png')` on each `<canvas>`; ids are `chart-<n>-3x4`, `chart-<n>-16x9`, `chart-<n>-chart` (transparent) and `chart-<n>-long` in `charts` mode, and `chart-<n>` in reports and slides (`chart-<n>-<m>` for the m-th chart of a section with `charts`).
 
 ### When image or PDF export is blocked
 

@@ -20,7 +20,7 @@ An **agent skill** for Claude Code and other AI assistants. Tell it what you wan
 - **Four outputs from the same data**:
   - **Charts**: every chart as a 3:4 PNG (phones), a 16:9 PNG (slides) and a transparent "chart only" PNG that fits any template.
   - **Dashboards**: a row of KPI cards plus 2–6 charts on one page, as a 16:9 slide or a long phone image.
-  - **Reports**: one long page with key findings, a chart and explanation per section and notes on the data; prints neatly to A4 PDF.
+  - **Reports**: one long page with key findings, then one finding per section backed by one chart or a group of 2–4 charts of different sizes, and notes on the data; prints neatly to A4 PDF.
   - **Slides**: a 16:9 HTML deck with arrow-key navigation and full screen; prints one slide per PDF page.
 - **Works with other slide skills and templates**: using [frontend-slides](https://github.com/zarazhangrui/frontend-slides), another presentation skill or your company template? This skill writes the storyline and draws the charts in that deck's colors and font, and leaves the design alone. HTML decks get an embed snippet; PowerPoint, Keynote and Google Slides get transparent PNGs.
 - **17 chart types**: bar, column, line, donut, stacked column, waterfall, KPI cards, dumbbell, waffle, bullet, calendar heatmap (one row for the year), month calendar heatmap, image cards (a product wall with pictures and rankings), tile map (US states or Chinese provinces, offline, no borders), scatter, radar, table. Bars and columns also come **grouped, stacked and 100% stacked**, for comparing several numbers or the mix across items.
