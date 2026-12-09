@@ -82,7 +82,7 @@ h2.display { font-size: clamp(34px, 4.4vw, 58px); margin: 0 0 18px; max-width: 1
 /* ---------- hero ---------- */
 .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; padding: 64px 0 96px; }
 .hero h1 { font-size: clamp(42px, 5.6vw, 78px); margin: 0 0 30px; }
-:lang(zh) .hero h1 { font-size: clamp(34px, 4.3vw, 58px); }
+:lang(zh) .hero h1 { font-size: clamp(32px, 3.8vw, 52px); }
 .lede { font-size: 19px; line-height: 1.6; color: var(--ink-2); margin: 0 0 36px; max-width: 31em; }
 
 /* the collage: real pages in windows */
@@ -153,6 +153,9 @@ section.band > .wrap { padding-top: 104px; padding-bottom: 104px; border-top: 1p
 .paper-k { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
 .paper-k div { font-size: 12px; color: var(--quiet); }
 .paper-k b { display: block; font-size: 22px; color: var(--ink); letter-spacing: -0.02em; }
+/* the report's key findings, in the space left of the donut */
+.paper-f { position: absolute; left: 26px; top: 67%; width: 50%; margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.paper-f li { margin-bottom: 6px; }
 .ly.tile { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow); }
 .ly.tile .frame { height: calc(100% - 30px); }
 .ly.tile canvas { display: block; width: 100%; height: auto; }
@@ -337,6 +340,17 @@ footer .logo { color: var(--night-ink); margin-right: auto; }
   .paper-h b { font-size: 16px; }
   .paper-k b { font-size: 15px; }
   .ly.paper { padding: 14px 14px; }
+  .paper-f { left: 14px; top: 86%; font-size: 11px; width: 88%; }
+  .paper-f li:nth-child(n+3) { display: none; }
+  /* on a phone the canvas is small: two charts, bigger, and only the column chart in the report */
+  .ly.c3, .ly.w3 { display: none; }
+  .ly.c1 { left: 5%; top: 21%; width: 90%; }
+  .ly.w1 { left: 5%; top: 13%; }
+  .ly.c2 { left: 27%; top: 69%; width: 46%; }
+  .ly.w2 { left: 25%; right: auto; top: 62%; }
+  .canvas[data-step="5"] .c1 { left: 9%; top: 46%; width: 82%; }
+  .canvas[data-step="5"] .c2 { opacity: 0; }
+  .paper-k { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

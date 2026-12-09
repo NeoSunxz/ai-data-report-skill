@@ -209,7 +209,7 @@
     }
   }
   // the three charts the story picks: drawn by the skill at their card's size, small type
-  var STORY = { column: ['column', 0], bar: ['bar', 0], donut: ['donut', 1] }, RATIO = { column: 0.52, bar: 0.8, donut: 1.1 };
+  var STORY = { column: ['column', 0], bar: ['bar', 0], line: ['line', 0] }, RATIO = { column: 0.52, bar: 0.8, line: 0.72 };
   function drawStory() {
     if (!Charts) return;
     $$('canvas[data-story]').forEach(function (cv) {
@@ -220,8 +220,9 @@
       Charts[c.kind](cv.getContext('2d'), c, { bare: true, theme: theme, lang: cfg.lang, s: 2 * (w < 220 ? 0.3 : 0.38) });
     });
   }
-  function fillStory() {
-    var check = $('#story-check'), kpi = byKind.kpi && byKind.kpi[0], box = $('#story-kpi');
+  function fillStory(summary) {
+    var check = $('#story-check'), kpi = byKind.kpi && byKind.kpi[0], box = $('#story-kpi'), sum = $('#story-sum');
+    if (sum) sum.innerHTML = summary.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     if (check) check.innerHTML = totalsLine();
     if (kpi && box) box.innerHTML = kpi.rows.slice(0, 4).map(function (r) {
       var v = Math.abs(r.a) < 10 ? r.a.toFixed(2) : r.a.toFixed(1), u = r.unit || '';
@@ -248,7 +249,8 @@
     var sc = document.createElement('script'); sc.textContent = h.slice(a, z); document.head.appendChild(sc);
     Charts = window.Charts;
     // a report section is one chart or a group (charts: [...]): list every chart by kind, with its section's finding and points
-    JSON.parse(m[1]).sections.forEach(function (sec) {
+    var rd = JSON.parse(m[1]);
+    rd.sections.forEach(function (sec) {
       (sec.charts || [sec]).forEach(function (c) {
         var it = sec.charts ? Object.assign({}, c, { title: sec.title, subtitle: c.subtitle, points: sec.points }) : c;
         (byKind[c.kind] = byKind[c.kind] || []).push(it);
@@ -256,7 +258,7 @@
       });
     });
     if (!Charts || chips.some(function (c) { return !chartFor(c); })) throw new Error('missing chart data');
-    fillStory();
+    fillStory(rd.summary || []);
     themeBtns.forEach(function (b) {
       var p = Charts.palette({ theme: b.dataset.theme, lang: cfg.lang });
       b.style.background = 'linear-gradient(135deg,' + p.card + ' 50%,' + p.acc + ' 50%)';

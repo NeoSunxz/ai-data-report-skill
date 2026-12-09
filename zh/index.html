@@ -57,7 +57,7 @@
         <li><span class="no">01</span><h3>数据进来</h3><p>6 家门店一年的销售数据，365 行，原样读进来，不重新录入。</p></li>
         <li><span class="no">02</span><h3>你问一个问题</h3><p>用你自己的话问，不用知道任何图表的名字。</p></li>
         <li><span class="no">03</span><h3>先核对数字</h3><p>按月、按门店、按品类加起来必须是同一个总数。拿不准的值放进数据提醒，绝不画进图里。</p></li>
-        <li><span class="no">04</span><h3>每个问题挑一种图</h3><p>月份按时间排用柱形图，门店没有先后用条形图从大到小排，一个整体的组成用环形图。每个选择都有理由。</p></li>
+        <li><span class="no">04</span><h3>每个问题挑一种图</h3><p>月份按时间排用柱形图，门店没有先后用条形图从大到小排，渠道随时间的变化用折线图，一个渠道一条线。每个选择都有理由。</p></li>
         <li><span class="no">05</span><h3>写成报告</h3><p>一节讲一个发现，配上能说明它的几张图，每张图的大小由它要展示的内容决定。</p></li>
         <li><span class="no">06</span><h3>四种交付</h3><p>同一份数字，做成报告、幻灯片、看板图片和手机长图。</p></li>
       </ol>
@@ -66,13 +66,13 @@
         <div class="ly ask"><b>&gt;</b> 2025 年整体怎么样？<span class="caret"></span></div>
         <div class="ly note ok" id="story-check"></div>
         <div class="ly note flag">像 3/5/2025 这种日期有两种读法，不猜，列进数据提醒。</div>
-        <div class="ly paper"><div class="paper-h"><b>2025 年咖啡店经营复盘</b><span>6 家门店的销售额、门店和渠道</span></div><div class="paper-k" id="story-kpi"></div></div>
+        <div class="ly paper"><div class="paper-h"><b>2025 年咖啡店经营复盘</b><span>6 家门店的销售额、门店和渠道</span></div><div class="paper-k" id="story-kpi"></div><ol class="paper-f" id="story-sum"></ol></div>
         <div class="ly card c1"><canvas data-story="column"></canvas></div>
         <div class="ly card c2"><canvas data-story="bar"></canvas></div>
-        <div class="ly card c3"><canvas data-story="donut"></canvas></div>
+        <div class="ly card c3"><canvas data-story="line"></canvas></div>
         <div class="ly why w1">月份按时间排</div>
         <div class="ly why w2">门店没有先后，从大到小</div>
-        <div class="ly why w3">一个整体的组成</div>
+        <div class="ly why w3">随时间变化，一个渠道一条线</div>
         <div class="ly tile t1"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><div class="frame" data-frame="../examples/report.zh-CN.html" data-w="1100" data-inert></div></div>
         <div class="ly tile t2"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><div class="frame" data-frame="../examples/slides.zh-CN.html#4" data-w="1920" data-h="1080" data-inert></div></div>
         <div class="ly tile t3"><div class="bar"><i></i><i></i><i></i><span>看板</span></div><canvas data-dash="wide"></canvas></div>
