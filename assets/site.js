@@ -186,56 +186,124 @@
 
   function start() { if (started) return; started = true; ask(0); }
 
-  // ---- the scroll story: which layers each step shows; the step is the one crossing the middle of the screen ----
-  var canvasEl = $('#canvas'), storySteps = $$('.story-steps > li');
-  var SHOW = { file: [1, 2, 3], ask: [2, 3], ok: [3], flag: [3], c1: [4, 5], c2: [4, 5], c3: [4, 5], w1: [4], w2: [4], w3: [4], paper: [5], out: [6] };
+  // ---- the scroll story: a workbench pinned while the track scrolls past; the scroll position picks the step ----
+  var strack = $('#strack'), bench = $('#bench'), rail = $$('.rail li'), lines = $$('.lines p'), stepNow = 0;
+  var SCENE = { sheet: [1, 2, 3], paper: [4, 5], out: [6] };
   function setStep(n) {
-    if (!canvasEl) return;
-    canvasEl.setAttribute('data-step', n);
-    storySteps.forEach(function (li, i) { li.classList.toggle('on', i + 1 === n); });
-    Object.keys(SHOW).forEach(function (k) {
-      var el = $('.ly.' + k, canvasEl);
-      if (el) el.classList.toggle('on', SHOW[k].indexOf(n) >= 0);
+    var back = n < stepNow;
+    bench.setAttribute('data-step', n);
+    rail.forEach(function (li, i) { li.classList.toggle('on', i + 1 === n); li.classList.toggle('done', i + 1 < n); });
+    Object.keys(SCENE).forEach(function (k) { $('.sc.' + k, bench).classList.toggle('on', SCENE[k].indexOf(n) >= 0); });
+    // the log keeps what it wrote; this step's lines come in one after another
+    var k = 0;
+    lines.forEach(function (p) {
+      var s = +p.dataset.s, on = s <= n;
+      p.style.transitionDelay = on && s === n && !back && !reduce ? (0.15 + 0.32 * k++) + 's' : '0s';
+      p.classList.toggle('on', on); p.classList.toggle('past', s < n);
     });
-    if (n === 6) { frames.forEach(fitFrame); drawDash(); }
+    if (n === 2 && !back) typeQ();
+    if (n === 3) countAll($$('.ck b[data-to]', bench));
+    if (n === 5) countAll($$('.p-k b[data-to]', bench));
+    if (n === 6) { frames.forEach(function (f) { openFrame(f); fitFrame(f); }); drawDash(); }
+    if (n >= 4 && !drawn) drawStory();
+    stepNow = n;
   }
-  if (canvasEl && storySteps.length) {
-    setStep(1);
-    if ('IntersectionObserver' in window) {
-      var sio = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (e.isIntersecting) setStep(storySteps.indexOf(e.target) + 1); });
-      }, { rootMargin: '-55% 0px -40% 0px' });
-      storySteps.forEach(function (li) { sio.observe(li); });
-    }
+  function onScroll() {
+    var r = strack.getBoundingClientRect(), top = parseFloat(getComputedStyle(bench).top) || 0;
+    var range = strack.offsetHeight - bench.offsetHeight, f = Math.min(Math.max((top - r.top) / range, 0), 0.9999) * 6;
+    var n = Math.floor(f) + 1;
+    rail.forEach(function (li, i) { $('i', li).style.transform = 'scaleX(' + (i + 1 < n ? 1 : i + 1 === n ? f - i : 0) + ')'; });
+    if (n !== stepNow) setStep(n);
   }
-  // the three charts the story picks: drawn by the skill at their card's size, small type
-  var STORY = { column: ['column', 0], bar: ['bar', 0], line: ['line', 0] }, RATIO = { column: 0.52, bar: 0.8, line: 0.72 };
+  if (strack && bench) {
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () { ticking = false; onScroll(); });
+    }, { passive: true });
+    window.addEventListener('resize', onScroll);
+    onScroll();
+    // the rail's buttons jump to the start of their step
+    $$('.rail button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var top = parseFloat(getComputedStyle(bench).top) || 0, range = strack.offsetHeight - bench.offsetHeight;
+        var y = window.scrollY + strack.getBoundingClientRect().top - top + range * ((+b.dataset.go - 1) / 6 + 0.04);
+        window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+      });
+    });
+  }
+  var qTimer;
+  function typeQ() {
+    var el = $('.askbar .q'); if (!el) return;
+    var q = el.dataset.q, i = 0; clearTimeout(qTimer);
+    if (reduce) { el.textContent = q; return; }
+    (function t() { el.textContent = q.slice(0, i++); if (i <= q.length) qTimer = setTimeout(t, 45); })();
+  }
+  // numbers count up to their value: the totals in step 3, the KPI in step 5
+  function countAll(els) {
+    els.forEach(function (el) {
+      var to = +el.dataset.to, dec = +el.dataset.dec, suf = el.dataset.suf || '', t0 = null;
+      if (reduce) { el.textContent = to.toFixed(dec) + suf; return; }
+      (function f(t) {
+        if (t0 === null) t0 = t;
+        var k = Math.min((t - t0) / 1100, 1), e = 1 - Math.pow(1 - k, 3);
+        el.textContent = (to * e).toFixed(dec) + suf;
+        if (k < 1) requestAnimationFrame(f);
+      })(performance.now());
+    });
+  }
+  function fmtV(v, u) { return { to: v, dec: Math.abs(v) < 10 ? 2 : 1, suf: u ? (u.length < 2 ? u : ' ' + u) : '' }; }
+  // the three charts the report starts with, drawn by the skill to fill their boxes, small type
+  var STORY = { column: ['column', 0], bar: ['bar', 0], line: ['line', 0] }, drawn = false;
   function drawStory() {
     if (!Charts) return;
     $$('canvas[data-story]').forEach(function (cv) {
-      var key = cv.dataset.story, c = (byKind[STORY[key][0]] || [])[STORY[key][1]], w = cv.parentNode.clientWidth - 20;
-      if (!c || w < 40) return;
-      var W = Math.round(w * 2);
-      cv.width = W; cv.height = Math.round(W * RATIO[key]);
-      Charts[c.kind](cv.getContext('2d'), c, { bare: true, theme: theme, lang: cfg.lang, s: 2 * (w < 220 ? 0.3 : 0.38) });
+      var key = cv.dataset.story, c = (byKind[STORY[key][0]] || [])[STORY[key][1]], box = cv.parentNode;
+      var w = box.clientWidth - 16, h = box.clientHeight - 16;
+      if (!c || w < 40 || h < 40) return;
+      cv.width = Math.round(w * 2); cv.height = Math.round(h * 2);
+      Charts[c.kind](cv.getContext('2d'), c, { bare: true, theme: theme, lang: cfg.lang, s: 2 * (w < 260 ? 0.3 : 0.36) });
+      drawn = true;
     });
   }
-  function fillStory(summary) {
-    var check = $('#story-check'), kpi = byKind.kpi && byKind.kpi[0], sum = $('#story-sum');
-    if (sum) sum.innerHTML = summary.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
-    if (check) check.innerHTML = totalsLine();
-    if (kpi) $$('[data-kpi]').forEach(function (box) { box.innerHTML = kpi.rows.slice(0, 4).map(function (r) {
-      var v = Math.abs(r.a) < 10 ? r.a.toFixed(2) : r.a.toFixed(1), u = r.unit || '';
-      return '<div>' + esc(r.name) + '<b>' + esc(v + (u.length < 2 ? u : ' ' + u)) + '</b></div>';
-    }).join(''); });
-    drawStory();
+  function fill(key, vals) {
+    $$('[data-fill="' + key + '"]').forEach(function (el) {
+      el.textContent = el.dataset.tpl.replace(/\{(\w)\}/g, function (m, k) { return vals[k] != null ? vals[k] : m; });
+    });
   }
-  function fillFile(demoDoc) {
-    var cal = demoDoc.charts.filter(function (c) { return c.kind === 'calendar'; })[0], tb = $('#file-rows');
-    if (!cal || !tb) return;
-    tb.innerHTML = cal.rows.slice(0, 6).map(function (r) {
-      return '<tr><td>' + esc(r.name) + '</td><td>' + esc(Number(r.a).toLocaleString('en-US')) + '</td></tr>';
+  function fillStory(rd) {
+    var kpi = byKind.kpi && byKind.kpi[0], cal = (byKind.calendar || [])[0], tot = kpi.rows[0], u = tot.unit || '';
+    var sumOf = function (c) { return c ? c.rows.reduce(function (s, r) { return s + r.a; }, 0) : NaN; };
+    var cat = (byKind.donut || [])[1], months = byKind.column[0], stores = byKind.bar[0], chans = (byKind.donut || [])[0];
+    var fmt = function (v) { return v.toFixed(1) + (u.length < 2 ? u : ' ' + u); };
+    fill('shape', { d: cal ? cal.rows.length : '', s: stores.rows.length, c: chans ? chans.rows.length : '', k: cat ? cat.rows.length : '' });
+    fill('rows', { d: cal ? cal.rows.length : '' });
+    [['m', months], ['s', stores], ['k', cat]].forEach(function (x) {
+      if (!x[1]) return;
+      var v = sumOf(x[1]);
+      fill('sum-' + x[0], { n: x[1].rows.length, v: fmt(v) });
+      fill('sum-' + x[0] + '-n', { n: x[1].rows.length });
+      $$('[data-fill="sum-' + x[0] + '-v"]').forEach(function (b) { var o = fmtV(v, u); b.dataset.to = o.to; b.dataset.dec = 1; b.dataset.suf = o.suf; b.textContent = fmt(v); });
+    });
+    var charts = rd.sections.reduce(function (n, sec) { return n + (sec.charts ? sec.charts.length : 1); }, 0);
+    fill('size', { n: rd.sections.length, c: charts });
+    var sum = $('#story-sum');
+    if (sum) sum.innerHTML = (rd.summary || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    var rows = kpi.rows.slice(0, 4);
+    var box = $('#story-kpi');
+    if (box) box.innerHTML = rows.map(function (r) {
+      var o = fmtV(r.a, r.unit);
+      return '<div>' + esc(r.name) + '<b data-to="' + o.to + '" data-dec="' + o.dec + '" data-suf="' + esc(o.suf) + '">' + esc(o.to.toFixed(o.dec) + o.suf) + '</b></div>';
     }).join('');
+    $$('[data-kpi]').forEach(function (b) {
+      b.innerHTML = rows.map(function (r) { var o = fmtV(r.a, r.unit); return '<div>' + esc(r.name) + '<b>' + esc(o.to.toFixed(o.dec) + o.suf) + '</b></div>'; }).join('');
+    });
+    var tb = $('#file-rows'), loc = cfg.lang === 'zh' ? 'zh-CN' : 'en-US';
+    if (cal && tb) tb.innerHTML = cal.rows.slice(0, 24).map(function (r) {
+      var d = new Date(r.name + 'T12:00:00');
+      return '<tr><td>' + esc(r.name) + '</td><td>' + esc(d.toLocaleDateString(loc, { weekday: 'short' })) + '</td><td>' + esc(Number(r.a).toLocaleString('en-US')) + '</td></tr>';
+    }).join('');
+    drawStory();
   }
   function esc(t) {
     var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -258,7 +326,7 @@
       });
     });
     if (!Charts || chips.some(function (c) { return !chartFor(c); })) throw new Error('missing chart data');
-    fillStory(rd.summary || []);
+    fillStory(rd);
     themeBtns.forEach(function (b) {
       var p = Charts.palette({ theme: b.dataset.theme, lang: cfg.lang });
       b.style.background = 'linear-gradient(135deg,' + p.card + ' 50%,' + p.acc + ' 50%)';
@@ -276,7 +344,6 @@
     } else start();
     return fetch(cfg.demo).then(function (r) { return r.text(); }).then(function (h) {
       demo = JSON.parse(h.match(/var DOC = (\{[\s\S]*?\n\});/)[1]);
-      fillFile(demo);
       drawDash(); drawOne();
     }, function () {});
   }).catch(function () {

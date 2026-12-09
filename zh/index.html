@@ -52,32 +52,56 @@
   <div class="wrap">
     <span class="tag t-green">它怎么工作</span>
     <h2 class="display" id="story-h"><span class="l1">从一张表格，</span> <em class="l2">到一份能核对的报告。</em></h2>
-    <div class="story">
-      <ol class="story-steps">
-        <li><span class="no">01</span><h3>数据进来</h3><p>6 家门店一年的销售数据，365 行，原样读进来，不重新录入。</p></li>
-        <li><span class="no">02</span><h3>你问一个问题</h3><p>用你自己的话问，不用知道任何图表的名字。</p></li>
-        <li><span class="no">03</span><h3>先核对数字</h3><p>按月、按门店、按品类加起来必须是同一个总数。拿不准的值放进数据提醒，绝不画进图里。</p></li>
-        <li><span class="no">04</span><h3>每个问题挑一种图</h3><p>月份按时间排用柱形图，门店没有先后用条形图从大到小排，渠道随时间的变化用折线图，一个渠道一条线。每个选择都有理由。</p></li>
-        <li><span class="no">05</span><h3>写成报告</h3><p>一节讲一个发现，配上能说明它的几张图，每张图的大小由它要展示的内容决定。</p></li>
-        <li><span class="no">06</span><h3>四种交付</h3><p>同一份数字，四种交付，挑一种或全都要。</p><ol class="hand"><li><b>报告</b>长页面，结论在前，可打印成 A4</li><li><b>幻灯片</b>1920×1080，一页讲一个结论；方向键翻页，打印一页一张</li><li><b>看板</b>一张 16:9 图片，放主要图表</li><li><b>手机长图</b>宽 1080，适合手机和聊天里看</li></ol></li>
-      </ol>
-      <div class="canvas" id="canvas" data-step="1" aria-hidden="true">
-        <div class="ly file"><div class="bar"><i></i><i></i><i></i><span>咖啡店_2025.xlsx</span></div><table><thead><tr><th>日期</th><th>销售额（元）</th></tr></thead><tbody id="file-rows"></tbody></table><p class="more">… 共 365 行</p></div>
-        <div class="ly ask"><b>&gt;</b> 2025 年整体怎么样？<span class="caret"></span></div>
-        <div class="ly note ok" id="story-check"></div>
-        <div class="ly note flag">像 3/5/2025 这种日期有两种读法，不猜，列进数据提醒。</div>
-        <div class="ly paper"><div class="paper-h"><b>2025 年咖啡店经营复盘</b><span>6 家门店的销售额、门店和渠道</span></div><div class="paper-k" id="story-kpi" data-kpi></div><ol class="paper-f" id="story-sum"></ol></div>
-        <div class="ly card c1"><canvas data-story="column"></canvas></div>
-        <div class="ly card c2"><canvas data-story="bar"></canvas></div>
-        <div class="ly card c3"><canvas data-story="line"></canvas></div>
-        <div class="ly why w1">月份按时间排</div>
-        <div class="ly why w2">门店没有先后，从大到小</div>
-        <div class="ly why w3">随时间变化，一个渠道一条线</div>
-        <div class="ly out">
-          <div class="tile o1"><div class="bar"><i></i><i></i><i></i><span>report.html</span><em>A4 · PDF</em></div><div class="frame" data-frame="../examples/report.zh-CN.html" data-w="1000" data-inert></div></div>
-          <div class="tile o2"><div class="bar"><i></i><i></i><i></i><span>slides.html</span><em>1920×1080</em></div><div class="frame" data-frame="../examples/slides.zh-CN.html#4" data-w="1920" data-h="1080" data-inert></div></div>
-          <div class="tile o3"><div class="bar"><i></i><i></i><i></i><span>看板.png</span><em>16:9 PNG</em></div><canvas data-dash="wide"></canvas></div>
-          <div class="o4"><div class="tile ph-tile"><div class="ph"><canvas data-dash="long"></canvas></div></div><div class="tile same"><div class="bar"><span>一套数字</span></div><div class="same-k" data-kpi></div></div></div>
+    <ol class="sr"><li>数据进来. 6 家门店一年的销售数据，365 行，原样读进来，不重新录入。</li><li>你问一个问题. 用你自己的话问，不用知道任何图表的名字。</li><li>先核对数字. 按月、按门店、按品类加起来必须是同一个总数。拿不准的值放进数据提醒，绝不画进图里。</li><li>每个问题挑一种图. 月份按时间排用柱形图，门店没有先后用条形图从大到小排，渠道随时间的变化用折线图，一个渠道一条线。每个选择都有理由。</li><li>写成报告. 一节讲一个发现，配上能说明它的几张图，每张图的大小由它要展示的内容决定。</li><li>四种交付. 同一份数字，四种交付，挑一种或全都要。</li></ol>
+    <div class="strack" id="strack">
+      <div class="bench" id="bench" data-step="1">
+        <ol class="rail"><li><button type="button" data-go="1"><span>01</span>数据</button><i></i></li><li><button type="button" data-go="2"><span>02</span>提问</button><i></i></li><li><button type="button" data-go="3"><span>03</span>核对</button><i></i></li><li><button type="button" data-go="4"><span>04</span>选图</button><i></i></li><li><button type="button" data-go="5"><span>05</span>成文</button><i></i></li><li><button type="button" data-go="6"><span>06</span>交付</button><i></i></li></ol>
+        <div class="bench-in" aria-hidden="true">
+          <div class="log">
+            <div class="bar"><i></i><i></i><i></i><span>agent · data-report</span></div>
+            <div class="lines">
+            <p data-s="1" class="cmd">读取 咖啡店_2025.xlsx</p>
+            <p data-s="1"><span data-fill="shape" data-tpl="{d} 行 · {s} 家门店 · {c} 个渠道 · {k} 个品类"></span></p>
+            <p data-s="1" class="dim">2025 年，附 2024 年做对比</p>
+            <p data-s="2" class="ask">&gt; 2025 年整体怎么样？</p>
+            <p data-s="2" class="dim">→ 按月、门店、渠道、品类看，最后看利润</p>
+            <p data-s="3" class="ok"><i>✓</i><span data-fill="sum-m" data-tpl="{n} 个月加起来 {v}"></span></p>
+            <p data-s="3" class="ok"><i>✓</i><span data-fill="sum-s" data-tpl="{n} 家门店加起来 {v}"></span></p>
+            <p data-s="3" class="ok"><i>✓</i><span data-fill="sum-k" data-tpl="{n} 个品类加起来 {v}"></span></p>
+            <p data-s="3" class="bad"><i>✕</i>3/5/2025 有两种读法 → 列进数据提醒</p>
+            <p data-s="4" class="pick">月份有先后 → 柱形图</p>
+            <p data-s="4" class="pick">门店没有先后 → 条形图，从大到小</p>
+            <p data-s="4" class="pick">渠道随时间变化 → 一个渠道一条线</p>
+            <p data-s="5">先写结论，再放能说明它的图</p>
+            <p data-s="5"><span data-fill="size" data-tpl="{n} 节 · {c} 张图"></span></p>
+            <p data-s="5" class="ok"><i>✓</i>文中每个百分比都对得上图</p>
+            <p data-s="6" class="file">→ report.html · slides.html</p>
+            <p data-s="6" class="file">→ 看板.png · 手机长图.png</p>
+            </div>
+          </div>
+          <div class="pane">
+            <div class="sc sheet">
+              <div class="askbar"><b>&gt;</b> <span class="q" data-q="2025 年整体怎么样？"></span><span class="caret"></span></div>
+              <div class="xl"><div class="bar"><i></i><i></i><i></i><span>咖啡店_2025.xlsx</span></div><div class="tw"><table><thead><tr><th>日期</th><th>星期</th><th>销售额（元）</th></tr></thead><tbody id="file-rows"></tbody></table></div><p class="more"><span data-fill="rows" data-tpl="… 共 {d} 行"></span></p></div>
+              <div class="checks"><div class="ck-h">三种加法，一个总数</div><div class="ck"><span data-fill="sum-m-n" data-tpl="{n} 个月"></span><b data-fill="sum-m-v">0</b><i>✓</i></div><div class="ck"><span data-fill="sum-s-n" data-tpl="{n} 家门店"></span><b data-fill="sum-s-v">0</b><i>✓</i></div><div class="ck"><span data-fill="sum-k-n" data-tpl="{n} 个品类"></span><b data-fill="sum-k-v">0</b><i>✓</i></div><p class="flag">3/5/2025 可能是 3 月 5 日，也可能是 5 月 3 日。不猜，列进数据提醒，不画进图里。</p></div>
+            </div>
+            <div class="sc paper">
+              <div class="p-h"><b>2025 年咖啡店经营复盘</b><span>6 家门店的销售额、门店和渠道</span></div>
+              <div class="p-k" id="story-kpi"></div>
+              <div class="p-g">
+                <figure class="fg f1"><em class="why">月份按时间排</em><canvas data-story="column"></canvas></figure>
+                <figure class="fg f2"><em class="why">门店没有先后，从大到小</em><canvas data-story="bar"></canvas></figure>
+                <figure class="fg f3"><em class="why">随时间变化，一个渠道一条线</em><canvas data-story="line"></canvas></figure>
+                <ol class="p-f" id="story-sum"></ol>
+              </div>
+            </div>
+            <div class="sc out">
+              <div class="tile o1"><div class="bar"><i></i><i></i><i></i><span>report.html</span><em>A4 · PDF</em></div><div class="frame" data-frame="../examples/report.zh-CN.html" data-w="1000" data-inert></div></div>
+              <div class="tile o2"><div class="bar"><i></i><i></i><i></i><span>slides.html</span><em>1920×1080</em></div><div class="frame" data-frame="../examples/slides.zh-CN.html#4" data-w="1920" data-h="1080" data-inert></div></div>
+              <div class="tile o3"><div class="bar"><i></i><i></i><i></i><span>看板.png</span><em>16:9 PNG</em></div><canvas data-dash="wide"></canvas></div>
+              <div class="o4"><div class="tile ph-tile"><div class="ph"><canvas data-dash="long"></canvas></div></div><div class="tile same"><div class="bar"><span>一套数字</span></div><div class="same-k" data-kpi></div></div></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

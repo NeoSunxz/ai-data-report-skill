@@ -54,32 +54,56 @@
   <div class="wrap">
     <span class="tag t-green">How it works</span>
     <h2 class="display" id="story-h"><span class="l1">From a spreadsheet</span> <em class="l2">to a report you can check.</em></h2>
-    <div class="story">
-      <ol class="story-steps">
-        <li><span class="no">01</span><h3>Your data comes in</h3><p>A year of sales from six stores: 365 rows, read as they are, not retyped.</p></li>
-        <li><span class="no">02</span><h3>You ask a question</h3><p>In your own words. You don't need to know any chart names.</p></li>
-        <li><span class="no">03</span><h3>It checks the numbers first</h3><p>Months, stores and categories must add up to the same total. A value it can't read for sure goes in a data notes box, never into a chart.</p></li>
-        <li><span class="no">04</span><h3>It picks a chart for each question</h3><p>Months in order get columns, stores get ranked bars, channels over time get one line each. Every choice has a reason.</p></li>
-        <li><span class="no">05</span><h3>It writes the report</h3><p>One finding per section, backed by the charts that show it, each sized by what it shows.</p></li>
-        <li><span class="no">06</span><h3>Four things to hand over</h3><p>The same numbers, four ways. Pick one or take all four.</p><ol class="hand"><li><b>Report</b> a long page with findings first; prints to A4</li><li><b>Slides</b> 1920×1080, one finding per slide; arrow keys, prints one slide a page</li><li><b>Dashboard</b> one 16:9 image of the main charts</li><li><b>Long image</b> 1080 wide, for phones and chat</li></ol></li>
-      </ol>
-      <div class="canvas" id="canvas" data-step="1" aria-hidden="true">
-        <div class="ly file"><div class="bar"><i></i><i></i><i></i><span>coffee_shop_2025.xlsx</span></div><table><thead><tr><th>Date</th><th>Sales ($)</th></tr></thead><tbody id="file-rows"></tbody></table><p class="more">… 365 rows</p></div>
-        <div class="ly ask"><b>&gt;</b> How did 2025 go?<span class="caret"></span></div>
-        <div class="ly note ok" id="story-check"></div>
-        <div class="ly note flag">Dates like 3/5/2025 can be read two ways. They go in the data notes, not into a chart.</div>
-        <div class="ly paper"><div class="paper-h"><b>2025 coffee shop review</b><span>Sales, stores and channels across 6 stores</span></div><div class="paper-k" id="story-kpi" data-kpi></div><ol class="paper-f" id="story-sum"></ol></div>
-        <div class="ly card c1"><canvas data-story="column"></canvas></div>
-        <div class="ly card c2"><canvas data-story="bar"></canvas></div>
-        <div class="ly card c3"><canvas data-story="line"></canvas></div>
-        <div class="ly why w1">Months stay in order</div>
-        <div class="ly why w2">Stores have no order: largest first</div>
-        <div class="ly why w3">Channels over time: one line each</div>
-        <div class="ly out">
-          <div class="tile o1"><div class="bar"><i></i><i></i><i></i><span>report.html</span><em>A4 · PDF</em></div><div class="frame" data-frame="examples/report.html" data-w="1000" data-inert></div></div>
-          <div class="tile o2"><div class="bar"><i></i><i></i><i></i><span>slides.html</span><em>1920×1080</em></div><div class="frame" data-frame="examples/slides.html#4" data-w="1920" data-h="1080" data-inert></div></div>
-          <div class="tile o3"><div class="bar"><i></i><i></i><i></i><span>dashboard.png</span><em>16:9 PNG</em></div><canvas data-dash="wide"></canvas></div>
-          <div class="o4"><div class="tile ph-tile"><div class="ph"><canvas data-dash="long"></canvas></div></div><div class="tile same"><div class="bar"><span>One set of numbers</span></div><div class="same-k" data-kpi></div></div></div>
+    <ol class="sr"><li>Your data comes in. A year of sales from six stores: 365 rows, read as they are, not retyped.</li><li>You ask a question. In your own words. You don't need to know any chart names.</li><li>It checks the numbers first. Months, stores and categories must add up to the same total. A value it can't read for sure goes in a data notes box, never into a chart.</li><li>It picks a chart for each question. Months in order get columns, stores get ranked bars, channels over time get one line each. Every choice has a reason.</li><li>It writes the report. One finding per section, backed by the charts that show it, each sized by what it shows.</li><li>Four things to hand over. The same numbers, four ways. Pick one or take all four.</li></ol>
+    <div class="strack" id="strack">
+      <div class="bench" id="bench" data-step="1">
+        <ol class="rail"><li><button type="button" data-go="1"><span>01</span>Data</button><i></i></li><li><button type="button" data-go="2"><span>02</span>Question</button><i></i></li><li><button type="button" data-go="3"><span>03</span>Check</button><i></i></li><li><button type="button" data-go="4"><span>04</span>Charts</button><i></i></li><li><button type="button" data-go="5"><span>05</span>Write</button><i></i></li><li><button type="button" data-go="6"><span>06</span>Hand over</button><i></i></li></ol>
+        <div class="bench-in" aria-hidden="true">
+          <div class="log">
+            <div class="bar"><i></i><i></i><i></i><span>agent · data-report</span></div>
+            <div class="lines">
+            <p data-s="1" class="cmd">read coffee_shop_2025.xlsx</p>
+            <p data-s="1"><span data-fill="shape" data-tpl="{d} rows · {s} stores · {c} channels · {k} categories"></span></p>
+            <p data-s="1" class="dim">2025, with 2024 to compare against</p>
+            <p data-s="2" class="ask">&gt; How did 2025 go?</p>
+            <p data-s="2" class="dim">→ by month, store, channel and category; then profit</p>
+            <p data-s="3" class="ok"><i>✓</i><span data-fill="sum-m" data-tpl="{n} months add up to {v}"></span></p>
+            <p data-s="3" class="ok"><i>✓</i><span data-fill="sum-s" data-tpl="{n} stores add up to {v}"></span></p>
+            <p data-s="3" class="ok"><i>✓</i><span data-fill="sum-k" data-tpl="{n} categories add up to {v}"></span></p>
+            <p data-s="3" class="bad"><i>✕</i>3/5/2025 reads two ways → data notes</p>
+            <p data-s="4" class="pick">months, in order → columns</p>
+            <p data-s="4" class="pick">stores, no order → bars, largest first</p>
+            <p data-s="4" class="pick">channels over time → one line each</p>
+            <p data-s="5">findings first, then the charts behind them</p>
+            <p data-s="5"><span data-fill="size" data-tpl="{n} sections · {c} charts"></span></p>
+            <p data-s="5" class="ok"><i>✓</i>every % in the text matches a chart</p>
+            <p data-s="6" class="file">→ report.html · slides.html</p>
+            <p data-s="6" class="file">→ dashboard.png · long.png</p>
+            </div>
+          </div>
+          <div class="pane">
+            <div class="sc sheet">
+              <div class="askbar"><b>&gt;</b> <span class="q" data-q="How did 2025 go?"></span><span class="caret"></span></div>
+              <div class="xl"><div class="bar"><i></i><i></i><i></i><span>coffee_shop_2025.xlsx</span></div><div class="tw"><table><thead><tr><th>Date</th><th>Day</th><th>Sales ($)</th></tr></thead><tbody id="file-rows"></tbody></table></div><p class="more"><span data-fill="rows" data-tpl="… {d} rows"></span></p></div>
+              <div class="checks"><div class="ck-h">Three ways to add it up</div><div class="ck"><span data-fill="sum-m-n" data-tpl="{n} months"></span><b data-fill="sum-m-v">0</b><i>✓</i></div><div class="ck"><span data-fill="sum-s-n" data-tpl="{n} stores"></span><b data-fill="sum-s-v">0</b><i>✓</i></div><div class="ck"><span data-fill="sum-k-n" data-tpl="{n} categories"></span><b data-fill="sum-k-v">0</b><i>✓</i></div><p class="flag">3/5/2025 could be March 5 or May 3. It goes in the data notes, not into a chart.</p></div>
+            </div>
+            <div class="sc paper">
+              <div class="p-h"><b>2025 coffee shop review</b><span>Sales, stores and channels across 6 stores</span></div>
+              <div class="p-k" id="story-kpi"></div>
+              <div class="p-g">
+                <figure class="fg f1"><em class="why">Months stay in order</em><canvas data-story="column"></canvas></figure>
+                <figure class="fg f2"><em class="why">Stores have no order: largest first</em><canvas data-story="bar"></canvas></figure>
+                <figure class="fg f3"><em class="why">Channels over time: one line each</em><canvas data-story="line"></canvas></figure>
+                <ol class="p-f" id="story-sum"></ol>
+              </div>
+            </div>
+            <div class="sc out">
+              <div class="tile o1"><div class="bar"><i></i><i></i><i></i><span>report.html</span><em>A4 · PDF</em></div><div class="frame" data-frame="examples/report.html" data-w="1000" data-inert></div></div>
+              <div class="tile o2"><div class="bar"><i></i><i></i><i></i><span>slides.html</span><em>1920×1080</em></div><div class="frame" data-frame="examples/slides.html#4" data-w="1920" data-h="1080" data-inert></div></div>
+              <div class="tile o3"><div class="bar"><i></i><i></i><i></i><span>dashboard.png</span><em>16:9 PNG</em></div><canvas data-dash="wide"></canvas></div>
+              <div class="o4"><div class="tile ph-tile"><div class="ph"><canvas data-dash="long"></canvas></div></div><div class="tile same"><div class="bar"><span>One set of numbers</span></div><div class="same-k" data-kpi></div></div></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
