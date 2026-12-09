@@ -59,24 +59,26 @@
         <li><span class="no">03</span><h3>先核对数字</h3><p>按月、按门店、按品类加起来必须是同一个总数。拿不准的值放进数据提醒，绝不画进图里。</p></li>
         <li><span class="no">04</span><h3>每个问题挑一种图</h3><p>月份按时间排用柱形图，门店没有先后用条形图从大到小排，渠道随时间的变化用折线图，一个渠道一条线。每个选择都有理由。</p></li>
         <li><span class="no">05</span><h3>写成报告</h3><p>一节讲一个发现，配上能说明它的几张图，每张图的大小由它要展示的内容决定。</p></li>
-        <li><span class="no">06</span><h3>四种交付</h3><p>同一份数字，做成报告、幻灯片、看板图片和手机长图。</p></li>
+        <li><span class="no">06</span><h3>四种交付</h3><p>同一份数字，四种交付，挑一种或全都要。</p><ol class="hand"><li><b>报告</b>长页面，结论在前，可打印成 A4</li><li><b>幻灯片</b>1920×1080，一页讲一个结论；方向键翻页，打印一页一张</li><li><b>看板</b>一张 16:9 图片，放主要图表</li><li><b>手机长图</b>宽 1080，适合手机和聊天里看</li></ol></li>
       </ol>
       <div class="canvas" id="canvas" data-step="1" aria-hidden="true">
         <div class="ly file"><div class="bar"><i></i><i></i><i></i><span>咖啡店_2025.xlsx</span></div><table><thead><tr><th>日期</th><th>销售额（元）</th></tr></thead><tbody id="file-rows"></tbody></table><p class="more">… 共 365 行</p></div>
         <div class="ly ask"><b>&gt;</b> 2025 年整体怎么样？<span class="caret"></span></div>
         <div class="ly note ok" id="story-check"></div>
         <div class="ly note flag">像 3/5/2025 这种日期有两种读法，不猜，列进数据提醒。</div>
-        <div class="ly paper"><div class="paper-h"><b>2025 年咖啡店经营复盘</b><span>6 家门店的销售额、门店和渠道</span></div><div class="paper-k" id="story-kpi"></div><ol class="paper-f" id="story-sum"></ol></div>
+        <div class="ly paper"><div class="paper-h"><b>2025 年咖啡店经营复盘</b><span>6 家门店的销售额、门店和渠道</span></div><div class="paper-k" id="story-kpi" data-kpi></div><ol class="paper-f" id="story-sum"></ol></div>
         <div class="ly card c1"><canvas data-story="column"></canvas></div>
         <div class="ly card c2"><canvas data-story="bar"></canvas></div>
         <div class="ly card c3"><canvas data-story="line"></canvas></div>
         <div class="ly why w1">月份按时间排</div>
         <div class="ly why w2">门店没有先后，从大到小</div>
         <div class="ly why w3">随时间变化，一个渠道一条线</div>
-        <div class="ly tile t1"><div class="bar"><i></i><i></i><i></i><span>report.html</span></div><div class="frame" data-frame="../examples/report.zh-CN.html" data-w="1100" data-inert></div></div>
-        <div class="ly tile t2"><div class="bar"><i></i><i></i><i></i><span>slides.html</span></div><div class="frame" data-frame="../examples/slides.zh-CN.html#4" data-w="1920" data-h="1080" data-inert></div></div>
-        <div class="ly tile t3"><div class="bar"><i></i><i></i><i></i><span>看板</span></div><canvas data-dash="wide"></canvas></div>
-        <div class="ly tile t4"><div class="ph"><canvas data-dash="long"></canvas></div></div>
+        <div class="ly out">
+          <div class="tile o1"><div class="bar"><i></i><i></i><i></i><span>report.html</span><em>A4 · PDF</em></div><div class="frame" data-frame="../examples/report.zh-CN.html" data-w="1000" data-inert></div></div>
+          <div class="tile o2"><div class="bar"><i></i><i></i><i></i><span>slides.html</span><em>1920×1080</em></div><div class="frame" data-frame="../examples/slides.zh-CN.html#4" data-w="1920" data-h="1080" data-inert></div></div>
+          <div class="tile o3"><div class="bar"><i></i><i></i><i></i><span>看板.png</span><em>16:9 PNG</em></div><canvas data-dash="wide"></canvas></div>
+          <div class="o4"><div class="tile ph-tile"><div class="ph"><canvas data-dash="long"></canvas></div></div><div class="tile same"><div class="bar"><span>一套数字</span></div><div class="same-k" data-kpi></div></div></div>
+        </div>
       </div>
     </div>
   </div>

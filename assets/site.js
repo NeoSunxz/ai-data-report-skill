@@ -187,8 +187,8 @@
   function start() { if (started) return; started = true; ask(0); }
 
   // ---- the scroll story: which layers each step shows; the step is the one crossing the middle of the screen ----
-  var canvasEl = $('#canvas'), storySteps = $$('.story-steps li');
-  var SHOW = { file: [1, 2, 3], ask: [2, 3], ok: [3], flag: [3], c1: [4, 5], c2: [4, 5], c3: [4, 5], w1: [4], w2: [4], w3: [4], paper: [5], t1: [6], t2: [6], t3: [6], t4: [6] };
+  var canvasEl = $('#canvas'), storySteps = $$('.story-steps > li');
+  var SHOW = { file: [1, 2, 3], ask: [2, 3], ok: [3], flag: [3], c1: [4, 5], c2: [4, 5], c3: [4, 5], w1: [4], w2: [4], w3: [4], paper: [5], out: [6] };
   function setStep(n) {
     if (!canvasEl) return;
     canvasEl.setAttribute('data-step', n);
@@ -221,13 +221,13 @@
     });
   }
   function fillStory(summary) {
-    var check = $('#story-check'), kpi = byKind.kpi && byKind.kpi[0], box = $('#story-kpi'), sum = $('#story-sum');
+    var check = $('#story-check'), kpi = byKind.kpi && byKind.kpi[0], sum = $('#story-sum');
     if (sum) sum.innerHTML = summary.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     if (check) check.innerHTML = totalsLine();
-    if (kpi && box) box.innerHTML = kpi.rows.slice(0, 4).map(function (r) {
+    if (kpi) $$('[data-kpi]').forEach(function (box) { box.innerHTML = kpi.rows.slice(0, 4).map(function (r) {
       var v = Math.abs(r.a) < 10 ? r.a.toFixed(2) : r.a.toFixed(1), u = r.unit || '';
       return '<div>' + esc(r.name) + '<b>' + esc(v + (u.length < 2 ? u : ' ' + u)) + '</b></div>';
-    }).join('');
+    }).join(''); });
     drawStory();
   }
   function fillFile(demoDoc) {

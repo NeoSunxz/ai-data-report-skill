@@ -110,14 +110,14 @@ section.band > .wrap { padding-top: 104px; padding-bottom: 104px; border-top: 1p
 /* ---------- the scroll story: steps on the left, one canvas that rebuilds itself on the right ---------- */
 .story { display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); gap: 56px; align-items: start; }
 .story-steps { list-style: none; margin: 0; padding: 0; }
-.story-steps li { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; opacity: .32; transition: opacity .35s; }
-.story-steps li.on { opacity: 1; }
-.story-steps li:first-child { min-height: 52vh; justify-content: flex-start; padding-top: 8vh; }
-.story-steps li:last-child { min-height: 80vh; }
+.story-steps > li { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; opacity: .32; transition: opacity .35s; }
+.story-steps > li.on { opacity: 1; }
+.story-steps > li:first-child { min-height: 52vh; justify-content: flex-start; padding-top: 8vh; }
+.story-steps > li:last-child { min-height: 80vh; }
 .story-steps .no { font: 500 13px var(--mono); color: var(--quiet); letter-spacing: .06em; margin-bottom: 10px; }
 .story-steps h3 { font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 10px; font-weight: 720; }
 .story-steps p { margin: 0; color: var(--ink-2); font-size: 17px; max-width: 26em; }
-.canvas { position: sticky; top: 11vh; height: 78vh; min-height: 520px; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden;
+.canvas { position: sticky; top: max(11vh, calc(50vh - 380px)); height: 78vh; min-height: 520px; max-height: 760px; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden;
   background-color: #FDFCF9; background-image: radial-gradient(#D9D5CA 1px, transparent 1.2px); background-size: 16px 16px; box-shadow: var(--shadow); }
 /* layers: each step shows some of them, in its own place; changing step moves them */
 .ly { position: absolute; opacity: 0; transform: translateY(16px) scale(.97); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1), left .6s cubic-bezier(.2,.7,.2,1), top .6s cubic-bezier(.2,.7,.2,1), width .6s cubic-bezier(.2,.7,.2,1); pointer-events: none; }
@@ -156,14 +156,34 @@ section.band > .wrap { padding-top: 104px; padding-bottom: 104px; border-top: 1p
 /* the report's key findings, in the space left of the donut */
 .paper-f { position: absolute; left: 26px; top: 67%; width: 50%; margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
 .paper-f li { margin-bottom: 6px; }
-.ly.tile { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow); }
-.ly.tile .frame { height: calc(100% - 30px); }
-.ly.tile canvas { display: block; width: 100%; height: auto; }
-.ly.t1 { left: 4%; top: 4%; width: 44%; height: 50%; }
-.ly.t2 { left: 52%; top: 4%; width: 44%; height: 34%; }
-.ly.t3 { left: 52%; top: 42%; width: 44%; height: 30%; }
-.ly.t4 { left: 18%; top: 58%; width: 18%; height: 38%; background: var(--ink); padding: 5px; border-radius: 16px; border: 0; }
-.ly.t4 .ph { border-radius: 12px; }
+/* step 6: the four outputs packed edge to edge. The report takes the tall left column; slides and the dashboard
+   keep 16:9 on the right, narrowed when the canvas is short so the phone and the numbers card still fit below */
+.canvas { container-type: size; }
+.ly.out { inset: 14px; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) min(50%, calc((100cqh - 28px - 230px) / 1.125));
+  grid-template-rows: auto auto minmax(0, 1fr); }
+.out .tile { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow); min-height: 0;
+  opacity: 0; transform: translateY(14px); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+.ly.out.on .tile { opacity: 1; transform: none; }
+.ly.out.on .o2 { transition-delay: .08s; } .ly.out.on .o3 { transition-delay: .16s; }
+.ly.out.on .ph-tile { transition-delay: .24s; } .ly.out.on .same { transition-delay: .32s; }
+.out .bar em { margin-left: auto; font: 500 10.5px var(--mono); font-style: normal; color: var(--quiet); letter-spacing: .03em; white-space: nowrap; }
+.out .o1 { grid-row: 1 / 4; display: flex; flex-direction: column; }
+.out .o1 .frame { flex: 1; }
+.out .o2 .frame { aspect-ratio: 16 / 9; }
+.out canvas { display: block; width: 100%; height: auto; }
+.out .o4 { display: flex; gap: 12px; min-height: 0; }
+.out .ph-tile { height: 100%; aspect-ratio: 9 / 18; max-width: 46%; flex: none; background: var(--ink); padding: 4px; border-radius: 14px; border: 0; }
+.out .ph-tile .ph { border-radius: 10px; }
+.out .same { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.out .same .bar span { margin-left: 0; font-family: var(--sans); font-weight: 650; font-size: 12.5px; color: var(--ink); }
+.same-k { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 4px 12px 8px; min-height: 0; }
+.same-k div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 3px 0; border-bottom: 1px dashed #E6E2D8; font-size: 11.5px; line-height: 1.3; color: var(--quiet); }
+.same-k div:last-child { border-bottom: 0; }
+.same-k b { font-size: 15px; color: var(--ink); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hand { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: h; max-width: 28em; }
+.hand li { counter-increment: h; display: grid; grid-template-columns: 30px minmax(0, 1fr); padding: 9px 0; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.hand li::before { content: "0" counter(h); font: 500 12px/1.9 var(--mono); color: var(--quiet); grid-row: 1 / 3; }
+.hand b { color: var(--ink); font-weight: 650; }
 /* step positions: things move as the story goes on */
 .canvas[data-step="2"] .file, .canvas[data-step="3"] .file { left: 4%; top: 6%; width: 40%; }
 .canvas[data-step="3"] .ask { left: 48%; top: 6%; }
@@ -298,8 +318,8 @@ footer .logo { color: var(--night-ink); margin-right: auto; }
   /* the story: the canvas sticks at the top, the steps scroll up underneath it */
   .story { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .canvas { order: -1; top: 8px; height: 54vh; min-height: 340px; z-index: 2; }
-  .story-steps li, .story-steps li:first-child { min-height: 62vh; justify-content: flex-start; padding-top: 6vh; }
-  .story-steps li:last-child { min-height: 70vh; }
+  .story-steps > li, .story-steps > li:first-child { min-height: 62vh; justify-content: flex-start; padding-top: 6vh; }
+  .story-steps > li:last-child { min-height: 70vh; }
 }
 @media (max-width: 640px) {
   body { font-size: 16px; }
@@ -351,9 +371,17 @@ footer .logo { color: var(--night-ink); margin-right: auto; }
   .canvas[data-step="5"] .c1 { left: 9%; top: 46%; width: 82%; }
   .canvas[data-step="5"] .c2 { opacity: 0; }
   .paper-k { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .ly.out { inset: 10px; gap: 8px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .out .o1 { grid-row: 2; }
+  .out .o2 { grid-column: 1 / 3; }
+  .out .o3, .out .same { display: none; }
+  .out .o4 { grid-row: 2; grid-column: 2; justify-content: center; }
+  .out .bar em { display: none; }
+  .hand { margin-top: 12px; }
+  .hand li { font-size: 13.5px; padding: 6px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .caret { animation: none; }
-  .page, .ly, .story-steps li { transition: none; }
+  .page, .ly, .story-steps > li { transition: none; }
 }
