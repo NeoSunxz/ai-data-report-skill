@@ -50,14 +50,14 @@
 
 <section class="band story-band" id="story" aria-labelledby="story-h">
   <div class="wrap">
-    <span class="tag t-green">它怎么工作</span>
-    <h2 class="display" id="story-h"><span class="l1">从一张表格，</span> <em class="l2">到一份能核对的报告。</em></h2>
-    <ol class="sr"><li>数据进来. 6 家门店一年的销售数据，365 行，原样读进来，不重新录入。</li><li>你问一个问题. 用你自己的话问，不用知道任何图表的名字。</li><li>先核对数字. 按月、按门店、按品类加起来必须是同一个总数。拿不准的值放进数据提醒，绝不画进图里。</li><li>每个问题挑一种图. 月份按时间排用柱形图，门店没有先后用条形图从大到小排，渠道随时间的变化用折线图，一个渠道一条线。每个选择都有理由。</li><li>写成报告. 一节讲一个发现，配上能说明它的几张图，每张图的大小由它要展示的内容决定。</li><li>四种交付. 同一份数字，四种交付，挑一种或全都要。</li></ol>
     <div class="strack" id="strack">
+      <div class="pin">
+        <header class="head"><span class="tag t-green">它怎么工作</span><h2 class="display" id="story-h"><span class="l1">从一张表格，</span> <em class="l2">到一份能核对的报告。</em></h2></header>
+        <ol class="sr"><li>数据进来. 6 家门店一年的销售数据，365 行，原样读进来，不重新录入。</li><li>你问一个问题. 用你自己的话问，不用知道任何图表的名字。</li><li>先核对数字. 按月、按门店、按品类加起来必须是同一个总数。拿不准的值放进数据提醒，绝不画进图里。</li><li>每个问题挑一种图. 月份按时间排用柱形图，门店没有先后用条形图从大到小排，渠道随时间的变化用折线图，一个渠道一条线。每个选择都有理由。</li><li>写成报告. 一节讲一个发现，配上能说明它的几张图，每张图的大小由它要展示的内容决定。</li><li>四种交付. 同一份数字，四种交付，挑一种或全都要。</li></ol>
       <div class="bench" id="bench" data-step="1">
         <ol class="rail"><li><button type="button" data-go="1"><span>01</span>数据</button><i></i></li><li><button type="button" data-go="2"><span>02</span>提问</button><i></i></li><li><button type="button" data-go="3"><span>03</span>核对</button><i></i></li><li><button type="button" data-go="4"><span>04</span>选图</button><i></i></li><li><button type="button" data-go="5"><span>05</span>成文</button><i></i></li><li><button type="button" data-go="6"><span>06</span>交付</button><i></i></li></ol>
         <div class="bench-in" aria-hidden="true">
-          <div class="log">
+          <div class="wlog">
             <div class="bar"><i></i><i></i><i></i><span>agent · data-report</span></div>
             <div class="lines">
             <p data-s="1" class="cmd">读取 咖啡店_2025.xlsx</p>
@@ -104,15 +104,18 @@
           </div>
         </div>
       </div>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="band try" id="try" aria-labelledby="try-h">
   <div class="wrap">
-    <span class="tag t-pink">现场演示</span>
-    <h2 class="display" id="try-h">问一个问题，看它挑哪种图。</h2>
-    <p class="intro">一家虚构咖啡店一年的销售数据，6 家门店。点一个问题：AI 先核对数字，再选图、生成页面。图就是这个 skill 自己画的。</p>
+    <header class="head">
+      <span class="tag t-pink">现场演示</span>
+      <h2 class="display" id="try-h">问一个问题，看它挑哪种图。</h2>
+      <p class="intro">一家虚构咖啡店一年的销售数据，6 家门店。点一个问题：AI 先核对数字，再选图、生成页面。图就是这个 skill 自己画的。</p>
+    </header>
     <div class="try-grid">
       <div class="term">
         <div class="bar"><i></i><i></i><i></i><span>~/咖啡店</span></div>
@@ -152,9 +155,11 @@
 
 <section class="band" id="outputs" aria-labelledby="out-h">
   <div class="wrap">
-    <span class="tag t-purple">四种交付</span>
-    <h2 class="display" id="out-h">同一份数据，四种交付方式。</h2>
-    <p class="intro">下面都是现场画的：这个 skill 在你的浏览器里，用同一份咖啡店数据画出来。按月、按门店、按品类加起来，每一处都是同一个总数。</p>
+    <header class="head">
+      <span class="tag t-purple">四种交付</span>
+      <h2 class="display" id="out-h">同一份数据，四种交付方式。</h2>
+      <p class="intro">下面都是现场画的：这个 skill 在你的浏览器里，用同一份咖啡店数据画出来。按月、按门店、按品类加起来，每一处都是同一个总数。</p>
+    </header>
     <div class="tabs" role="tablist" aria-label="交付方式">
       <button type="button" role="tab" id="t-dash" aria-controls="p-dash" aria-selected="true">看板</button>
       <button type="button" role="tab" id="t-rep" aria-controls="p-rep" aria-selected="false" tabindex="-1">报告</button>
@@ -207,9 +212,11 @@
 
 <section class="band" id="rules" aria-labelledby="rules-h">
   <div class="wrap">
-    <span class="tag t-yellow">规矩</span>
-    <h2 class="display" id="rules-h">它不会让数字说出数据里没有的话。</h2>
-    <p class="intro">看着对、加起来却不对的图，比没有图更糟。下面这些规矩写在 skill 里。</p>
+    <header class="head">
+      <span class="tag t-yellow">规矩</span>
+      <h2 class="display" id="rules-h">它不会让数字说出数据里没有的话。</h2>
+      <p class="intro">看着对、加起来却不对的图，比没有图更糟。下面这些规矩写在 skill 里。</p>
+    </header>
     <div class="rule-head" aria-hidden="true"><span>它不会</span><span>它会这样做</span></div>
     <div class="rules">
       <div class="rule"><div class="no"><span class="mark" aria-label="不会">&#x2715;</span><q>销售额涨了，是因为上了新品。</q></div>
@@ -230,9 +237,11 @@
 
 <section class="band skills" id="skills" aria-labelledby="skills-h">
   <div class="wrap">
-    <span class="tag t-green">两个 skill</span>
-    <h2 class="display" id="skills-h">一次安装，两个 skill。</h2>
-    <p class="intro">知道要展示什么，用 data-report 直接画；还没弄清数据说明了什么，先用 data-analysis 一步步分析，再把图交给 data-report。</p>
+    <header class="head">
+      <span class="tag t-green">两个 skill</span>
+      <h2 class="display" id="skills-h">一次安装，两个 skill。</h2>
+      <p class="intro">知道要展示什么，用 data-report 直接画；还没弄清数据说明了什么，先用 data-analysis 一步步分析，再把图交给 data-report。</p>
+    </header>
     <ol class="track" aria-label="data-analysis 的六个步骤">
       <li>问清问题<span>分几轮问，每轮都给建议答案</span></li>
       <li>取数<span>文件、数据库、BI 查询</span></li>
@@ -250,9 +259,11 @@
 
 <section class="band install" id="install" aria-labelledby="inst-h">
   <div class="wrap">
-    <span class="tag t-pink">开始使用</span>
-    <h2 class="display" id="inst-h">安装</h2>
-    <p class="intro">按你用的工具选一种，每种都会装上两个 skill。</p>
+    <header class="head">
+      <span class="tag t-pink">开始使用</span>
+      <h2 class="display" id="inst-h">安装</h2>
+      <p class="intro">按你用的工具选一种，每种都会装上两个 skill。</p>
+    </header>
     <div class="inst-grid">
       <div>
         <div class="itabs" role="tablist" aria-label="安装方式">

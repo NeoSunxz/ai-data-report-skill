@@ -52,14 +52,14 @@
 
 <section class="band story-band" id="story" aria-labelledby="story-h">
   <div class="wrap">
-    <span class="tag t-green">How it works</span>
-    <h2 class="display" id="story-h"><span class="l1">From a spreadsheet</span> <em class="l2">to a report you can check.</em></h2>
-    <ol class="sr"><li>Your data comes in. A year of sales from six stores: 365 rows, read as they are, not retyped.</li><li>You ask a question. In your own words. You don't need to know any chart names.</li><li>It checks the numbers first. Months, stores and categories must add up to the same total. A value it can't read for sure goes in a data notes box, never into a chart.</li><li>It picks a chart for each question. Months in order get columns, stores get ranked bars, channels over time get one line each. Every choice has a reason.</li><li>It writes the report. One finding per section, backed by the charts that show it, each sized by what it shows.</li><li>Four things to hand over. The same numbers, four ways. Pick one or take all four.</li></ol>
     <div class="strack" id="strack">
+      <div class="pin">
+        <header class="head"><span class="tag t-green">How it works</span><h2 class="display" id="story-h"><span class="l1">From a spreadsheet</span> <em class="l2">to a report you can check.</em></h2></header>
+        <ol class="sr"><li>Your data comes in. A year of sales from six stores: 365 rows, read as they are, not retyped.</li><li>You ask a question. In your own words. You don't need to know any chart names.</li><li>It checks the numbers first. Months, stores and categories must add up to the same total. A value it can't read for sure goes in a data notes box, never into a chart.</li><li>It picks a chart for each question. Months in order get columns, stores get ranked bars, channels over time get one line each. Every choice has a reason.</li><li>It writes the report. One finding per section, backed by the charts that show it, each sized by what it shows.</li><li>Four things to hand over. The same numbers, four ways. Pick one or take all four.</li></ol>
       <div class="bench" id="bench" data-step="1">
         <ol class="rail"><li><button type="button" data-go="1"><span>01</span>Data</button><i></i></li><li><button type="button" data-go="2"><span>02</span>Question</button><i></i></li><li><button type="button" data-go="3"><span>03</span>Check</button><i></i></li><li><button type="button" data-go="4"><span>04</span>Charts</button><i></i></li><li><button type="button" data-go="5"><span>05</span>Write</button><i></i></li><li><button type="button" data-go="6"><span>06</span>Hand over</button><i></i></li></ol>
         <div class="bench-in" aria-hidden="true">
-          <div class="log">
+          <div class="wlog">
             <div class="bar"><i></i><i></i><i></i><span>agent · data-report</span></div>
             <div class="lines">
             <p data-s="1" class="cmd">read coffee_shop_2025.xlsx</p>
@@ -106,15 +106,18 @@
           </div>
         </div>
       </div>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="band try" id="try" aria-labelledby="try-h">
   <div class="wrap">
-    <span class="tag t-pink">Live demo</span>
-    <h2 class="display" id="try-h">Ask a question. See which chart it picks.</h2>
-    <p class="intro">A year of made-up coffee shop sales, six stores. Pick a question: the agent checks the numbers, chooses the chart and writes the page. The chart is drawn by the skill itself.</p>
+    <header class="head">
+      <span class="tag t-pink">Live demo</span>
+      <h2 class="display" id="try-h">Ask a question. See which chart it picks.</h2>
+      <p class="intro">A year of made-up coffee shop sales, six stores. Pick a question: the agent checks the numbers, chooses the chart and writes the page. The chart is drawn by the skill itself.</p>
+    </header>
     <div class="try-grid">
       <div class="term">
         <div class="bar"><i></i><i></i><i></i><span>~/coffee-shop</span></div>
@@ -154,9 +157,11 @@
 
 <section class="band" id="outputs" aria-labelledby="out-h">
   <div class="wrap">
-    <span class="tag t-purple">Four outputs</span>
-    <h2 class="display" id="out-h">One set of data, four things to hand over.</h2>
-    <p class="intro">Everything below is live: the skill draws it in your browser from the same coffee shop data, and the months, stores and categories add up to the same total everywhere.</p>
+    <header class="head">
+      <span class="tag t-purple">Four outputs</span>
+      <h2 class="display" id="out-h">One set of data, four things to hand over.</h2>
+      <p class="intro">Everything below is live: the skill draws it in your browser from the same coffee shop data, and the months, stores and categories add up to the same total everywhere.</p>
+    </header>
     <div class="tabs" role="tablist" aria-label="Outputs">
       <button type="button" role="tab" id="t-dash" aria-controls="p-dash" aria-selected="true">Dashboard</button>
       <button type="button" role="tab" id="t-rep" aria-controls="p-rep" aria-selected="false" tabindex="-1">Report</button>
@@ -209,9 +214,11 @@
 
 <section class="band" id="rules" aria-labelledby="rules-h">
   <div class="wrap">
-    <span class="tag t-yellow">Guardrails</span>
-    <h2 class="display" id="rules-h">It won't make your numbers say more than they do.</h2>
-    <p class="intro">A chart that looks right but adds up wrong is worse than no chart. These rules are written into the skill.</p>
+    <header class="head">
+      <span class="tag t-yellow">Guardrails</span>
+      <h2 class="display" id="rules-h">It won't make your numbers say more than they do.</h2>
+      <p class="intro">A chart that looks right but adds up wrong is worse than no chart. These rules are written into the skill.</p>
+    </header>
     <div class="rule-head" aria-hidden="true"><span>It won't</span><span>It does this instead</span></div>
     <div class="rules">
       <div class="rule"><div class="no"><span class="mark" aria-label="Won't">&#x2715;</span><q>Sales rose because of the new menu.</q></div>
@@ -232,9 +239,11 @@
 
 <section class="band skills" id="skills" aria-labelledby="skills-h">
   <div class="wrap">
-    <span class="tag t-green">Two skills</span>
-    <h2 class="display" id="skills-h">Two skills in one install.</h2>
-    <p class="intro">Know what to show? data-report draws it. Still working out what the data says? data-analysis walks you through it first, then hands the charts over.</p>
+    <header class="head">
+      <span class="tag t-green">Two skills</span>
+      <h2 class="display" id="skills-h">Two skills in one install.</h2>
+      <p class="intro">Know what to show? data-report draws it. Still working out what the data says? data-analysis walks you through it first, then hands the charts over.</p>
+    </header>
     <ol class="track" aria-label="The six steps of data-analysis">
       <li>Pin down the question<span>In rounds, with a suggested answer each time</span></li>
       <li>Get the data<span>Files, databases, BI queries</span></li>
@@ -252,9 +261,11 @@
 
 <section class="band install" id="install" aria-labelledby="inst-h">
   <div class="wrap">
-    <span class="tag t-pink">Get started</span>
-    <h2 class="display" id="inst-h">Install</h2>
-    <p class="intro">Pick the one that matches your tool. Each installs both skills.</p>
+    <header class="head">
+      <span class="tag t-pink">Get started</span>
+      <h2 class="display" id="inst-h">Install</h2>
+      <p class="intro">Pick the one that matches your tool. Each installs both skills.</p>
+    </header>
     <div class="inst-grid">
       <div>
         <div class="itabs" role="tablist" aria-label="Install with">

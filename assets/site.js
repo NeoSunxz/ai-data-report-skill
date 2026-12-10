@@ -104,7 +104,8 @@
   function drawOne() {
     if (!demo || !one || !one.parentNode.clientWidth) return;
     var c = demo.charts[pickI], w = one.parentNode.clientWidth, W = Math.round(w * dpr);
-    one.width = W; one.height = Math.round(W * (w < 640 ? 4 / 3 : 9 / 16));   // the skill's own 3:4 and 16:9 sizes
+    var tall = w < 640 && !window.matchMedia('(min-width: 1021px)').matches;   // wide screens keep 16:9 so the chart fits the screen
+    one.width = W; one.height = Math.round(W * (tall ? 4 / 3 : 9 / 16));   // the skill's own 3:4 and 16:9 sizes
     Charts[c.kind](one.getContext('2d'), c, { title: c.title, subtitle: c.subtitle, theme: theme, lang: c.lang || cfg.lang });
     one.setAttribute('aria-label', c.title + (c.subtitle ? '. ' + c.subtitle : ''));
   }
@@ -164,7 +165,10 @@
     var bodyEl = cv.parentNode, cs = getComputedStyle(bodyEl);
     var w = bodyEl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), dpr = Math.min(window.devicePixelRatio || 1, 2);
     var ratio = s.kind === 'kpi' ? 0.62 : s.kind === 'donut' ? 0.56 : w < 460 ? 0.8 : 0.62;
-    cv.width = Math.round(w * dpr); cv.height = Math.round(w * ratio * dpr);
+    // on a wide screen the page has a fixed height: the chart takes what is left under its title, not more
+    var left = bodyEl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - $('#page-title').offsetHeight - $('#page-sub').offsetHeight - 16;
+    var h = window.matchMedia('(min-width: 1021px)').matches && left > 160 ? Math.min(w * ratio, left) : w * ratio;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     // the charts are designed on a 1200px-wide canvas: scale the type back up when drawn this narrow
     var d = s.kind === 'kpi' ? Object.assign({}, s, { cols: 2 }) : s;
     Charts[s.kind](cv.getContext('2d'), d, { bare: true, theme: theme, lang: cfg.lang, fontScale: Math.max(1, Math.min(1.8, 560 / w)) });
@@ -187,7 +191,7 @@
   function start() { if (started) return; started = true; ask(0); }
 
   // ---- the scroll story: a workbench pinned while the track scrolls past; the scroll position picks the step ----
-  var strack = $('#strack'), bench = $('#bench'), rail = $$('.rail li'), lines = $$('.lines p'), stepNow = 0;
+  var strack = $('#strack'), pin = $('.pin'), bench = $('#bench'), rail = $$('.rail li'), lines = $$('.lines p'), stepNow = 0;
   var SCENE = { sheet: [1, 2, 3], paper: [4, 5], out: [6] };
   function setStep(n) {
     var back = n < stepNow;
@@ -209,13 +213,13 @@
     stepNow = n;
   }
   function onScroll() {
-    var r = strack.getBoundingClientRect(), top = parseFloat(getComputedStyle(bench).top) || 0;
-    var range = strack.offsetHeight - bench.offsetHeight, f = Math.min(Math.max((top - r.top) / range, 0), 0.9999) * 6;
+    var r = strack.getBoundingClientRect(), top = parseFloat(getComputedStyle(pin).top) || 0;
+    var range = strack.offsetHeight - pin.offsetHeight, f = Math.min(Math.max((top - r.top) / range, 0), 0.9999) * 6;
     var n = Math.floor(f) + 1;
     rail.forEach(function (li, i) { $('i', li).style.transform = 'scaleX(' + (i + 1 < n ? 1 : i + 1 === n ? f - i : 0) + ')'; });
     if (n !== stepNow) setStep(n);
   }
-  if (strack && bench) {
+  if (strack && pin && bench) {
     var ticking = false;
     window.addEventListener('scroll', function () {
       if (ticking) return; ticking = true;
@@ -226,7 +230,7 @@
     // the rail's buttons jump to the start of their step
     $$('.rail button').forEach(function (b) {
       b.addEventListener('click', function () {
-        var top = parseFloat(getComputedStyle(bench).top) || 0, range = strack.offsetHeight - bench.offsetHeight;
+        var top = parseFloat(getComputedStyle(pin).top) || 0, range = strack.offsetHeight - pin.offsetHeight;
         var y = window.scrollY + strack.getBoundingClientRect().top - top + range * ((+b.dataset.go - 1) / 6 + 0.04);
         window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
       });

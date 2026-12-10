@@ -105,14 +105,24 @@ h2.display { font-size: clamp(34px, 4.4vw, 58px); margin: 0 0 18px; max-width: 1
 
 /* ---------- bands ---------- */
 section.band { padding: 0; }
-section.band > .wrap { padding-top: 104px; padding-bottom: 104px; border-top: 1px solid var(--rule); }
+section.band > .wrap { padding-top: clamp(48px, 9vh, 104px); padding-bottom: clamp(48px, 9vh, 104px); border-top: 1px solid var(--rule); }
+/* every band is meant to fit one 16:9 screen: on wide screens the title and its intro sit side by side,
+   and the band's main piece takes the height that is left (see the min-width: 1021px block at the end) */
+.head { margin: 0 0 clamp(26px, 4.5vh, 48px); }
+.head .intro { margin: 0; }
 .try > .wrap, .skills > .wrap { background: rgba(255, 255, 255, .55); }
 
 /* ---------- the scroll story: one full-width workbench pinned while you scroll past six steps ----------
    Rail of steps on top; the agent's log on the left keeps every line it has written; the pane on the right
    shows the work: the spreadsheet (1-3), the report being written (4-5), the four outputs (6). */
-.strack { --bh: min(720px, calc(100vh - 48px)); position: relative; height: calc(var(--bh) + 6 * 72vh); margin-top: 44px; }
-.bench { position: sticky; top: calc((100vh - var(--bh)) / 2); height: var(--bh); display: flex; flex-direction: column;
+.story-band > .wrap { padding-top: 0; }
+.strack { position: relative; height: calc(100vh + 6 * 72vh); }
+.pin { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 2.2vh, 22px); padding: clamp(14px, 3vh, 32px) 0; }
+.pin .head { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; flex: none; }
+.pin .head .tag { margin: 0; }
+.pin .head h2.display { margin: 0; font-size: clamp(24px, min(2.8vw, 4.8vh), 42px); max-width: none; line-height: 1.1; }
+.pin .head .display .l1, .pin .head .display .l2 { display: inline; }
+.bench { flex: 0 1 800px; min-height: 0; display: flex; flex-direction: column;
   background: var(--card); border: 1px solid var(--rule); border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; }
 .rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-bottom: 1px solid var(--rule); flex: none; }
 .rail li { position: relative; border-left: 1px solid var(--rule); }
@@ -125,10 +135,10 @@ section.band > .wrap { padding-top: 104px; padding-bottom: 104px; border-top: 1p
 .rail li.done i { transform: scaleX(1); background: var(--ink); }
 .bench-in { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(250px, 0.36fr) minmax(0, 1fr); }
 /* the log: dark, every line stays; the newest at the bottom, the oldest slide out of the top */
-.log { background: var(--night); color: var(--night-ink); display: flex; flex-direction: column; min-height: 0; }
-.log .bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; background: var(--night-2); color: var(--night-mute); font: 12px var(--mono); flex: none; }
-.log .bar i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--night-3); }
-.log .bar span { margin-left: 8px; }
+.wlog { background: var(--night); color: var(--night-ink); display: flex; flex-direction: column; min-height: 0; }
+.wlog .bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; background: var(--night-2); color: var(--night-mute); font: 12px var(--mono); flex: none; }
+.wlog .bar i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--night-3); }
+.wlog .bar span { margin-left: 8px; }
 .lines { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 12px 18px 16px; }
 .lines::after { content: ""; flex: 1 1 auto; }   /* lines start at the top; once full, the oldest go out of the top */
 .lines p { flex: none; margin: 0; font: 13.5px/1.55 var(--mono); max-height: 0; opacity: 0; transform: translateY(6px); overflow: hidden;
@@ -225,15 +235,18 @@ section.band > .wrap { padding-top: 104px; padding-bottom: 104px; border-top: 1p
 .same-k b { font-size: 15px; color: var(--ink); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 1020px) {
   .bench-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: 128px minmax(0, 1fr); }
-  .log .bar { display: none; }
+  .wlog .bar { display: none; }
   .lines { padding: 8px 14px 10px; }
   .lines p { font-size: 12.5px; }
   .rail button { padding: 11px 10px 12px; font-size: 13.5px; gap: 6px; }
 }
 @media (max-width: 640px) {
-  .strack { --bh: calc(100vh - 24px); height: calc(var(--bh) + 6 * 64vh); margin-top: 28px; }
-  @supports (height: 100svh) { .strack { --bh: calc(100svh - 24px); } }
-  .bench { margin: 0 -8px; }
+  .strack { height: calc(100vh + 6 * 64vh); }
+  .pin { padding: 10px 0 8px; gap: 10px; }
+  @supports (height: 100svh) { .strack { height: calc(100svh + 6 * 64vh); } .pin { height: 100svh; } }
+  .pin .head h2.display { font-size: 21px; line-height: 1.2; }
+  .pin .head .tag { padding: 5px 8px; font-size: 11.5px; }
+  .bench { margin: 0 -8px; flex: 1 1 auto; }
   /* on a phone the rail shows numbers only, and the name of the current step */
   .rail { display: flex; }
   .rail li { flex: 0 0 38px; transition: flex-basis .3s; }
@@ -348,7 +361,7 @@ section.band > .wrap { padding-top: 104px; padding-bottom: 104px; border-top: 1p
 .track li::before { content: counter(s); position: absolute; top: 0; left: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--card); border: 1px solid var(--ink); text-align: center; line-height: 34px; font: 600 14px/34px var(--mono); }
 .track li span { display: block; font-weight: 400; font-size: 14.5px; color: var(--ink-2); margin-top: 4px; }
 .track li.hand::before { background: var(--pink); }
-.skill-cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 48px; }
+.skill-cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: clamp(26px, 4.5vh, 48px); }
 .skill-card { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 28px 30px; }
 .skill-card.report { background: var(--ink); color: var(--night-ink); border-color: var(--ink); }
 .skill-card h3 { font: 600 22px/1.2 var(--mono); margin: 0 0 10px; letter-spacing: -0.01em; }
@@ -406,24 +419,72 @@ footer .logo { color: var(--night-ink); margin-right: auto; }
   .lede { font-size: 17.5px; }
   .btn { padding: 12px 18px; }
   .collage { min-height: 300px; }
-  section.band > .wrap { padding-top: 72px; padding-bottom: 72px; }
-  .intro { font-size: 17px; margin-bottom: 32px; }
+  section.band > .wrap { padding-top: 56px; padding-bottom: 56px; }
+  /* a phone screen is short: smaller titles and intros, so each band gets to its content sooner */
+  .head { margin-bottom: 24px; }
+  .head .tag { margin-bottom: 14px; }
+  .head h2.display { font-size: 28px; margin-bottom: 12px; }
+  .intro { font-size: 15.5px; line-height: 1.6; }
   .tabs { gap: 0 18px; }
   .tabs button { font-size: 17px; }
-  .screen { padding: 18px 16px 14px; font-size: 13.5px; min-height: 0; }
+  .screen { padding: 14px 14px 10px; font-size: 12.5px; min-height: 0; }
   .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .chips button { width: 100%; padding: 7px 8px; font-size: 13.5px; }
+  .chips button { width: 100%; padding: 6px 8px; font-size: 13px; }
+  .asks { padding: 12px 14px 14px; }
   .stage .dash-w { display: none; }
   .stage .phone { position: relative; display: block; width: 78%; margin: 0 auto; top: auto; right: auto; aspect-ratio: auto; }
   .stage .phone .ph { height: auto; }
   .stage .frame.tall { height: 560px; }
-  .tab-text { font-size: 16.5px; }
+  .tab-text { font-size: 15px; margin-bottom: 16px; }
+  /* the chart catalogue: the chart first, then the buttons that change it */
+  .op.cat .stage { order: -1; }
+  .op.cat { gap: 18px; }
+  .kinds { gap: 6px; }
+  .kinds button { font-size: 13px; padding: 5px 9px; }
   .page .body { padding: 18px 16px 16px; }
   .page h3 { font-size: 19px; }
   .rule, .rule-head { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .rule-head { display: none; }
+  .rule { padding: 18px 0; gap: 8px; }
+  .rule .no, .rule .yes { grid-template-columns: 24px minmax(0, 1fr); }
+  .rule .no q { font-size: 18px; }
+  .rule .no span { font-size: 15.5px; line-height: 1.45; }
+  .rule .yes b { font-size: 16.5px; line-height: 1.35; }
+  .rule .yes small { font-size: 14px; line-height: 1.5; margin-top: 4px; }
   .track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .code pre { padding-right: 20px; padding-top: 48px; }
+}
+@media (min-width: 1021px) {
+  .head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); column-gap: 56px; align-items: end; }
+  .head .tag { grid-column: 1; justify-self: start; }
+  .head h2.display { grid-column: 1; margin: 0; font-size: clamp(32px, min(3.5vw, 6vh), 54px); }
+  .head .intro { grid-column: 2; grid-row: 2; font-size: 17px; }
+  /* try it: the terminal and the page share the height that is left */
+  .try-grid { height: clamp(420px, calc(82vh - 210px), 640px); }
+  .screen { min-height: 0; overflow: hidden; }
+  .page .body { min-height: 0; }
+  /* outputs: the text beside the preview, the preview as tall as the screen allows */
+  #outputs { --sh: clamp(340px, calc(82vh - 280px), 600px); }
+  .tabs { margin-bottom: clamp(16px, 2.6vh, 26px); }
+  .tabs button { font-size: 22px; padding: 4px 0 10px; }
+  .op { display: grid; grid-template-columns: minmax(0, .3fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+  .op.cat { grid-template-columns: minmax(0, .36fr) minmax(0, 1fr); }
+  .op .tab-text { font-size: 16px; margin: 0 0 14px; }
+  .stage { height: var(--sh); }
+  .stage .dash-w { width: min(82%, calc((var(--sh) - 30px) * 16 / 9)); }
+  .stage .phone { height: 90%; width: auto; top: 5%; right: 0; }
+  .stage .frame.tall { height: calc(var(--sh) - 30px); }
+  #p-sli .stage .win, .cat .stage .win { width: min(100%, calc((var(--sh) - 30px) * 16 / 9)); }
+  /* guardrails: six cards, three a row */
+  .rule-head { display: none; }
+  .rules { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; border-top: 0; }
+  .rule { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px 20px 20px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); align-content: start; align-items: start; }
+  .rule .no { padding-bottom: 12px; border-bottom: 1px dashed var(--rule); }
+  .rule .no q { font-size: 19px; }
+  :lang(zh) .rule .no q { font-size: 17px; }
+  .rule .no span { font-size: 16px; }
+  .rule .yes b { font-size: 17px; }
+  .rule .yes small { font-size: 14.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
