@@ -129,7 +129,7 @@ DOC = {
    "Made-up coffee shop data for 6 stores, 2025 vs 2024",
    "Sales are summed by month, by store and by category; all three add up to $%.1fk" % SALES_2025,
    "Average price per cup is sales divided by cups sold, not average order value",
-   "Shares are rounded so they add up to 100%%"
+   "Shares are rounded so they add up to 100%"
  ],
  "mode": "report",
  "sections": [
@@ -390,7 +390,7 @@ DOC_ZH = {
    "虚构的咖啡店数据，6 家门店，2025 年和 2024 年比",
    "销售额按月、按门店、按品类分别加总，三种加法都是 %.1f 万元" % SALES_2025,
    "每杯均价 = 销售额 ÷ 杯数，不是客单价（数据里没有订单数）",
-   "占比四舍五入后加起来是 100%%"
+   "占比四舍五入后加起来是 100%"
  ],
  "mode": "report",
  "sections": [
@@ -555,10 +555,10 @@ def sections_en():
                  "%d of the 6 stores missed their target" % missed,
                  "%s grew fastest, up %.1f%% on 2024" % (GROW, store_g[GROW] * 100)],
       "charts": [
-        {"kind": "bar", "title": "Sales by store", "subtitle": "$ thousands", "rows": [{"name": st, "a": store_sales[st]} for st in by_sales], "size": "m"},
-        {"kind": "bullet", "title": "Against target", "subtitle": "$ thousands", "rows": [{"name": st, "a": store_sales[st], "b": TARGET[st]} for st in STORES], "size": "m"},
+        {"kind": "bar", "title": "Sales by store", "subtitle": "$ thousands", "rows": [{"name": st, "a": store_sales[st]} for st in by_sales], "size": "s"},
+        {"kind": "bullet", "title": "Against target", "subtitle": "$ thousands", "rows": [{"name": st, "a": store_sales[st], "b": TARGET[st]} for st in STORES], "size": "s"},
         {"kind": "dumbbell", "title": "2024 and 2025", "subtitle": "$ thousands", "labelA": "2024", "labelB": "2025",
-         "rows": [{"name": st, "a": store_24[st], "b": store_sales[st]} for st in STORES]}]},
+         "rows": [{"name": st, "a": store_24[st], "b": store_sales[st]} for st in STORES], "size": "s"}]},
      {"title": "Delivery is catching up with dine-in", "subtitle": "Cups and sales by channel",
       "points": ["Delivery cups rose from %.1fk to %.1fk a month" % (dlv[0], dlv[-1]),
                  "Dine-in fell from %.0f%% to %.0f%% of cups sold" % (dine[0] / (dine[0] + dlv[0] + pick[0]) * 100, dine[-1] / (dine[-1] + dlv[-1] + pick[-1]) * 100),
@@ -593,10 +593,10 @@ def sections_zh():
                  "6 家店里有 %d 家没完成目标" % missed,
                  "%s涨得最快，比 2024 年多了 %.1f%%" % (STORE_ZH[GROW], store_g[GROW] * 100)],
       "charts": [
-        {"kind": "bar", "title": "各门店销售额", "subtitle": "万元", "rows": by_sales_zh, "size": "m"},
-        {"kind": "bullet", "title": "和目标比", "subtitle": "万元", "rows": [{"name": STORE_ZH[st], "a": store_sales[st], "b": TARGET[st]} for st in STORES], "size": "m"},
+        {"kind": "bar", "title": "各门店销售额", "subtitle": "万元", "rows": by_sales_zh, "size": "s"},
+        {"kind": "bullet", "title": "和目标比", "subtitle": "万元", "rows": [{"name": STORE_ZH[st], "a": store_sales[st], "b": TARGET[st]} for st in STORES], "size": "s"},
         {"kind": "dumbbell", "title": "2024 年和 2025 年", "subtitle": "万元", "labelA": "2024", "labelB": "2025",
-         "rows": [{"name": STORE_ZH[st], "a": store_24[st], "b": store_sales[st]} for st in STORES]}]},
+         "rows": [{"name": STORE_ZH[st], "a": store_24[st], "b": store_sales[st]} for st in STORES], "size": "s"}]},
      {"title": "外卖正在追上堂食", "subtitle": "各渠道的杯数和销售额",
       "points": ["外卖每月杯数从 %.1f 千涨到 %.1f 千" % (dlv[0], dlv[-1]),
                  "堂食占杯数的比例从 %.0f%% 降到 %.0f%%" % (dine[0] / (dine[0] + dlv[0] + pick[0]) * 100, dine[-1] / (dine[-1] + dlv[-1] + pick[-1]) * 100),

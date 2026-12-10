@@ -51,14 +51,22 @@
   }
   @media (max-width: 999px) { .secs .sec.half { grid-column: 1 / -1; } }
   /* 手机：边距收窄，图多 50px 宽 */
-  @media (max-width: 600px) { .report { padding: 24px 16px 48px; } .sec { padding: 16px 14px 12px; } }
+  @media (max-width: 600px) { .report { padding: 24px 16px 48px; } .sec { padding: 16px 14px 12px; } .sec-body .dt > summary { top: 18px; right: 14px; } }
   .sec .unit { font-size: 13px; color: var(--ink2); margin: 0 0 12px; }
   /* 一节几张图：12 列网格，每张图有自己的小标题；窄屏一张一行 */
-  .figs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 26px 28px; margin-top: 18px; }
-  .fig { margin: 0; min-width: 0; break-inside: avoid; page-break-inside: avoid; }
-  .fig h3 { font-size: 16px; line-height: 1.35; margin: 0 0 2px; }
+  .figs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px 28px; margin-top: 16px; align-items: start; }
+  .fig { position: relative; margin: 0; padding: 0; background: none; border-radius: 0; min-width: 0; break-inside: avoid; page-break-inside: avoid; }
+  .fig h3 { font-size: 16px; line-height: 1.35; margin: 0 0 2px; padding-right: 72px; }
   .fig .unit { margin-bottom: 8px; }
-  .fig .dt { margin-top: 6px; }
+  /* 「显示数据表」放在图或这一节的右上角，不单独占一行；展开的表还是出现在图下面 */
+  .sec { position: relative; }
+  .sec h2 { padding-right: 96px; }
+  .fig > .dt, .sec-body .dt { margin: 0; }
+  .fig > .dt > summary { position: absolute; top: 0; right: 0; }
+  .sec-body .dt > summary { position: absolute; top: 22px; right: 22px; }
+  .dt[open] .dtwrap { margin-top: 10px; }
+  /* 通栏的图（KPI、日历）下面的要点横着排，不在右边留一大片空 */
+  .sec.full .sec-text ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 32px; max-width: none; }
   .sec.group { break-inside: auto; page-break-inside: auto; }
   @media (max-width: 759px) { .fig { grid-column: 1 / -1 !important; } }
   .sec canvas { display: block; width: 100%; height: auto; }
@@ -69,7 +77,7 @@
   .foot { font-size: 12px; color: var(--ink2); margin-top: 28px; }
   /* 显示数据表：默认收起，展开后是图表背后的原始数字 */
   .dt { margin-top: 12px; font-size: 13px; }
-  .dt summary { cursor: pointer; color: var(--acc); font-weight: 600; padding: 4px 0; }
+  .dt summary { cursor: pointer; color: var(--acc); font-weight: 600; padding: 4px 0; font-size: 12.5px; }
   .dt summary:hover { text-decoration: underline; }
   .dtwrap { margin-top: 8px; max-height: 340px; overflow: auto; border: 1px solid var(--rule); border-radius: 8px; }
   .dtab { border-collapse: collapse; width: 100%; font-size: 12.5px; }
@@ -4744,8 +4752,13 @@ var DOC = {
     ctx.font = font(24, 400);
     ctx.fillStyle = C.ink2;
     ctx.textAlign = 'center';
-    [0, 0.8, 1].concat(maxRate > 1.25 ? [maxRate] : [1.2]).forEach(function (t) {
-      ctx.fillText(Math.round(t * 100) + '%', X(t), ay);
+    // 0% 和 100% 一定写；80% 和最右的刻度只在不和已写的字重叠时写（窄图里它们挤在一起）
+    var spans = [];
+    [0, 1, 0.8].concat(maxRate > 1.25 ? [maxRate] : [1.2]).forEach(function (t) {
+      var txt = Math.round(t * 100) + '%', hw = ctx.measureText(txt).width / 2 + u(6), x = X(t);
+      if (spans.some(function (sp) { return x + hw > sp[0] && x - hw < sp[1]; })) return;
+      spans.push([x - hw, x + hw]);
+      ctx.fillText(txt, x, ay);
     });
   }
 
@@ -6419,15 +6432,39 @@ var DOC = {
     item.s = sc;
     item.c = item.c0.kind === 'kpi' && !item.c0.cols ? Object.assign({}, item.c0, { cols: kpiCols(Math.min(n, 6), wu) }) : item.c0;
     item.cv.width = W;
-    item.cv.height = Math.round(natUnits(item.c0, wu) * sc);
-    item.w = w;
+    item.cv.height = item.nat = Math.round(natUnits(item.c0, wu) * sc);
+    item.w = w; item.cv.__item = item;
     draw(item);
+  }
+  // 同一行的几张图拉齐：矮的图如果能长高（柱形、折线、条形……）就长到和这一行最高的一样，不在下面留空。
+  // 柱形 / 折线最多拉到近方形；条形类最多比自然高度高 35%（条本身不变粗，只是行距大一点）。环形、KPI、日历不拉。
+  var GROW = { column: 1, line: 1, stacked: 1, waterfall: 1, scatter: 1, bar: 0, bullet: 0, dumbbell: 0, table: 0 };
+  function evenRows() {
+    [].forEach.call(document.querySelectorAll('.figs'), function (figs) {
+      var rows = {};
+      [].forEach.call(figs.children, function (f) { (rows[f.offsetTop] = rows[f.offsetTop] || []).push(f); });
+      Object.keys(rows).forEach(function (k) {
+        var fs = rows[k], max = Math.max.apply(null, fs.map(function (f) { return f.offsetHeight; }));
+        if (fs.length < 2) return;
+        fs.forEach(function (f) {
+          var cv = f.querySelector('canvas'), it = cv && cv.__item, extra = max - f.offsetHeight;
+          if (!it || !(it.c0.kind in GROW) || extra < 4) return;
+          var cap = GROW[it.c0.kind] ? it.cv.width * 0.95 : it.nat * 1.35;
+          var h = Math.round(Math.min(it.cv.height + extra * it.cv.width / it.w, cap));
+          if (h > it.cv.height + 4) { it.cv.height = h; draw(it); }
+        });
+      });
+    });
   }
   function fitLater(item) { item.c0 = item.c; fitted.push(item); }
   var fitTimer;
   window.addEventListener('resize', function () {
     clearTimeout(fitTimer);
-    fitTimer = setTimeout(function () { fitted.forEach(function (it) { if (it.cv.parentNode && it.cv.parentNode.clientWidth !== it.w) fit(it); }); }, 150);
+    fitTimer = setTimeout(function () {
+      var any = false;
+      fitted.forEach(function (it) { if (it.cv.parentNode && it.cv.parentNode.clientWidth !== it.w) { fit(it); any = true; } });
+      if (any) { fitted.forEach(function (it) { if (it.nat && it.cv.height !== it.nat) { it.cv.height = it.nat; draw(it); } }); evenRows(); }
+    }, 150);
   });
   // 一句话摘要：标题 + 前几行的数值。数字很多时不展开，避免读屏念五分钟
   function chartSummary(c) {
@@ -6720,6 +6757,7 @@ var DOC = {
     wrap.appendChild(grid);
     app.appendChild(wrap);   // 先放进页面，图才量得到自己的宽度
     fitted.forEach(fit);
+    evenRows();
     if (DOC.notes && DOC.notes.length) {
       var n = el('section', 'notes');
       n.appendChild(el('h2', '', UI.notes));
