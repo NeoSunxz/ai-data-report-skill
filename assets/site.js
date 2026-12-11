@@ -324,7 +324,9 @@
     var rd = JSON.parse(m[1]);
     rd.sections.forEach(function (sec) {
       (sec.charts || [sec]).forEach(function (c) {
-        var it = sec.charts ? Object.assign({}, c, { title: sec.title, subtitle: c.subtitle, points: sec.points }) : c;
+        // a chart's note holds its findings (split into sentences); older examples put them in the section's points
+        var pts = sec.points || [].concat(c.note || []).join(' ').split(/[;；。]\s*|\.\s+/).map(function (t) { return t.replace(/\.$/, '').trim(); }).filter(Boolean);
+        var it = sec.charts ? Object.assign({}, c, { title: sec.title, subtitle: c.subtitle, points: pts }) : c;
         (byKind[c.kind] = byKind[c.kind] || []).push(it);
         if (!sections[c.kind]) sections[c.kind] = it;
       });

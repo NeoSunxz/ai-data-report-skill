@@ -58,6 +58,7 @@
   .fig { position: relative; margin: 0; padding: 0; background: none; border-radius: 0; min-width: 0; break-inside: avoid; page-break-inside: avoid; }
   .fig h3 { font-size: 16px; line-height: 1.35; margin: 0 0 2px; padding-right: 72px; }
   .fig .unit { margin-bottom: 8px; }
+  .sec .fig .note { font-size: 15px; line-height: 1.55; margin: 2px 0 4px; max-width: none; color: var(--ink); }
   /* 「显示数据表」放在图或这一节的右上角，不单独占一行；展开的表还是出现在图下面 */
   .sec { position: relative; }
   .sec h2 { padding-right: 96px; }
@@ -5585,9 +5586,10 @@ var DOC = {
     var a = frame(ctx, opt);
     // 只画图时画布往往很扁：字号按宽度定，别被高度压得太小
     if (opt.bare && !opt.s) s = Math.max(s, Math.min(W / 1400 * (opt.fontScale || 1), a.h / 380));
-    var rows = d.rows.map(function (r) { return { name: r.name, v: num(r.a), b: num(r.b), unit: r.unit || d.unit || '' }; })
+    var rows = d.rows.map(function (r) { return { name: r.name, v: num(r.a), b: num(r.b), unit: r.unit || d.unit || '', note: r.note || '' }; })
       .filter(function (r) { return r.name && isFinite(r.v); }).slice(0, 6);
     if (!rows.length) return empty(ctx, a, opt);
+    var noteH = rows.some(function (r) { return r.note; }) ? u(90) : 0;   // 卡片里的一句结论：最多两行
 
     var wide = a.w > a.h * 1.2, n = rows.length;
     var cols = d.cols ? Math.min(d.cols, n) : n === 1 ? 1 : opt.bare && wide ? (n <= 3 ? n : a.w > a.h * 2.4 ? Math.min(n, 4) : Math.ceil(n / 2)) : wide ? Math.min(3, n) : 2, rowsN = Math.ceil(n / cols);
@@ -5603,7 +5605,7 @@ var DOC = {
     }
     rows.forEach(function (r, i) {
       var x = a.x + (i % cols) * cw + (i % cols ? u(36) : 0), y = gy + Math.floor(i / cols) * ch, maxW = cw - u(56);
-      var cy = y + ch / 2;
+      var cy = y + (ch - noteH) / 2;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = C.ink2;
@@ -5611,7 +5613,7 @@ var DOC = {
       ctx.fillText(fit(ctx, r.name, maxW), x, cy - u(62));
       // 大数字：放不下就缩
       // 小于 10 的数保留两位小数（1.86 万人不能写成 1.9）
-      var fs = Math.min(n === 1 ? 160 : 96, ch / s * 0.32), num0 = Math.abs(r.v) < 10 ? String(Math.round(r.v * 100) / 100) : fmt(r.v);
+      var fs = Math.min(n === 1 ? 160 : 96, (ch - noteH) / s * 0.32), num0 = Math.abs(r.v) < 10 ? String(Math.round(r.v * 100) / 100) : fmt(r.v);
       ctx.font = font(fs, 700);
       var uw = function () { ctx.font = font(fs * 0.4, 500); var w = ctx.measureText(r.unit).width; ctx.font = font(fs, 700); return w; };
       while (fs > 36 && ctx.measureText(num0).width + uw() + u(8) > maxW) { fs -= 4; ctx.font = font(fs, 700); }
@@ -5633,7 +5635,25 @@ var DOC = {
         ctx.fillStyle = C.ink2;
         ctx.fillText(fit(ctx, d.labelB || T.prev, maxW - w1 - u(14)), x + w1 + u(14), by);
       }
+      if (r.note) {
+        ctx.font = font(28, 400);
+        ctx.fillStyle = C.ink;
+        var ny = (by || cy + u(fs * 0.38)) + u(48);
+        wrapLines(ctx, r.note, maxW, 2).forEach(function (ln, j) { ctx.fillText(ln, x, ny + j * u(34)); });
+      }
+      by = 0;
     });
+  }
+  // 按宽度折行：中文一个字一个字断，英文按词断；超过 max 行的截掉加省略号
+  function wrapLines(ctx, t, maxW, max) {
+    var toks = String(t).match(/[\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]|[^\s\u2e80-\u9fff\u3000-\u303f\uff00-\uffef]+|\s+/g) || [], out = [], cur = '';
+    toks.forEach(function (tk) {
+      var nx = cur + tk;
+      if (cur.trim() && ctx.measureText(nx.trim()).width > maxW) { out.push(cur.trim()); cur = tk.trim(); } else cur = nx;
+    });
+    if (cur.trim()) out.push(cur.trim());
+    if (out.length > max) { out = out.slice(0, max); out[max - 1] = fit(ctx, out[max - 1] + '…', maxW); }
+    return out;
   }
 
 
@@ -6408,7 +6428,7 @@ var DOC = {
   function natUnits(c, wu) {
     var k = c.kind, n = Math.max(1, (c.rows || []).length), ser = (c.series || []).length;
     var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
-    if (k === 'kpi') { n = Math.min(n, 6); return Math.ceil(n / kpiCols(n, wu)) * 250 + 30; }
+    if (k === 'kpi') { var nt = (c.rows || []).some(function (r) { return r.note; }); n = Math.min(n, 6); return Math.ceil(n / kpiCols(n, wu)) * (nt ? 340 : 250) + 30; }
     if (k === 'bar') return 120 + Math.min(n, 15) * (ser > 1 && !c.stack ? 34 * ser + 26 : 64) + (ser > 1 ? 70 : 0);
     if (k === 'dumbbell' || k === 'bullet') return 170 + 68 * Math.min(n, 12);
     if (k === 'table') return 110 + 58 * n;
@@ -6803,8 +6823,10 @@ var DOC = {
       var ch = cs[j], fig = el('figure', 'fig');
       fig.style.gridColumn = 'span ' + sp;
       if (ch.title) fig.appendChild(el('h3', '', ch.title));
+      if (ch.note) fig.appendChild(el('p', 'note', [].concat(ch.note).join(' ')));   // 这张图说明了什么：写在图的标题下面
       if (ch.subtitle) fig.appendChild(el('div', 'unit', ch.subtitle));
       var box = el('div', 'sec-chart'), cv = canvas(ch, 10, 10, true, '', 1, { later: true });
+      if (ch.note) cv.setAttribute('aria-label', [].concat(ch.note).join(' ') + ' — ' + cv.getAttribute('aria-label'));
       cv.id = 'chart-' + (i + 1) + '-' + (j + 1);
       box.appendChild(cv);
       fig.appendChild(box);
@@ -6843,8 +6865,8 @@ var DOC = {
       if (c.kicker) sl.appendChild(el('div', 'kicker', c.kicker));
       sl.appendChild(el('h2', '', c.title || ''));
       if (c.subtitle) sl.appendChild(el('div', 'unit', c.subtitle));
-      var body = el('div', 'body'), pts = (c.points || []).slice(0, 4);
       var cs = (c.charts || []).filter(okChart).slice(0, 4);
+      var body = el('div', 'body'), pts = (c.points && c.points.length ? c.points : [].concat.apply([], cs.map(function (ch) { return ch.note ? [].concat(ch.note) : []; }))).slice(0, 4);
       var hasChart = cs.length || (Charts[c.kind] && c.kind !== 'palette');
       if (cs.length) {
         // 几张图一页：两张左右排，三张一大两小，四张 2×2；每张图在自己的卡片里，有小标题

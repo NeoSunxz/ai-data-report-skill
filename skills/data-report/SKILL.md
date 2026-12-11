@@ -171,9 +171,10 @@ A section has **one chart, or two to four charts that back the same finding from
 - `title`: the finding, shown as the section heading or the slide headline. On slides keep it to one line (about 45 characters).
 - `subtitle`: the unit and time range, for example "Monthly sales, $ thousands".
 - `points`: 0–4 short sentences shown next to the chart (slides, and reports on wide screens; a printed report puts them under the chart). On slides, 2–3 points of under 60 characters each read best.
-- `text`: (report only) a short paragraph instead of, or before, the points.
+- `text`: (report only) a short paragraph instead of, or before, the points. For a section with one chart, a paragraph beside the chart that walks through it (as for a waterfall: what added, what took away, where it ended) usually reads better than separate points.
 - `width`: (report only) `"half"` makes a half-width section; two neighbouring half-width sections share a row on wide screens. Use it for small charts such as shares or bar charts of 6 rows or fewer; a half-width section without a partner takes the full row. KPI cards, the one-row calendar, tables and image cards always take the full row. Leave it out to put the chart and its points side by side.
-- `charts`: an array of 2–4 chart objects (up to 8 in a report) shown together under the section's title and points, instead of the section's own `kind` and `rows`. Each has its own `title` (short: what it shows, not the finding) and `subtitle` (unit), and an optional `size`:
+- `charts`: an array of 2–4 chart objects (up to 8 in a report) shown together under the section's title, instead of the section's own `kind` and `rows`. Each has its own `title` (short: what it shows, not the finding), `subtitle` (unit), `note` and an optional `size`:
+  - `note`: the one or two sentences this chart proves, shown right under its title (for example "$23.1k in August, the highest of the year; February was the low point at $12.1k"). **Write the section's conclusions as notes on the charts that show them, not as a list of points above or below the charts**: a reader should find each claim next to its evidence. Leave the section's `points` out when its charts have notes. On slides, a section without `points` uses its charts' notes as the points.
   - `"s"` a third of the row, `"m"` half, `"l"` two thirds, `"full"` the whole row. Charts fill a row left to right; a row that isn't full is shared out between its charts, so there are no gaps.
   - Left out, the size comes from the kind: KPI cards, calendars, tables and image cards take the whole row; donuts and waffles a third; time charts (column, line, stacked, waterfall) and the tile map two thirds; the rest half.
   - Pair a wide chart with a small one (`"l"` + `"s"`, for example monthly sales and an average week), or two halves (`"m"` + `"m"`). Three charts over the same short list (bar, bullet and dumbbell of 6 stores) fit side by side as `"s"` + `"s"` + `"s"`; don't give a 6-row chart a whole row of its own, it leaves the page mostly empty. Put a flat, wide chart such as the one-row calendar or a 100% stacked bar of stores on its own row.
@@ -189,11 +190,10 @@ A section has **one chart, or two to four charts that back the same finding from
   {"kind": "column", "title": "August was the best month", "subtitle": "Monthly sales, $ thousands", "highlight": "Aug", "rows": [{"name": "Jan", "a": 15.2}, {"name": "Feb", "a": 12.1}],
    "points": ["$23.1k in August, the highest of the year", "February was the low point at $12.1k"]},
   {"title": "Tech Park and Riverside lead", "subtitle": "Sales by store, 2025",
-   "points": ["The top 2 stores bring in 42% of sales", "3 of the 6 stores missed their target"],
    "charts": [
-    {"kind": "bar", "title": "Sales by store", "subtitle": "$ thousands", "size": "m", "rows": [{"name": "Tech Park", "a": 48.4}, {"name": "Riverside", "a": 47.1}]},
-    {"kind": "bullet", "title": "Against target", "subtitle": "$ thousands", "size": "m", "rows": [{"name": "Tech Park", "a": 48.4, "b": 50}, {"name": "Riverside", "a": 47.1, "b": 46}]},
-    {"kind": "dumbbell", "title": "2024 and 2025", "subtitle": "$ thousands", "labelA": "2024", "labelB": "2025", "rows": [{"name": "Tech Park", "a": 46.8, "b": 48.4}, {"name": "Riverside", "a": 44.4, "b": 47.1}]}]}
+    {"kind": "bar", "title": "Sales by store", "subtitle": "$ thousands", "size": "s", "note": "The top 2 stores bring in 42% of sales.", "rows": [{"name": "Tech Park", "a": 48.4}, {"name": "Riverside", "a": 47.1}]},
+    {"kind": "bullet", "title": "Against target", "subtitle": "$ thousands", "size": "s", "note": "3 of the 6 stores missed their target.", "rows": [{"name": "Tech Park", "a": 48.4, "b": 50}, {"name": "Riverside", "a": 47.1, "b": 46}]},
+    {"kind": "dumbbell", "title": "2024 and 2025", "subtitle": "$ thousands", "size": "s", "note": "Riverside grew faster, up 6.1% on 2024.", "labelA": "2024", "labelB": "2025", "rows": [{"name": "Tech Park", "a": 46.8, "b": 48.4}, {"name": "Riverside", "a": 44.4, "b": 47.1}]}]}
  ],
  "notes": ["Made-up data for 6 stores", "Sales are summed by month and by store from daily sales"]}
 ```
@@ -250,7 +250,7 @@ Every chart has `kind` (from section 2), `title`, an optional `subtitle` and `ro
  "rows": [{"name": "2024 profit", "a": 28.5}, {"name": "Sales up", "a": 12.6}, {"name": "Beans", "a": -4.8}]}
 ```
 
-**KPI cards `kpi`**: `rows: [{name, a: current, b: comparison (optional), unit}]`, up to 6. With `b`, the change is shown; `labelB` is the text after it, for example "vs last year".
+**KPI cards `kpi`**: `rows: [{name, a: current, b: comparison (optional), unit, note (optional)}]`, up to 6. With `b`, the change is shown; `labelB` is the text after it, for example "vs last year". `note` is a short sentence printed in the card under the change (up to 2 lines, about 30 characters), for example "Down from $3.53 to $3.46": put what each number means on its own card instead of a list of points under the cards.
 ```json
 {"kind": "kpi", "title": "2025 at a glance", "subtitle": "Compared with 2024", "labelB": "vs last year",
  "rows": [{"name": "Sales ($)", "a": 225.3, "b": 214.6, "unit": "k"}, {"name": "Repeat rate", "a": 38.5, "b": 35.1, "unit": "%"}]}

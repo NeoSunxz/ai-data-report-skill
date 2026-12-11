@@ -128,7 +128,11 @@ def check(name):
     # 4. 正文里出现的每个百分数，要能在数据里找到出处
     allpts = []
     for s in secs:
-        allpts += s.get("points") or []
+        allpts += (s.get("points") or []) + ([s["text"]] if s.get("text") else [])
+        # 结论也可以写在图上：每张图的 note、KPI 卡片的 note
+        for c in s.get("charts") or [s]:
+            allpts += [c["note"]] if isinstance(c.get("note"), str) else c.get("note") or []
+            allpts += [r["note"] for r in c.get("rows") or [] if isinstance(r, dict) and r.get("note")]
     allpts += d.get("summary") or []
     for p in allpts:
         for m in re.finditer(r"(\d+(?:\.\d+)?)\s*%", p):
@@ -167,7 +171,7 @@ def check(name):
     if wf:
         cum = wf["rows"][0]["a"] + sum(r["a"] for r in wf["rows"][1:])
         print("利润桥 终点 = %.1f" % cum)
-        for p in wf.get("points") or []:
+        for p in (wf.get("points") or []) + ([wf["text"]] if wf.get("text") else []):
             m = re.search(W["end"], p)
             if m and abs(float(m.group(1)) - cum) > 0.15:
                 fail("正文写 %.1f，利润桥算出来 %.1f" % (float(m.group(1)), cum))
