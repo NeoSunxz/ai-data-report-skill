@@ -74,14 +74,19 @@ The decisions to cover:
   - **How each number is summarized**: added up, averaged, counted, or counted once per distinct value (customers, orders). Ratios are recomputed from their totals, never averaged: price per cup = total sales ÷ total cups, not the average of each day's price per cup.
 - **Write down the definition of every number you use** in one line each and show it to the user: "Sales = sum of the Amount column, tax included, 2025-01-01 to 2025-12-31, all 6 stores". Most wrong analyses are right calculations on the wrong definition (refunds included or not, which calendar, which stores).
 - When a BI model already has a measure for it (a DAX measure, a saved metric), use that measure instead of recalculating, so the numbers match the user's reports. Say which one.
+- **Cross-check the total before analyzing.** Take one figure the user already trusts — the year's sales on their dashboard, last month's number in a report they sent you — and compare it with what you computed. Equal (or explainably different) means the definition and the scope are right; a total that is "about double" is usually a period that swallowed the previous year. This one comparison catches most definition errors before they reach a conclusion.
+- **When the totals disagree, say which part is probably wrong** rather than splitting the difference: the period (extra months in the filter), the scope (a closed store, a category the dashboard excludes), or the measure (refunds, tax, a different currency). Ask the user which of the three to use.
 - If something the question needs isn't in the data (targets, costs, customer IDs), stop and say so. Don't approximate it.
 
 ## 3. Clean it
 
 - Do every fix in **one script** (e.g. `analysis.py`) that reads the original data. Never edit the user's file.
 - Before analyzing, report the shape in one short block: rows, date range, the categories found (e.g. "6 stores, 10 products"), blanks per column, duplicate rows.
-- List every change in plain words: "merged 'Main St' and 'Main Street'", "dropped 2 identical rows", "July has no data — left empty, not filled".
-- Fix, don't fill: no estimating missing values, no rounding to nicer numbers.
+- **Count the rows that should exist, not just the ones that do.** Multiply the grain out (731 days × 6 stores × 10 products = 43,860) and compare with the actual row count. A table can pass every check above and still be missing rows: those absences don't show up as blanks or duplicates.
+- **A missing row means something only the user can say.** Often it means "nothing happened" (no sale that day, so no row): then it counts as 0, and averages must include it — a store's 675 cups over 422 recorded days is 1.60 a day, over all 731 days it is 0.92. Sometimes it means "not recorded" (the till was offline): then 0 is wrong, leave it missing and say so. Find the missing rows, compute both versions, show the difference, and ask which one applies before using either.
+- **Ask before dropping an outlier.** Flag values far from the usual level, but a low day often has a reason the user knows (a holiday, a closed campus in summer). Keep values with a known reason; mark the rest and ask. Never delete on your own.
+- List every change in plain words: "merged 'Main St' and 'Main Street'", "dropped 2 identical rows", "July has no data — left empty, not filled". Keep it as a cleaning log — what changed, why, how many rows, who decided — and hand it over with the clean table.
+- Fix, don't fill: no estimating missing values, no rounding to nicer numbers. Filling a confirmed "no sale" with 0 is not estimating; filling anything unconfirmed is.
 
 If the data-report skill is installed, its section 1 table lists the common spreadsheet problems and how to fix them.
 
